@@ -1,0 +1,412 @@
+# Decisions Log
+
+> Project: Personal Price Tracker — working title  
+> Document version: 1.0.0  
+> Recorded date: 2026-10-06 (Asia/Calcutta)  
+> Intended location: `Documents/Implementation/DECISIONS_LOG.md`  
+> Status: initial record of existing planning decisions and pending qualifications  
+> Implementation: NOT STARTED; accepted tasks 0/423; application/release verification NOT RUN
+
+## 1. Purpose and authority
+
+Preserve what has been decided, why it matters, which specifications own it and what evidence remains necessary. This initial edition records the existing Personal Price Tracker baseline; it does not introduce new product scope, select a live store, install a dependency, approve an external action or establish completed implementation.
+
+Follow [AGENTS.md](../../AGENTS.md), [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md) §11.2 and the [master plan](00_Master_Implementation_Plan.md). [D31](../31_MVP_Scope_and_Future_Roadmap.md) owns release inclusion, [D25](../25_Data_Model_Spec.md) owns exact persistence and [D26](../26_API_Contract_Spec.md) owns exact API contracts. The owning specification governs each decision’s detailed behavior. A log entry must not silently override incompatible contracts.
+
+References D01–D32 identify numbered documents in the [documentation index](../README.md). Pxx identifiers refer to the phase plans listed in [PROGRESS](PROGRESS.md). Q, FR, NFR, BR, OPT, AS and G31 retain their existing meanings in [D32](../32_Requirements_Traceability_Matrix.md); DEC identifiers below identify decision records only. They are not runtime enums or new requirements.
+
+The attached Saar files are structural examples from another project. Their technology, accounts, credentials, phase completion and release history do not apply here. Only this project’s authored specifications and attributable execution evidence establish its choices and results.
+
+## 2. Record semantics and initial provenance
+
+| Decision state | Meaning |
+|---|---|
+| ACCEPTED BASELINE | An existing documented choice governing planning; implementation and qualification are separate |
+| PROPOSED | A concrete change or selection recorded for resolution; does not authorize dependent use |
+| SUPERSEDED | A former choice replaced by a linked accepted decision; retain the original record |
+| REJECTED | A reviewed proposal not selected; preserve rationale and any affected scope |
+
+These are decision-record states, separate from task states and verification outcomes. ACCEPTED BASELINE does not mean the user newly approved every technical detail, a package combination works, or a live release gate passed. Initial policy records below all have:
+
+- **Recorded:** 2026-10-06; this is the log date, not an invented historical approval date.
+- **Origin:** the cited existing project specifications; confirmed user constraints are identified where applicable.
+- **Execution owner:** unassigned; the future assigned implementer/operator owns qualification, and material product/budget changes require the appropriate existing user authority.
+- **Supersedes:** none recorded; no prior decision record is inferred from older examples.
+- **Implementation/verification:** NOT STARTED / NOT RUN. The entry’s verification impact states what future acceptance must establish.
+
+Rationale and consequences summarize the documented baseline. They do not claim that alternatives were benchmarked or rejected in a meeting. Earlier overview open items settled by later owning specifications are resolved as planning choices only; mail/source/device/resource qualification remains open.
+
+## 3. Accepted baseline register
+
+| ID | Decision | State |
+|---|---|---|
+| [DEC-001](#dec-001) | Budget and existing resources | ACCEPTED BASELINE |
+| [DEC-002](#dec-002) | One backend for web and native | ACCEPTED BASELINE |
+| [DEC-003](#dec-003) | Selected technology families | ACCEPTED BASELINE |
+| [DEC-004](#dec-004) | Client state and synchronization | ACCEPTED BASELINE |
+| [DEC-005](#dec-005) | Full v1.0 scope and native order | ACCEPTED BASELINE |
+| [DEC-006](#dec-006) | Restricted registration and real account proof | ACCEPTED BASELINE |
+| [DEC-007](#dec-007) | Transport-specific secure sessions | ACCEPTED BASELINE |
+| [DEC-008](#dec-008) | Private resources and shared public facts | ACCEPTED BASELINE |
+| [DEC-009](#dec-009) | Manual link intake and independently qualified sources | ACCEPTED BASELINE |
+| [DEC-010](#dec-010) | Exact intended product and variant eligibility | ACCEPTED BASELINE |
+| [DEC-011](#dec-011) | Exact money and honest price basis | ACCEPTED BASELINE |
+| [DEC-012](#dec-012) | Durable backend scheduling and bounded retries | ACCEPTED BASELINE |
+| [DEC-013](#dec-013) | Observed history and explainable buying signals | ACCEPTED BASELINE |
+| [DEC-014](#dec-014) | Personal rules, Telegram ownership and delivery uncertainty | ACCEPTED BASELINE |
+| [DEC-015](#dec-015) | Canonical model/API contracts and shared packages | ACCEPTED BASELINE |
+| [DEC-016](#dec-016) | Shared visual tokens and platform-specific components | ACCEPTED BASELINE |
+| [DEC-017](#dec-017) | Environment isolation and safe effect boundaries | ACCEPTED BASELINE |
+| [DEC-018](#dec-018) | Single-host deployment and explicit rollback compatibility | ACCEPTED BASELINE |
+| [DEC-019](#dec-019) | Independent usable backup and bounded safe recovery | ACCEPTED BASELINE |
+| [DEC-020](#dec-020) | Evidence-based completion and honest release labels | ACCEPTED BASELINE |
+
+## 4. Decision records
+
+All entries use the provenance, owner, supersession and initial execution state in §2. Specifications cited here already contain the baseline; no new material contract change is introduced by logging it.
+
+<a id="dec-001"></a>
+
+### DEC-001 — Budget and existing resources
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use the existing server/domain and evidenced existing build, mail and independent storage resources. Required additional spending is zero; no paid subscription, proxy, scraper, hosted builder or trial-dependent fallback becomes a core dependency.
+
+**Rationale and consequences:** This is a confirmed user constraint. Free software alone does not prove usable free resources. Missing resources can leave dependent gates open and require an honest limited outcome.
+
+**Owning sources:** AGENTS.md; D01, D11, D29–D31.  
+**Affected coverage:** NFR-001/008/010; Q-005/009/010; P00, P12, P13; G31-07/08/09.  
+**Verification impact:** Verify actual resources, ownership, limits and no-additional-cost routes before dependent actions. No provider entitlement or production access is approved here.
+
+
+<a id="dec-002"></a>
+
+### DEC-002 — One backend for web and native
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use React web and React Native clients with one shared Node.js API and backend workers. The backend owns collection, durable facts, comparison, history/signals, rules and delivery; clients present and mutate authorized state through the shared contracts.
+
+**Rationale and consequences:** The same account and shopping state must work across both clients, and scheduled collection must continue when clients are closed. This adds backend responsibilities but avoids conflicting client business calculations.
+
+**Owning sources:** D01, D03, D04, D07, D09, D23–D26.  
+**Affected coverage:** FR-CLIENT; FR-COLLECT; P01–P13; AS-011/012.  
+**Verification impact:** Validate shared API/package boundaries, closed-client behavior and real cross-client readback/conflicts. Neither a website-only implementation nor a native polling loop satisfies this baseline.
+
+
+<a id="dec-003"></a>
+
+### DEC-003 — Selected technology families
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use strict TypeScript and pnpm workspaces; Node 24; Fastify 5, Zod 4 and OpenAPI 3.1.1; self-hosted PostgreSQL 18 with Drizzle/node-postgres and pg-boss; React 19.2/Vite for web; D03-selected Expo 57-compatible React Native/React for mobile.
+
+**Rationale and consequences:** These are selected planning families from D03 and P01, not installed or newly researched compatibility claims. SQL-backed jobs fit the existing-host design; Redis, a Python backend or the Saar MERN stack is not introduced.
+
+**Owning sources:** D03, D04; Phase 01 §§2–3.  
+**Affected coverage:** P01-S01-T002; Q-004/005/009; G31-06/07.  
+**Verification impact:** Resolve exact stable patches against current official compatibility guidance during P01, pin the runtime/lockfile/images and verify Node/web/native consumers. An incompatible family requires a recorded conflict and synchronized specifications before substitution.
+
+
+<a id="dec-004"></a>
+
+### DEC-004 — Client state and synchronization
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use TanStack Query 5 for server reads, caching, mutations and invalidation; React state/reducers and narrow context for temporary UI; React Hook Form/Zod for forms. Do not mirror authoritative entities in a second global store. Offline mutations remain deferred.
+
+**Rationale and consequences:** One server authority prevents divergent catalogs and business facts. Clients must handle dirty forms, revision conflicts, unknown writes, account switching and late responses explicitly instead of pretending every network attempt committed.
+
+**Owning sources:** D07, D23, D24, D26, D31.  
+**Affected coverage:** FR-CLIENT-003/004; OPT-010; P03, P04, P10, P11, P12; AS-012.  
+**Verification impact:** Verify cache/owner teardown, stale-response fences, conflict/readback behavior and safe bootstrap. Persist credentials only through the owning auth/native contracts; secret-bearing forms are never draft persistence.
+
+
+<a id="dec-005"></a>
+
+### DEC-005 — Full v1.0 scope and native order
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** The MVP is private responsive web plus an installable signed Android app, at least two independently permitted live stores, exact-variant comparison, history, personal rules, in-app activity and qualifying Telegram delivery. Initial validated coverage is the packaged supplement/consumable profile in public INR context.
+
+**Rationale and consequences:** This turns the product goal into a measurable minimum. Supporting every candidate retailer is not mandatory; two equivalent products from one retailer do not satisfy two-store coverage. Android 12+ is the initial target floor, pending actual owner-device validation. Durable iOS release remains conditional subsequent work.
+
+**Owning sources:** D13, D24, D31, D32.  
+**Affected coverage:** FR-CLIENT; Q-001/004/010; P00, P07, P09, P11–P13; G31-01/05/06/09.  
+**Verification impact:** Freeze supported source/profile/browser/device rows from real evidence. A changed support floor or included release scope requires a synchronized decision; a web pilot is not full MVP.
+
+
+<a id="dec-006"></a>
+
+### DEC-006 — Restricted registration and real account proof
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use operator-allowlisted canonical email registration, normal email proof and password authentication, and the specified recovery/password-change/session/deletion lifecycle. Authentication mail is required; email price alerts are deferred. No shared default account or verification bypass is introduced.
+
+**Rationale and consequences:** Private admission bounds initial demand while retaining real ownership and mailbox verification. An allowlist is admission policy, not proof of mailbox control. An unavailable mail route cannot be replaced by an operator flipping a user to verified.
+
+**Owning sources:** D19, D20, D25, D26, D31.  
+**Affected coverage:** FR-AUTH; Q-002/008; OPT-002/003/004; P00, P03, P11–P13; G31-02.  
+**Verification impact:** Verify actual challenge/recovery receipt, abuse admission, single-use proof, restricted enrollment, revocation and deletion. Exact numeric defaults and lifecycle schemas remain in D19/D25/D26.
+
+
+<a id="dec-007"></a>
+
+### DEC-007 — Transport-specific secure sessions
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use server-authoritative opaque session credentials. Web uses same-origin protected HttpOnly cookies and the specified CSRF controls; native uses the D19/D24/D26 credential transport and secure storage lifecycle. Renewal, replay recovery, sensitive-action grants and logout follow the owning contracts.
+
+**Rationale and consequences:** The two platforms have different transport/storage boundaries. A client-side logged-in flag is not authorization, and deleting local storage does not prove remote revocation. Do not substitute browser localStorage credentials or invent another session scheme.
+
+**Owning sources:** D19, D20, D24–D26.  
+**Affected coverage:** FR-AUTH-003–006; NFR-002/004; P03, P11, P12; G31-02/06.  
+**Verification impact:** Verify expiry/revocation, renewal replay/crash races, owner changes and late-response/storage fencing on each platform. Concrete credential headers/cookies, lifetimes and errors are not duplicated in this log.
+
+
+<a id="dec-008"></a>
+
+### DEC-008 — Private resources and shared public facts
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Authorize every private resource, nested identifier and background effect for its current owner. Categories, catalogs, links, settings, rules and destinations remain private. Approved public observations may be shared internally only for the same listing/context without exposing private demand.
+
+**Rationale and consequences:** A personal deployment still needs multi-account isolation. Reusing permitted public facts reduces collection work; it does not create a public catalog or reveal who follows a product or their target price.
+
+**Owning sources:** D13–D15, D20, D25, D26.  
+**Affected coverage:** FR-AUTH-006; FR-COLLECT-004; NFR-002; BR-006; P03–P12; AS-001/009.  
+**Verification impact:** Verify two-owner negative reads/writes, nested identifiers, caches and effect authorization. One owner pausing must not stop another eligible owner’s demand.
+
+
+<a id="dec-009"></a>
+
+### DEC-009 — Manual link intake and independently qualified sources
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Begin with user-entered products and store URLs. Amazon India, Flipkart, Myntra India and Nutrabay are candidates; first and second sources remain unselected. Permit collection only through each source’s current reviewed method/profile/context/rights and bounded safe transport.
+
+**Rationale and consequences:** Source popularity and public page visibility do not establish collection, history, derivation or notification rights. Unsafe URLs are rejected; safely retained unsupported bookmarks do not trigger fetches. No access-control bypass, retail-account session capture or paid proxy fallback is included.
+
+**Owning sources:** D11–D14, D20, D25, D26, D31.  
+**Affected coverage:** FR-LINK; FR-COLLECT-001/002; BR-010/011; Q-001; OPT-001; P00, P04, P05, P07, P13; G31-01; AS-010/013/014.  
+**Verification impact:** Record independent current rights, limits and exact-variant live evidence for each selected source. HTTP/HTML extraction is bounded; browser rendering is conditional on justified permission and enforceable safety.
+
+
+<a id="dec-010"></a>
+
+### DEC-010 — Exact intended product and variant eligibility
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Keep private flat categories and structured purchase intent. Compare only listings with established material identity and equivalent purchase unit/context under D13. Unknowns and contradictions remain visible exclusions; user review cannot override a material contradiction.
+
+**Rationale and consequences:** A cheaper different flavor, quantity, package structure or other material variant does not answer the user’s question. Saving or editing a link is not source approval or a confirmed comparable match. Identity/binding changes must fence stale evidence.
+
+**Owning sources:** D13, D14, D16, D25, D26, D31.  
+**Affected coverage:** FR-CAT; FR-LINK-004; BR-001; Q-006; P04, P05, P07, P12; G31-03; AS-002.  
+**Verification impact:** Verify exact profile fields, edits/revisions, category and binding lifecycle, contradictions, unknowns and same-unit two-source evidence. Do not create a title-only matching fallback.
+
+
+<a id="dec-011"></a>
+
+### DEC-011 — Exact money and honest price basis
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Store canonical currency amounts as integer minor units with exact server arithmetic and decimal integer strings in JSON. Rank only eligible observations on a common stated basis/context. Preserve unknown shipping/fees/eligibility, stock, freshness, attributable timestamps and extraction/anomaly states.
+
+**Rationale and consequences:** A listed price is not an unconditional checkout total. Null or failed extraction cannot become zero; conditional offers cannot masquerade as ordinary payable amounts. A failed refresh cannot make the previous observation fresh.
+
+**Owning sources:** D06, D16, D25, D26.  
+**Affected coverage:** FR-PRICE; NFR-006; Q-006; P05, P07, P08, P12; G31-03; AS-003/006.  
+**Verification impact:** Independently verify parsing, rounding, normalization, totals/ties, exclusions and failure-age behavior. Detailed ranges, hold rules and basis enums remain in the owning contracts.
+
+
+<a id="dec-012"></a>
+
+### DEC-012 — Durable backend scheduling and bounded retries
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use PostgreSQL-backed schedules/work, pg-boss and transactional outbox coordination. Deduplicate eligible shared targets; enforce generation/claim fences, durable retry delays, separate attempt budgets, quotas, expiry/cancellation and restart reconciliation.
+
+**Rationale and consequences:** Browsers/phones must not be required to stay open. Requested 30-minute/hourly options are exposed only where permitted cadence and measured capacity allow; effective collection time is not an exact-clock guarantee. Logical work must not multiply outbound attempts.
+
+**Owning sources:** D14, D15, D25, D30.  
+**Affected coverage:** FR-COLLECT; Q-003/005/009; P06, P12, P13; G31-04; AS-005/009/011.  
+**Verification impact:** Verify real PostgreSQL/queue concurrency, stale-worker rejection, crash/restart recovery, shared demand and measured backlog/cadence with clients closed. Code or an in-memory queue demonstration is insufficient.
+
+
+<a id="dec-013"></a>
+
+### DEC-013 — Observed history and explainable buying signals
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Retain attributable permitted observations and calculate scoped history/summaries and below-usual signals using D17’s supported-time weighted historical median/readiness policy. Preserve gaps, cold/insufficient states, correction knowledge and reproducible decision evidence.
+
+**Rationale and consequences:** A sample-count average would let frequent polling bias the usual price. Advertised MRP, invented earlier observations and manufactured elapsed history are not substitutes. The signal explains recorded evidence; it does not predict or guarantee the best future purchase date.
+
+**Owning sources:** D16, D17, D25, D26, D31.  
+**Affected coverage:** FR-HIST; FR-ALERT-001–003; Q-006; OPT-007/010; P08, P11, P12; G31-03; AS-008.  
+**Verification impact:** Independently check arithmetic/window boundaries, time weighting/readiness, duplicate polling and gaps, plus accessible chart alternatives. Formula versions and numeric readiness thresholds remain authoritative in D17 and contracts.
+
+
+<a id="dec-014"></a>
+
+### DEC-014 — Personal rules, Telegram ownership and delivery uncertainty
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use per-product target/below-usual rules with durable episodes/activity, quiet hours, expiry/cooldowns and current dispatch authorization. Prioritize Telegram through proved account-owned private-chat linkage and deliberate user connection/test actions.
+
+**Rationale and consequences:** Episode identity and current revision/destination fences limit obsolete or duplicate sends. Provider acceptance is not receipt/read confirmation; an uncertain send cannot be blindly retried. Missing destination or quiet hours does not erase the episode already consumed under D18.
+
+**Owning sources:** D18–D20, D25, D26, D31.  
+**Affected coverage:** FR-ALERT/NOTIFY; Q-007; P09, P11–P13; G31-05; AS-004/005/007/014.  
+**Verification impact:** Verify durable state/races/cancellation and an actual qualifying live price-alert receipt. A connection test, fake transport or accepted API response does not close AS-014. No unrelated recipient messaging is authorized by this entry.
+
+
+<a id="dec-015"></a>
+
+### DEC-015 — Canonical model/API contracts and shared packages
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** D25 owns exact persisted types, constraints, transactions and indexes; D26 owns exact wire schemas, errors, authorization and replay/revision behavior. Share only client-safe schemas/types/utilities across API/web/native boundaries.
+
+**Rationale and consequences:** Domain specs explain meaning; executable contracts make it consistent. Independent copies of enums, formulas or endpoint schemas create drift. Saving a link, admission, acquisition, qualification and delivery are distinct outcomes, with no optimistic claim that an attempted effect completed.
+
+**Owning sources:** D04–D07, D25, D26, D27.  
+**Affected coverage:** All included FR/NFR/BR; P01–P13; G31-09.  
+**Verification impact:** Verify package import boundaries, SQL/API schemas, exact scalar serialization, transaction/revision rules and conformance. Material changes synchronize owning contracts, consumers, tests, D32 and affected phases.
+
+
+<a id="dec-016"></a>
+
+### DEC-016 — Shared visual tokens and platform-specific components
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use canonical shared semantic tokens, light/dark themes and truthful domain status presentation. Web follows Tailwind/Radix; native follows React Native primitives/StyleSheet and shared values. Provide accessible controls, readable caveats and chart/data alternatives.
+
+**Rationale and consequences:** Shared visual values support consistency without importing browser-only components into native. Color cannot compute eligibility or carry meaning alone. Loading, empty, error, conflict, stale, unavailable and insufficient states need explicit behavior.
+
+**Owning sources:** D08, D21–D24, D28.  
+**Affected coverage:** FR-CLIENT; NFR-009; P02, P08, P10–P12; G31-06.  
+**Verification impact:** Verify actual browser/assistive and physical-device focus, labeling, text scaling, contrast and interaction behavior. Authored tokens and a screenshot do not establish accessibility acceptance.
+
+
+<a id="dec-017"></a>
+
+### DEC-017 — Environment isolation and safe effect boundaries
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Separate development, disposable automated tests, staging/rehearsal, production and sensitive recovery targets, with immutable environment identity, validated role configuration and distinct secrets. Tests use synthetic owners and fake external transports with real provider egress denied; recovery begins private with all effects disabled.
+
+**Rationale and consequences:** The same application code must not accidentally target production data or send real messages from ordinary tests. Production enablement additionally needs current domain/source/provider authorization, not merely a configuration flag. Secret-bearing records must be protected and diagnostics bounded/redacted.
+
+**Owning sources:** D20, D27–D30.  
+**Affected coverage:** NFR-002/004/012; Q-008; P01, P03, P05, P09, P12, P13; G31-07/08.  
+**Verification impact:** Verify actual target guards, grants, origin/egress boundaries, secret handling and restore quarantine. No runtime flags, installed credentials or externally enabled routes are asserted by this planning record.
+
+
+<a id="dec-018"></a>
+
+### DEC-018 — Single-host deployment and explicit rollback compatibility
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** The selected initial deployment is existing supported Linux resources using Docker Engine/Compose, Caddy 2, separate Node API/worker roles and PostgreSQL. Preserve unrelated host workloads and persistent identities; use guarded migrations, private management/database access and canonical HTTPS.
+
+**Rationale and consequences:** This is a bounded single failure domain, with no high-availability or zero-downtime promise. A documented equivalent systemd variant may be assessed if needed, through synchronized architecture change; mixing process owners or buying capacity is not an automatic fallback.
+
+**Owning sources:** D03, D09, D29, D30.  
+**Affected coverage:** FR-OPS; Q-005/009; P00, P12, P13; G31-07.  
+**Verification impact:** Measure actual host reserve/pools, verify TLS/probes/roles/migration compatibility and rehearse compatible application fallback. Rollback is not generic down migration, old-secret restoration, database restore or provider resend. Deployment needs covered target/action authorization.
+
+
+<a id="dec-019"></a>
+
+### DEC-019 — Independent usable backup and bounded safe recovery
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use independently stored authenticated encrypted backup with usable keys/resources and a fresh isolated restore. Reconcile privacy/deletion, auth revocation, source rights, crypto writers and historical/uncertain effects before reopening access or effects. Ordinary-data RPO ≤24 hours and core RTO ≤4 hours are conditional measured objectives under D30.
+
+**Rationale and consequences:** A same-disk copy or checksum does not prove host-loss recovery. Missing reconciliation tails retain quarantine; restoring older valid passwords or old dispatch work can reintroduce revoked access or sends. No PITR, unconditional host-loss guarantee or automatic historical replay is promised.
+
+**Owning sources:** D20, D29, D30, D31.  
+**Affected coverage:** FR-OPS; NFR-010/013; Q-005/008/009; P00, P12, P13; G31-08; AS-015.  
+**Verification impact:** Verify actual independent destination, key custody, bundle authentication, fresh compatible restore and measured objectives including reconciliation. A nominal export interval cannot prove the last uncertain tail is complete.
+
+
+<a id="dec-020"></a>
+
+### DEC-020 — Evidence-based completion and honest release labels
+
+**State:** ACCEPTED BASELINE.  
+**Decision:** Use task evidence and synchronized records for DONE. Phase files own checkboxes; PROGRESS owns aggregates; D32 owns actual bindings. The authored baseline has 14 phases, 48 sprints and 423 tasks, all unstarted with 0 accepted. Full release needs included requirements, AS-001–015 and G31-01–09 plus actual live/device/OPS acceptance.
+
+**Rationale and consequences:** Planning, fixture, database, browser, physical, LIVE and OPS evidence answer different questions. M1–M3 can be honest limited milestones; M4 is a candidate and M5 requires authorized deployment/operations verification. OPT-001–010 remain deferred; no percentage overrides an unresolved mandatory gate.
+
+**Owning sources:** AGENTS.md; protocol §§5/10/11/15; master; D27, D28, D31, D32; PROGRESS.  
+**Affected coverage:** All included requirements; Q-010; P00–P13; G31-01–09; AS-001–015.  
+**Verification impact:** Keep one active task per agent, reconcile accepted counts and retain defect/reopen history. A filename request authors only that file; it neither begins app execution nor authorizes delegation, commits/publication, production mutations or messages to others.
+
+
+## 5. Pending choices and qualifications
+
+The Q records below are existing dependency references. Their existence does not make every policy undecided: many choices are specified, while implementation and measured external evidence remain pending. No first/second store, SMTP route, device acceptance matrix, concrete deployment target, independent destination or numeric admission limit is selected by this log.
+
+All qualification owners are **unassigned** and results are **NOT RUN**. Do not invent providers, approvals, prices, hardware or deadlines. Detailed execution blockers belong in the separately authored `BLOCKERS_AND_OPEN_QUESTIONS.md` when available, with affected task/gate, evidence/date, owner and concrete resolution condition.
+
+| Dependency | Pending qualification | Gate |
+|---|---|---|
+| Q-001 | Independently approved stores, route/context/profile/rights coverage and current live evidence; no source support claim yet | G31-01 |
+| Q-002 | Restricted registration/OTP policy specified; actual existing mail route and full lifecycle/security verification pending | G31-02 |
+| Q-003 | Documented schedule/retry/freshness limits implemented and measured against approved store cadence | G31-04 |
+| Q-004 | Actual browser/Android hardware/build/signing/update matrix and support-floor validation; iOS remains conditional | G31-06 |
+| Q-005 | Existing host resources, storage/headroom, delivery limits and suitable independent backup destination | G31-04/07/08 |
+| Q-006 | Exact matching, normalization, eligibility/history/formula contracts specified; implementation and evidence pending | G31-03 |
+| Q-007 | Linking/episode/quiet/expiry/uncertainty policies specified; current provider and actual delivery validation pending | G31-05 |
+| Q-008 | Retention/deletion/shared-data/backup policies specified; cleanup and restore reconciliation unverified | G31-02/08 |
+| Q-009 | Workload/resource budgets and compatibility/refresh/recovery policies require measured target/device results | G31-04/06/07/08 |
+| Q-010 | Release scope selected in D31; deployment-specific account/catalog admission limits and complete evidence bindings pending | G31-09 |
+
+Resolve pending selections with dated evidence and append a DEC record only when a material selection/change actually occurs. For example, selecting a source needs independent rights/profile/context/limits and safe bounded feasibility evidence; selecting mail needs actual intended lifecycle delivery; freezing device support needs signed install/update tests; freezing admission needs measured workload/resource reserve; accepting backup needs usable independent restore/reconciliation evidence. Partial feasibility does not pre-pass later integrated acceptance.
+
+Keep safe fixture work distinct from live enablement. Missing source access does not bar an independently scoped calculation task with complete prerequisites. Missing mail does not authorize a verified-account shortcut. Missing independent storage, keys or reconciliation cannot be replaced by a same-host copy or a weakened recovery claim. If a no-spending prerequisite proves unavailable, record the affected full-release limitation and any honest preview/pilot disposition; do not silently remove Android, two stores or mandatory verification.
+
+The final product name remains undecided and “Personal Price Tracker” remains the working title in D01. Naming does not block independent implementation and must not become an invented execution blocker. Optional roadmap features stay deferred until explicit scope and contracts are established.
+
+## 6. Adding or changing a decision
+
+Routine helper names, local decomposition and equivalent safe details within existing architecture can be resolved by the assigned implementer. Record material changes to spending, source permission, platform support, authentication transport, ownership, money/context/formulas, external contracts or included release scope. Prepare the concrete options and impacts before seeking a genuinely missing product choice; do not ask again for existing authorization.
+
+Use the next unused `DEC-NNN` identifier, preserve existing IDs and record:
+
+| Field | Required content |
+|---|---|
+| Date and state | Actual decision/record date; proposed, accepted baseline, superseded or rejected |
+| Trigger and context | Concrete issue, conflicting sections or new evidence requiring a choice |
+| Decision and scope | Selected behavior, allowed context, limits and user outcome |
+| Authority and owner | Source/user direction or technical authority; assigned owner for implementation/qualification |
+| Alternatives and rationale | Actual considered options and reasons; distinguish assessed facts from inference |
+| Impact | Requirement/Q/AS/G31 IDs, task/phase, budget, privacy/security, platform, migration and compatibility consequences |
+| Synchronization | Exact owning specifications/sections and consumer/test changes required; actual status of those edits |
+| Evidence and validity | Dated procedure/revision/config/rights/device scope, results, limitations and revalidation trigger |
+| Supersession | Linked former/new decision, effective boundary and transition obligations; never erase history |
+| Remaining work | Named unresolved dependency, owner and acceptance condition; effect/gate state stays explicit |
+
+A decision can be recorded as proposed while independent authorized work continues. Its unresolved scope cannot be treated as an accepted contract. If a material choice conflicts with existing specifications, block dependent implementation until the accepted resolution and owning contracts are consistent.
+
+After an accepted material change:
+
+1. Update D02/D31 when requirements or release scope change, and synchronize the owning domain/D25/D26/client/environment specifications where affected. Preserve stable identifiers; add new IDs for new obligations.
+2. Update affected phase tasks and D32 requirement/check/evidence bindings. A log entry alone is not a migration, implementation or passed check.
+3. Reconcile task acceptance, PROGRESS counts/states and HANDOFF, plus the blocker record when available. Added/removed tasks require an explicit denominator change; cancelled/deferred work is not DONE.
+4. Reassess prior evidence and invalidate affected PASS claims when rights, formulas, configuration, keys, release artifacts or device support change. Reopen acceptance gaps with their original evidence/defect trail and run affected verification.
+5. Apply the chosen behavior only within the covered execution/target/action authorization. A policy decision does not automatically authorize messages, production rollout, purchases, remote publication or destructive operations.
+
+For supersession, keep the old text and mark its state/forward link; add the new decision with its backward link and actual rationale. Do not reinterpret historical evidence as if the new choice had always applied. Record synchronization gaps explicitly and leave affected implementation/gates open until resolved.
+
+## 7. Initial change record and next use
+
+| Date | Record action | Implementation effect |
+|---|---|---|
+| 2026-10-06 | Authored DEC-001–DEC-020 from existing project authority; retained Q-001–Q-010 as pending qualifications | None; 0/423 tasks accepted, no active implementation task and no gate passed |
+
+This request authors only DECISIONS_LOG.md. It does not edit existing specifications, phase checkboxes or the prior PROGRESS snapshot, create missing control files, begin P00, acquire credentials or perform live/deployment actions. The availability notes in earlier snapshots remain historical observations and should be refreshed during the next authorized execution session.
+
+Before future implementation, follow AGENTS/protocol startup, check current required control-file availability and inspect the assigned task’s real dependencies. P00-S01-T001 remains the planned first execution-baseline candidate with no predecessor task; its entry/control/assignment prerequisites still apply. Current source, mail, hardware, capacity, recovery and release evidence must be established by their owning tasks rather than inferred from this decision log.
