@@ -1,5 +1,6 @@
 // Read-only P00 record/skeleton audit; no provider, device or service effects.
 import assert from 'node:assert/strict';
+import { validateScopes, type ScopeRegistry } from './scopes.mts';
 import { access, readFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
@@ -7,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const context = JSON.parse(await readFile(resolve(root, 'scripts/foundation/phase-context.json'), 'utf8')) as { phase: string; base: string; contractBaseline: string; branch: string };
-assert.equal(context.phase, 'P02');
+const context = JSON.parse(await readFile(resolve(root, 'scripts/foundation/phase-context.json'), 'utf8')) as { phase: string; base: string; contractBaseline: string; branch: string; ownershipBase?: string; phaseEntries?: Record<string,string> };
+assert.match(context.phase, /^(policy|P\d{2})$/);
 assert.match(context.base, /^[a-f0-9]{40}$/);
 assert.match(context.contractBaseline, /^[a-f0-9]{40}$/);
 const normalized = (text: string) => text.replace(/\r\n/g, '\n');
@@ -62,9 +63,9 @@ for (const name of phaseFiles) {
   assert.deepEqual(boxes.map((match) => match[2]), headings);
   accepted += boxes.filter((match) => match[1] === 'x').length;
   if (name.startsWith('Phase_00_')) phase00 = text;
-  else if (!name.startsWith('Phase_01_') && !name.startsWith('Phase_02_')) assert.equal(text, git('show', context.base + ':' + implementation + name), 'unassigned phase files must remain intact');
+  // Scope notes may be appended by approved policy; task contracts/states are checked below.
 }
-assert.equal(taskIds.size, 423); assert.equal(sprintIds.size, 48); assert.ok(accepted >= 36 && accepted <= 58);
+assert.equal(taskIds.size, 423); assert.equal(sprintIds.size, 48); assert.ok(accepted >= 36 && accepted <= 423);
 const baseline = git('show', context.contractBaseline + ':' + implementation + phaseFiles[0]);
 const p00Ids = [...phase00.matchAll(/^### (P00-S\d{2}-T\d{3}) — /gm)].map((match) => match[1]!);
 assert.equal(p00Ids.length, 22);
@@ -107,44 +108,34 @@ assert.ok(progress.includes('| **Total** | **48 sprints** | **' + accepted + '/4
 assert.ok(progress.includes('| **Total** | **48** | **423** | **' + accepted + '/423** |'), 'phase ledger total must agree');
 const states = { 'NOT STARTED': 0, 'IN PROGRESS': 0, BLOCKED: 0, DONE: 0 };
 const taskStates = new Map<string, string>();
-const p01Baseline = git('show', context.contractBaseline + ':' + implementation + phaseFiles[1]);
-const p02Baseline = git('show', context.base + ':' + implementation + phaseFiles[2]);
 let p01Done = 0;
+const phaseTexts = new Map<string,string>();
 for (const name of phaseFiles) {
-  const text = await read(implementation + name);
-  for (const match of text.matchAll(/^### (P\d{2}-S\d{2}-T\d{3}) — /gm)) {
-    const block = taskBlock(text, match[1]!);
-    const state = block.match(/\*\*Execution state \(\d{4}-\d{2}-\d{2}\):\*\* (DONE|BLOCKED|IN PROGRESS|NOT STARTED)/)?.[1] ?? 'NOT STARTED';
-    assert.equal(block.includes('- [x] **' + match[1] + '**'), state === 'DONE');
-    states[state as keyof typeof states]++;
-    taskStates.set(match[1]!, state);
-    if (name.startsWith('Phase_01_')) {
-      const original = taskBlock(p01Baseline, match[1]!);
-      for (const label of ['Depends on', 'Read', 'Expected files', 'Steps', 'Acceptance', 'Verification/evidence']) {
-        const field = (value: string) => value.split('\n').find(line => line.startsWith('**' + label + ':**'));
-        assert.equal(field(block), field(original), 'preserved P01 task contract: ' + match[1] + ' / ' + label);
-      }
-    }
-    if (name.startsWith('Phase_02_')) {
-      const original = taskBlock(p02Baseline, match[1]!);
-      for (const label of ['Depends on', 'Read', 'Expected files', 'Steps', 'Acceptance', 'Verification/evidence']) {
-        const field = (value: string) => value.split('\n').find(line => line.startsWith('**' + label + ':**'));
-        assert.equal(field(block), field(original), 'preserved P02 task contract: ' + match[1] + ' / ' + label);
-      }
-      if (state === 'DONE') {
-        const ev = block.match(/\[Evidence\]\((Evidence\/P02\/[^)]+)\)/)?.[1]; assert.ok(ev, 'accepted P02 evidence');
-        const record = await read(implementation + ev); assert.ok(record.includes('PASS') && record.includes(match[1]!)); evidence.push(implementation + ev);
-        const dependencies = block.split('\n').find(line => line.startsWith('**Depends on:**')) ?? '';
-        for (const dependency of dependencies.match(/P\d{2}-S\d{2}-T\d{3}/g) ?? []) assert.equal(taskStates.get(dependency), 'DONE', 'accepted prerequisite: ' + dependency);
-      }
-    }
-    if (state === 'DONE' && name.startsWith('Phase_01_')) {
-      p01Done++;
-      const ev = block.match(/\[Evidence\]\((Evidence\/P01\/[^)]+)\)/)?.[1]; assert.ok(ev, 'accepted P01 evidence');
-      const record = await read(implementation + ev); assert.ok(record.includes('PASS') && record.includes(match[1]!)); evidence.push(implementation + ev);
-    }
+ const text = await read(implementation + name), phase = 'P' + name.slice(6,8); phaseTexts.set(phase,text);
+ const contract = git('show',(context.phaseEntries?.[phase] ?? context.contractBaseline)+':'+implementation+name);
+ const ownedBaseline = git('show',(context.ownershipBase ?? context.base)+':'+implementation+name);
+ for (const match of text.matchAll(/^### (P\d{2}-S\d{2}-T\d{3}) — /gm)) {
+  const id=match[1]!, block=taskBlock(text,id), original=taskBlock(contract,id);
+  const state=block.match(/\*\*Execution state \(\d{4}-\d{2}-\d{2}\):\*\* (DONE|BLOCKED|IN PROGRESS|NOT STARTED)/)?.[1] ?? 'NOT STARTED';
+  assert.equal(block.includes('- [x] **'+id+'**'),state==='DONE');
+  states[state as keyof typeof states]++;taskStates.set(id,state);
+  for(const label of ['Depends on','Read','Expected files','Steps','Acceptance','Verification/evidence']) {
+   const field=(value:string)=>value.split('\n').find(line=>line.startsWith('**'+label+':**'));
+   assert.equal(field(block),field(original),'preserved task contract: '+id+' / '+label);
   }
+  if(phase !== context.phase) {
+   const old=taskBlock(ownedBaseline,id).match(/\*\*Execution state \(\d{4}-\d{2}-\d{2}\):\*\* (DONE|BLOCKED|IN PROGRESS|NOT STARTED)/)?.[1] ?? 'NOT STARTED';
+   assert.equal(state,old,'unassigned phase state: '+id);
+  }
+  if(state==='DONE' && phase!=='P00') {
+   if(phase==='P01')p01Done++;
+   const ev=block.match(/\[Evidence\]\((Evidence\/P\d{2}\/[^)]+)\)/)?.[1];assert.ok(ev,'accepted evidence: '+id);
+   const record=await read(implementation+ev);assert.ok(record.includes('PASS')&&record.includes(id));evidence.push(implementation+ev);
+  }
+ }
 }
+const scopeRegistry = JSON.parse(await read(implementation+'EXECUTION_SCOPES.json')) as ScopeRegistry;
+validateScopes(scopeRegistry,taskStates);
 assert.ok(progress.includes('| Atomic tasks | 423 | ' + states['NOT STARTED'] + ' | ' + states['IN PROGRESS'] + ' | ' + states.BLOCKED + ' | ' + states.DONE + ' |'));
 for (const [sprint, count, done] of [['P00-S01', 5, 5], ['P00-S02', 6, 6], ['P00-S03', 7, 1], ['P00-S04', 4, 3]] as const) {
   const line = progress.split('\n').find((value) => value.startsWith('| ' + sprint + ' |'));
@@ -187,19 +178,38 @@ for (const [label, ids] of [['Sprints', [...sprintIds]], ['Phases', phaseFiles.m
   for (const prefix of ids) counts[aggregate([...taskStates].filter(([id]) => id.startsWith(prefix)).map(([,state]) => state))]++;
   assert.ok(progress.includes('| ' + label + ' | ' + ids.length + ' | ' + counts['NOT STARTED'] + ' | ' + counts['IN PROGRESS'] + ' | ' + counts.BLOCKED + ' | ' + counts.DONE + ' |'), 'dynamic consolidated states: ' + label);
 }
-const history = git('log', '--format=%H%n%B', context.base + '..HEAD');
-const stagedPhase = spawnSync('git', ['show', ':' + implementation + phaseFiles[2]], { cwd: root, encoding: 'utf8', maxBuffer: 1024 * 1024 }).stdout ?? '';
-const headPhase = git('show', 'HEAD:' + implementation + phaseFiles[2]);
-const p02 = await read(implementation + phaseFiles[2]);
-for (const [id,state] of taskStates) {
-  if (!id.startsWith('P02-')) continue;
-  assert.ok(trace.includes('| ' + id + ' | ' + state + ' |'), 'P02 trace state: ' + id);
-  if (state !== 'DONE') continue;
-  const ev = taskBlock(p02,id).match(/\[Evidence\]\((Evidence\/P02\/[^)]+)\)/)![1]!;
-  assert.ok(trace.includes('Implementation/' + ev), 'P02 trace evidence');
-  const committed = new RegExp('^Task: ' + id + '$', 'm').test(history);
-  const provisional = !taskBlock(headPhase,id).includes('- [x] **' + id + '**') && taskBlock(stagedPhase,id) === taskBlock(p02,id);
-  assert.ok(committed || provisional, 'accepted task requires a commit or reviewed staged provisional record: ' + id);
+const history = git('log','--format=%H%n%B');
+for (const [phase,text] of phaseTexts) {
+ if(phase==='P00'||phase==='P01')continue;
+ const name=phaseFiles.find(name=>name.startsWith('Phase_'+phase.slice(1)+'_'))!;
+ const staged=spawnSync('git',['show',':'+implementation+name],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024}).stdout??'';
+ const head=git('show','HEAD:'+implementation+name);
+ for(const [id,state] of taskStates) {
+  if(!id.startsWith(phase+'-')||state==='NOT STARTED')continue;
+  assert.ok(trace.includes('| '+id+' | '+state+' |'),'trace state: '+id);
+  if(state!=='DONE')continue;
+  const block=taskBlock(text,id),ev=block.match(/\[Evidence\]\((Evidence\/P\d{2}\/[^)]+)\)/)![1]!;
+  assert.ok(trace.includes('Implementation/'+ev),'trace evidence: '+id);
+  const committed=new RegExp('^Task: '+id+'$','m').test(history);
+  const provisional=!taskBlock(head,id).includes('- [x] **'+id+'**')&&taskBlock(staged,id)===block;
+  assert.ok(committed||provisional,'accepted task commit: '+id);
+  const deps=block.split('\n').find(line=>line.startsWith('**Depends on:**'))??'';
+  for(const dependency of deps.match(/P\d{2}-S\d{2}-T\d{3}/g)??[]) assert.ok(taskStates.get(dependency)==='DONE'||scopeRegistry.records.some(r=>r.task===id&&r.dependencies.some(d=>d.task===dependency&&scopeRegistry.records.some(p=>p.task===d.task&&p.scope===d.scope))),'accepted dependency: '+id+' / '+dependency);
+ }
+}
+for(const record of scopeRegistry.records) {
+ const text=phaseTexts.get(record.task.slice(0,3))!,block=taskBlock(text,record.task),ev=await read(implementation+record.evidence);
+ assert.ok(block.includes('**Scope '+record.scope+':** PASS'),'phase scope binding');
+ assert.ok(block.includes('[Evidence]('+record.evidence+')'),'primary scope evidence');
+ assert.ok(ev.includes(record.task)&&ev.includes('PASS')&&ev.includes(record.reviewParent),'scope provenance');
+ assert.ok(trace.includes('| '+record.task+' | '+record.scope+' | PASS |'),'trace scope binding');
+ const committed=history.split(/(?=^[a-f0-9]{40}$)/m).some(entry=>entry.includes('Task: '+record.task+'\n')&&entry.includes('Scope: '+record.scope+'\n'));
+ const phaseName=phaseFiles.find(n=>n.startsWith('Phase_'+record.task.slice(1,3)+'_'))!;
+ const staged=spawnSync('git',['show',':'+implementation+phaseName],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024}).stdout??'';
+ const stagedRegistry=spawnSync('git',['show',':'+implementation+'EXECUTION_SCOPES.json'],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024}).stdout??'';
+ const provisional=record.reviewParent===git('rev-parse','HEAD').trim()&&taskBlock(staged,record.task)===block&&normalized(stagedRegistry)===await read(implementation+'EXECUTION_SCOPES.json');
+ assert.ok(committed||provisional,'scope requires committed or reviewed staged implementation');
+ evidence.push(implementation+record.evidence);
 }
 
 const protectedSamples = [
@@ -223,7 +233,7 @@ for (const pattern of ['**/.env', '**/node_modules', '**/*.key', '**/*.keystore'
   assert.ok(docker.includes(pattern), 'Docker context exclusion: ' + pattern);
 }
 
-const changed = git('diff', context.base, '--name-only', '--diff-filter=ACMRTUXB').trim().split('\n').filter(Boolean);
+const changed = git('diff', context.ownershipBase ?? context.base, '--name-only', '--diff-filter=ACMRTUXB').trim().split('\n').filter(Boolean);
 const untracked = git('ls-files', '--others', '--exclude-standard').trim().split('\n').filter(Boolean);
 const allChanged = [...new Set([...changed, ...untracked])].sort();
 let localLinks = 0;
@@ -243,16 +253,15 @@ for (const path of git('diff', context.base, '--name-only', '--diff-filter=D').t
   assert.ok(/^(?:apps\/(?:web|mobile)|packages\/design-tokens)\/.*\/\.gitkeep$/.test(path), 'only populated P02 directory markers may be removed: ' + path);
   assert.ok((await readdir(resolve(root, dirname(path)))).some(name => name !== '.gitkeep'), 'deleted marker directory must remain populated');
 }
-const allowedTracked = new Set([
-  '.gitattributes',
-  'Documents/README.md', 'Documents/03_Tech_Stack.md', 'Documents/11_Price_Tracking_Feasibility_and_Zero_Cost_Constraints.md',
-  'Documents/12_Store_Integration_and_Data_Access_Policy.md', 'Documents/14_Price_Collection_and_Store_Adapter_Spec.md',
-  'Documents/24_Mobile_Application_and_Distribution_Spec.md', 'Documents/32_Requirements_Traceability_Matrix.md',
-  implementation + 'PROGRESS.md', implementation + 'HANDOFF.md', implementation + 'BLOCKERS_AND_OPEN_QUESTIONS.md',
-  implementation + 'DECISIONS_LOG.md', implementation + phaseFiles[0], implementation + phaseFiles[1],
-  'Documents/28_Testing_Strategy_and_Test_Data.md', 'Documents/29_Deployment_and_Environment_Standards.md',
-]);
-for (const path of changed) assert.ok(allowedTracked.has(path) || /^(apps\/(web|mobile)\/|packages\/(design-tokens|contracts)\/|scripts\/(foundation|feasibility\/verify-repository)|tests\/|(?:package\.json|pnpm-lock\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md)$)/.test(path) || /^Documents\/(?:21_|22_|23_|16_)/.test(path) || path === implementation + phaseFiles[2] || path.startsWith(implementation + 'Evidence/P02/'), 'unrelated tracked file changed: ' + path);
+const policyPaths = new Set(['AGENTS.md','Documents/README.md','Documents/27_Development_and_Agent_Coding_Standards.md','scripts/foundation/phase-context.json','scripts/feasibility/verify-repository.mts','scripts/feasibility/scopes.mts','scripts/feasibility/scopes.test.mts','Documents/Implementation/Evidence/WEB_FIRST/Workflow_Alignment.md']);
+const phaseCode: Record<string,RegExp>={P02:/^(apps\/(web|mobile)\/|packages\/(design-tokens|contracts)\/)/,P03:/^(apps\/(web|api|worker|mobile)\/|packages\/(contracts|api-client|server|test-support)\/)/};
+for(const path of allChanged) {
+ const phaseDoc=path.match(/^Documents\/Implementation\/Phase_(\d{2})_/);
+ if(phaseDoc) {assert.ok(context.phase==='policy'||'P'+phaseDoc[1]===context.phase,'unassigned phase edit: '+path);continue;}
+ if(policyPaths.has(path)||path.startsWith(implementation)&&!path.startsWith(implementation+'Evidence/'))continue;
+ if(path.startsWith(implementation+'Evidence/'+context.phase+'/'))continue;
+ assert.ok(context.phase!=='policy'&&((phaseCode[context.phase]??/^(apps\/(web|api|worker)\/|packages\/(contracts|api-client|server|test-support)\/)/).test(path)||/^(scripts\/(foundation|database|operations)\/|tests\/|infra\/|Documents\/\d{2}_|(?:package\.json|pnpm-lock\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md|\.gitattributes)$)/.test(path)),'unrelated tracked file changed: '+path);
+}
 git('diff', '--check');
 git('diff', '--cached', '--check');
 
@@ -265,7 +274,7 @@ for (const path of reviewed) {
 }
 console.log(JSON.stringify({
   result: 'PASS', directories: directories.length, phases: phaseFiles.length, sprints: sprintIds.size,
-  tasks: taskIds.size, accepted, p00Tasks: p00Ids.length, p00Blocked: blocked, evidenceRecords: evidence.length,
+  tasks: taskIds.size, accepted, p00Tasks: p00Ids.length, p00Blocked: blocked, evidenceRecords: evidence.length, scopedPasses: scopeRegistry.records.length,
   localLinks, protectedSamples: protectedSamples.length, changedFiles: allChanged.length,
   reviewedPaths: reviewed.length, reviewedSetupSha256: hash.digest('hex'),
   branch: git('branch', '--show-current').trim(), baseline: git('rev-parse', 'HEAD').trim(),

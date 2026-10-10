@@ -423,3 +423,9 @@ Use D31's limited-pilot/candidate labels when a full-release gate remains blocke
 This protocol is now part of the documented execution workflow. It does not initialize PROGRESS, HANDOFF, blockers, decisions, phase tasks or evidence records; those planned files are authored separately as requested. It does not mark any of the master plan's 14 phases or 48 planned sprints started or completed.
 
 When assigned implementation later, read the required actual control/phase files and select the next ready task. The master plan's initial starting work is P00-S01 resource/prerequisite inventory once that sprint has real tasks and execution is assigned. All implementation and live/device/operational outcomes remain unestablished by writing this protocol.
+
+## Website-first scoped progression — 2026-10-10
+
+The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.
+
+Scoped PASS is implementation evidence, not full browser/native/live qualification. The machine-readable registry must match phase notes, primary evidence and task commits. Original contract fields remain frozen. Select one scope, check it, commit it, then continue; partial overall tasks stay unchecked/BLOCKED with named pending obligations. Never skip a missing capability required by the current scope.

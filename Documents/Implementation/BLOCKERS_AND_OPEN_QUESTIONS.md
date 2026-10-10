@@ -304,3 +304,7 @@ M0–M5 are capability labels, not deadline or percentage commitments. An eviden
 The original absence/no-execution notes describe the authoring snapshot only. Current controls, phase template and evidence policy are present. Main contains the preserved legacy foundation snapshot `441e29b` and recovery reconciliation merge `a78c609`. P02 work is on `phase/02-design-system-and-shared-components`; accepted task commits are required. This session performed no remote action.
 
 Next action: resume P02 Android runtime preparation when the user is ready (BLK-007), then finish T005 and its dependent galleries/gates. P00 additionally needs the nonsecret prerequisites in BLK-002–006 and exact-target confirmation before live procedures. No mandatory release gate is passed.
+
+## Website-first blocker interpretation — 2026-10-10
+
+BLK-007 still blocks native runtime acceptance; approved web scopes can proceed using documented web/backend prerequisites. BLK-002–006 remain open. Full D23 real browser/version/phone/Safari and manual accessibility coverage is still mandatory for website qualification; no resource is inferred available. See [execution overlay](WEB_FIRST_EXECUTION_PLAN.md).
