@@ -240,6 +240,8 @@ Successful password replacement and logout-all revoke the specified families and
 
 ## 19. Theme, storage and first paint
 
+Implementation note (2026-10-10, P02-S01-T004): the inert foundation now uses the device-local theme adapter and self-hosted first-paint initializer described below. Built Chromium checks run with the enforcing D29 CSP, including real cross-tab updates, blocked storage and React-unavailable first paint. [Task evidence](Implementation/Evidence/P02/P02-S01-T004_Implement_Web_Theme_Resolution_And_Semantic_Styling.md) limits this acceptance to the foundation shell; feature workflows and assistive-technology review remain open.
+
 **Web theme is device-local in this baseline.** Store only `system`, `light` or `dark` under the origin-local key `pt.web.theme.v1`. It applies to that browser profile/origin, independent of account; changing it does not send an account mutation or synchronize to native. Document 24 owns native preference behavior.
 
 Resolve System through the browser preference, default to Light when unavailable, and subscribe to changes. Use document 21's complete semantic maps in controls, charts and portals. `storage` events can synchronize this nonsecret preference between tabs. A missing/invalid/blocked value falls back to System and never blocks authentication. localStorage can be unavailable or raise an exception; catch failures. [S04]

@@ -239,7 +239,10 @@ for (const path of allChanged.filter((path) => path.endsWith('.md'))) {
     localLinks++;
   }
 }
-assert.equal(git('diff', context.base, '--name-only', '--diff-filter=D').trim(), '', 'existing tracked files must not be deleted');
+for (const path of git('diff', context.base, '--name-only', '--diff-filter=D').trim().split('\n').filter(Boolean)) {
+  assert.ok(/^(?:apps\/(?:web|mobile)|packages\/design-tokens)\/.*\/\.gitkeep$/.test(path), 'only populated P02 directory markers may be removed: ' + path);
+  assert.ok((await readdir(resolve(root, dirname(path)))).some(name => name !== '.gitkeep'), 'deleted marker directory must remain populated');
+}
 const allowedTracked = new Set([
   '.gitattributes',
   'Documents/README.md', 'Documents/03_Tech_Stack.md', 'Documents/11_Price_Tracking_Feasibility_and_Zero_Cost_Constraints.md',

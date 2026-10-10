@@ -589,7 +589,7 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | P02-S01-T001 | DONE | [P02-S01-T001](Implementation/Evidence/P02/P02-S01-T001_Establish_The_Component_Execution_Baseline.md) |
 | P02-S01-T002 | DONE | [P02-S01-T002](Implementation/Evidence/P02/P02-S01-T002_Implement_Canonical_Typed_Token_Records.md) |
 | P02-S01-T003 | DONE | [P02-S01-T003](Implementation/Evidence/P02/P02-S01-T003_Generate_And_Verify_Web_Token_CSS.md) |
-| P02-S01-T004 | NOT STARTED | NOT RUN |
+| P02-S01-T004 | DONE | [P02-S01-T004](Implementation/Evidence/P02/P02-S01-T004_Implement_Web_Theme_Resolution_And_Semantic_Styling.md) |
 | P02-S01-T005 | NOT STARTED | NOT RUN |
 | P02-S01-T006 | NOT STARTED | NOT RUN |
 | P02-S01-T007 | NOT STARTED | NOT RUN |

@@ -6,7 +6,7 @@
 > Intended location: `Documents/Implementation/Phase_02_Design_System_and_Shared_Components.md`  
 > Phase: P02  
 > Status: IN PROGRESS
-> Plan: three sprints, 22 atomic tasks; accepted tasks 3/22.
+> Plan: three sprints, 22 atomic tasks; accepted tasks 4/22.
 > Implementation, browser and device verification: NOT RUN.
 
 ## 1. Goal and authority
@@ -115,9 +115,9 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 ### P02-S01-T004 — Implement web theme resolution and semantic styling
 
-- [ ] **P02-S01-T004** — Implement web theme resolution and semantic styling.
+- [x] **P02-S01-T004** — Implement web theme resolution and semantic styling.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P02-S01-T003.  
 **Read:** D21 §§17–18; D23 theme policy; D08 §§4–5.  
 **Expected files:** apps/web/src/theme.css; web theme provider/entry.
@@ -127,6 +127,10 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** No flash of unreadable content or theme-dependent data request; stored preference contains no private data; static utilities use governed tokens.
 
 **Verification/evidence:** Build web; exercise explicit/system modes, OS changes, reload and portal colors; verify no API dispatch from theme changes. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-10):** DONE; owner Codex.
+[Evidence](Evidence/P02/P02-S01-T004_Implement_Web_Theme_Resolution_And_Semantic_Styling.md)
 
 ### P02-S01-T005 — Implement native token and theme adaptation
 
@@ -440,7 +444,7 @@ The phase is DONE only after all 22 tasks and applicable mandatory checks pass, 
 | Initial record | Value |
 |---|---|
 | P02 status | NOT STARTED |
-| P02-S01 | 3/7 accepted |
+| P02-S01 | 4/7 accepted |
 | P02-S02 | 0/8 accepted |
 | P02-S03 | 0/7 accepted |
 | Total | 0/22 accepted |

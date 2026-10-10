@@ -7,6 +7,11 @@ if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw new Error('Explicit test-owned port required');
 await readFile(resolve(root, 'index.html'));
 const server = createServer(async (request, response) => {
+  response.setHeader(
+    'Content-Security-Policy',
+    "default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self'; font-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; worker-src 'none'; manifest-src 'self'",
+  );
+  response.setHeader('X-Content-Type-Options', 'nosniff');
   try {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405);

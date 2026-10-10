@@ -4,14 +4,16 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "@price-tracker/contracts": "workspace:*",
     "@price-tracker/api-client": "workspace:*",
-    "@price-tracker/design-tokens": "workspace:*"
+    "@price-tracker/contracts": "workspace:*",
+    "@price-tracker/design-tokens": "workspace:*",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
   },
   "devDependencies": {
-    "vite": "8.3.4",
-    "@vitejs/plugin-react": "6.1.2"
+    "@tailwindcss/vite": "4.3.3",
+    "@vitejs/plugin-react": "6.1.2",
+    "tailwindcss": "4.3.3",
+    "vite": "8.3.4"
   }
 }

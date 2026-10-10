@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, relative } from 'node:path';
 for (const key of Object.keys(process.env))
@@ -8,6 +9,7 @@ for (const key of Object.keys(process.env))
 export default defineConfig({
   plugins: [
     react(),
+    tailwindcss(),
     {
       name: 'foundation-graph',
       generateBundle() {
