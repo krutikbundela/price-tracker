@@ -1,8 +1,8 @@
 # AGENTS.md
 
 > Project: Personal Price Tracker — working title
-> Version: 1.0.0
-> Date: 2026-10-01
+> Version: 1.1.0
+> Date: 2026-10-10
 > Placement: repository root, beside `Documents/`
 > Applies to: every agent working on this project's documentation, code, tests, or deployment.
 
@@ -91,7 +91,7 @@ For each task:
 4. Implement the smallest complete change that meets the specification. Investigate beyond the listed files when needed; explain material scope changes.
 5. Run checks appropriate to the changed behavior. Fix failures introduced by the change.
 6. Update affected contracts, traceability, phase status, and progress records.
-7. Record verification evidence and remaining limitations. Commit according to the repository's documented workflow when authorized.
+7. Record verification evidence and remaining limitations. Commit the completed task on its phase branch under section 9.1 before starting another task or reporting DONE.
 8. Continue with the next task within the user's authorized scope, or leave a clear handoff.
 
 Use these meanings consistently:
@@ -104,6 +104,8 @@ Use these meanings consistently:
 An unchecked task may have partial implementation. Do not check it merely because code exists, tests were written, a build passes, or a mock demonstration works. A blocked live integration remains blocked even if fixture tests pass. Do not invent progress percentages; calculate them from defined task counts.
 
 At phase completion, run the phase's required verification gate. Reuse valid evidence and rerun failed or affected checks rather than repeating unrelated expensive checks without a reason.
+
+Phase completion also requires the verified local merge into `main` and synchronized integration records under section 9.1. Technical acceptance and Git integration must be reported separately while a merge is pending.
 
 ## 6. Price tracking rules
 
@@ -172,6 +174,18 @@ If a required check cannot run, state the reason and leave the affected acceptan
 - Preserve unrelated changes. Never discard work, rewrite shared history, push, merge, publish, deploy, or send real notifications unless covered by the user's authorization and repository workflow.
 - Do not ask again for actions already authorized. Routine reversible work within the assigned scope should proceed.
 - Do not delegate or launch parallel agents unless the user or an applicable workflow explicitly authorizes it. When authorized, use separate worktrees where appropriate, assign ownership, and coordinate shared contract changes.
+
+### 9.1 Mandatory phase branches, task commits and phase merges
+
+The user's direction on 2026-10-10 provides standing authorization for routine local branch creation, task commits and verified phase merges. Follow [GIT_WORKFLOW.md](Documents/Implementation/GIT_WORKFLOW.md) for the full procedure. Do not ask again for these actions during assigned implementation unless a newer user instruction restricts them or an actual conflict/ownership blocker prevents safe execution.
+
+- Before phase implementation, create `phase/<NN>-<phase-slug>` from the latest verified local `main`, for example `phase/02-design-system-and-shared-components`. Derive the slug from the approved phase filename. Resume that phase's existing unmerged branch; never implement a different phase on it or implement phase tasks directly on `main`.
+- After each task passes acceptance, commit its reviewed implementation, tests, evidence and progress updates before starting the next task. Include the exact task ID in the commit subject and a `Task:` trailer. Stage explicit paths/hunks; never bundle unrelated work or secrets. A failed commit leaves task completion pending.
+- When every phase task and required gate passes, reconcile the phase branch with current local `main`, review and verify the integration, then merge it into `main` with `--no-ff`. This local merge is required and already authorized. An incomplete/blocked phase is not merged as completed.
+- After merging, verify the merge result and record the actual task/merge revisions, phase DONE state, counts and handoff. A separate documentation-only integration-record commit on `main` is allowed; feature implementation stays on phase branches. Retain the phase branch.
+- Start the next assigned phase on a new branch from updated `main`. Completing a phase does not authorize implementing an unassigned next phase.
+- Preserve preexisting changes and history. The pre-policy P00/P01 backlog requires honest reviewed recovery; do not fabricate historical per-task commits or silently include it in this rule-change commit. Standalone non-phase maintenance uses a separate `chore/<purpose>` branch with a reviewed local commit/merge.
+- Local workflow authorization does not authorize remote pushes, remote PR merges, publication, deployment, paid services, real notifications, destructive cleanup or history rewriting.
 
 ## 10. Handoff and user-facing output
 

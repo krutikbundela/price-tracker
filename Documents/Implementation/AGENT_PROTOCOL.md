@@ -148,12 +148,12 @@ After applicable checks pass:
 1. Write or update the task's dated redacted evidence record, including actual code revision or meaningful diff identifier.
 2. Update owning specifications/contracts and the decision log for any approved material change.
 3. Bind the real task/check/evidence references in D32; retain distinct live/device/operational outcomes.
-4. Mark the task DONE and check its phase checkbox only when all of its acceptance conditions pass, including any explicit task-specific artifact/commit prerequisite.
+4. After acceptance passes, prepare the task's intended DONE checkbox/state for the task commit; completion is provisional until that commit succeeds under GIT_WORKFLOW.md.
 5. Recalculate consolidated phase/sprint counts/state in PROGRESS from the real task records.
 6. Update relevant blocker resolutions and HANDOFF with exact next work and remaining gates.
-7. Commit reviewed task paths when local commits are authorized by the user/repository workflow; record the resulting revision. Otherwise record the meaningful reviewed diff and uncommitted state without inventing a commit.
+7. Commit the reviewed task implementation/tests/evidence/records on its phase branch, with the exact task ID in the subject and a `Task:` trailer, before beginning another task or reporting DONE. The user's 2026-10-10 direction supplies standing local authorization. If committing fails, leave/restore IN PROGRESS and record the prerequisite; never invent a commit. Bind the resulting SHA through its task trailer and the next handoff/closeout update, without recursive self-hash commits.
 
-Keep records consistent before making the completion claim. If interrupted between updates, leave the task open or identify the record mismatch in the handoff; the next agent must reconcile it using actual evidence. A commit is not a substitute for checks and no automatic push/merge follows it.
+Keep records consistent before making the completion claim. If interrupted between updates, leave the task open or identify the record mismatch in the handoff; the next agent must reconcile it using actual evidence. A commit is not a substitute for checks. Individual task commits do not trigger a phase merge; all required phase tasks/gates must pass first. Remote pushes are separate.
 
 ## 6. Product invariants every agent must preserve
 
@@ -301,13 +301,13 @@ Before marking a task DONE, confirm:
 - Evidence, D32 bindings, phase/task records, PROGRESS and HANDOFF are consistent.
 - Git/diff/commit state is recorded truthfully; external release actions are handled separately.
 
-Local commits occur when authorized; their absence does not invent a passing/failed technical check. If a particular task's approved acceptance explicitly requires a commit/artifact, satisfy that condition before closing it. Never fabricate a commit or perform an unapproved history operation to satisfy paperwork.
+Under [GIT_WORKFLOW.md](GIT_WORKFLOW.md), routine local task commits are required and already authorized. Technical checks and commit/integration outcomes are separate evidence; a missing commit keeps new task completion pending without fabricating a failed technical test. Preserve accepted pre-policy history and recover its mixed backlog honestly rather than inventing historical task commits.
 
 ### 10.3 Unit completion versus product readiness
 
 A fixture implementation task can be DONE when its own defined checks pass, while the separately required live task remains BLOCKED. The phase cannot be DONE if its required live task/exit is unresolved. Define this split before claiming completion; do not retroactively remove live acceptance from a combined task to turn it green.
 
-A sprint closes when all its assigned tasks and sprint checks pass. A phase closes when required sprints, phase closeout and exit checks pass. Reopen an owning task if later acceptance exposes a substantive implementation gap. Keep the original evidence/defect trail.
+A sprint closes when all its assigned tasks and sprint checks pass. A phase closes when required sprints, phase closeout and exit checks pass, its verified local merge into main succeeds, and the integration record commit is complete. Report technical acceptance separately while integration is pending. Reopen an owning task if later acceptance exposes a substantive implementation gap. Keep the original evidence/defect trail.
 
 The master plan has 14 phases and 48 planned sprints, not 48 implemented tasks. Task counts are TBD until phase files define them. Compute progress only from the approved actual task set and accepted DONE tasks; state the denominator. Cancelled/deferred items are not DONE and added/removed tasks require traceable decisions.
 
@@ -342,11 +342,11 @@ Preserve identifiers and add new IDs for new obligations. A phase plan cannot si
 
 ## 12. Repository, commits and authorized parallel work
 
-Preserve unrelated changes. Use an assigned branch/worktree; when isolation is needed and none is assigned, follow D27's `task/<task-id>-<short-purpose>` convention. Do not automatically fetch/pull, switch a dirty shared branch, create a worktree for a trivial document or invent a mandatory phase-to-main merge sequence.
+Follow [AGENTS section 9.1](../../AGENTS.md#91-mandatory-phase-branches-task-commits-and-phase-merges) and [GIT_WORKFLOW.md](GIT_WORKFLOW.md): create `phase/<NN>-<phase-slug>` from verified local main before phase work, commit every accepted task, then merge the fully verified phase locally into main with `--no-ff`. Resume only the same phase's existing unmerged branch; every new assigned phase gets a new branch from updated main. Standalone maintenance uses a chore branch. Preserve unrelated work; never force a dirty/owned main checkout, discard/stash another person's work or automatically fetch/pull.
 
-Stage explicit task paths or reviewed hunks. Avoid blanket staging in a shared dirty workspace. Keep logical commits small when authorized, with clear purpose and task reference under repository conventions. Review generated SQL/lockfile changes with their owning change; exclude secrets, dependencies, build outputs, private traces and dumps.
+Stage explicit task paths or reviewed hunks. Avoid blanket staging in a shared dirty workspace. Keep a distinct accepted-task commit with task ID, actual checks and evidence; routine local authorization is already granted. Review generated SQL/lockfile changes with their owning change; exclude secrets, dependencies, build outputs, private traces and dumps. Commit before starting another task.
 
-Do not reset/clean/stash another person's work, delete branches, amend their commit, rewrite shared history, force-push or auto-merge to manufacture a clean status. Commits, remote publication, merge and deployment are separate actions with separate applicable scope.
+Do not reset/clean/stash another person's work, delete branches, amend their commit, rewrite shared history or force-push. Required verified local phase merges have standing authorization; remote publication/PR merges and deployment do not. Preserve task commits with a normal merge; synchronize advanced local main into the phase branch and rerun affected checks first. Record the actual phase merge SHA and final DONE/count/handoff updates in a documentation-only integration commit on main. If safe integration is blocked, report that concrete blocker rather than claiming phase closure. Retain the phase branch and do not start unassigned work.
 
 Do not spawn/delegate parallel work unless the user or applicable instructions explicitly authorize it. This protocol does not itself grant proactive delegation. When authorized:
 
