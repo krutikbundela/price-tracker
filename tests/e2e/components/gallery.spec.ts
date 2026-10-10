@@ -17,7 +17,9 @@ test('isolated synthetic gallery has inert callbacks and enforcing CSP', async (
   expect(response?.headers()['content-security-policy']).toContain("style-src-elem 'self'");
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Synthetic component gallery');
   await page.getByRole('button', { name: 'Record local intent', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Local intents: 1');
+  await expect(page.getByRole('status', { name: 'Local intent count' })).toHaveText(
+    'Local intents: 1',
+  );
   expect(violations).toEqual([]);
 });
 test('gallery themes reflow at 320px without calling the API', async ({ page }, info) => {

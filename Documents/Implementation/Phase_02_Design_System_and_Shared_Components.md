@@ -199,7 +199,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T001** — Implement action controls and safe links.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S01-T007.  
 **Read:** D22 §§4–7; D08 §15.  
 **Expected files:** web/native components/ui/ action/link controls.
@@ -209,6 +209,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Click/Enter/Space or native press produces one intent; pending state guards repeat activation; external links follow platform safety policy.
 
 **Verification/evidence:** Interaction-test activation, long labels, focus and disabled/busy behavior on both platforms; inspect keyboard and screen-reader naming. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T001_Implement_Action_Controls_And_Safe_Links.md)
 
 ### P02-S02-T002 — Implement responsive layout and loading primitives
 

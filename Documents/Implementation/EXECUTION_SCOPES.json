@@ -237,6 +237,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S02-T001",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T001_Implement_Action_Controls_And_Safe_Links.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T007",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "8c7180ea8795bfdfd546ab3a3d85161f78b2f5c4",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []
