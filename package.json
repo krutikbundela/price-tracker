@@ -29,7 +29,9 @@
     "db:test:provision": "tsx scripts/database/commands.ts provision",
     "db:test:cleanup": "tsx scripts/database/commands.ts cleanup",
     "verify:checks": "tsx scripts/foundation/check-integrity.ts",
-    "verify:foundation": "pnpm check:static && pnpm test:unit && pnpm test:integration && pnpm test:mobile && pnpm test:web-e2e && pnpm verify:checks && pnpm verify:records"
+    "verify:foundation": "pnpm check:static && pnpm test:unit && pnpm test:integration && pnpm test:mobile && pnpm test:web-e2e && pnpm verify:checks && pnpm verify:records",
+    "tokens:generate": "tsx scripts/foundation/tokens.ts generate",
+    "tokens:check": "tsx scripts/foundation/tokens.ts check"
   },
   "devDependencies": {
     "typescript": "6.0.3",

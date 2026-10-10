@@ -15,7 +15,10 @@ const manifestSchema = z
   .object({
     name: z.string(),
     dependencies: z.record(z.string(), z.string()).optional(),
-    exports: z.record(z.string(), z.object({ types: z.string(), import: z.string() }).strict()),
+    exports: z.record(
+      z.string(),
+      z.union([z.string(), z.object({ types: z.string(), import: z.string() }).strict()]),
+    ),
   })
   .passthrough();
 
@@ -29,6 +32,11 @@ export function validateExports(input: unknown, name: string): void {
     }
   }
   for (const [key, value] of Object.entries(manifest.exports)) {
+    if (typeof value === 'string') {
+      if (name !== 'design-tokens' || key !== './web.css' || value !== './src/web.css')
+        throw new Error('Unreviewed CSS export');
+      continue;
+    }
     if (
       key.includes('*') ||
       !value.import.startsWith('./dist/') ||
@@ -51,10 +59,27 @@ export async function verifyExports(): Promise<void> {
     validateExports(raw, name);
     const manifest = manifestSchema.parse(raw);
     for (const entry of Object.values(manifest.exports)) {
+      if (typeof entry === 'string') {
+        await readFile(resolve('packages', name, entry));
+        continue;
+      }
       await readFile(resolve('packages', name, entry.types));
       await import(pathToFileURL(resolve('packages', name, entry.import)).href);
     }
   }
+  assert.throws(
+    () =>
+      validateExports({ name: 'invalid', exports: { './web.css': './src/web.css' } }, 'contracts'),
+    /Unreviewed CSS/,
+  );
+  assert.throws(
+    () =>
+      validateExports(
+        { name: 'invalid', exports: { './other.css': './src/web.css' } },
+        'design-tokens',
+      ),
+    /Unreviewed CSS/,
+  );
   assert.throws(
     () =>
       validateExports(

@@ -241,6 +241,7 @@ for (const path of allChanged.filter((path) => path.endsWith('.md'))) {
 }
 assert.equal(git('diff', context.base, '--name-only', '--diff-filter=D').trim(), '', 'existing tracked files must not be deleted');
 const allowedTracked = new Set([
+  '.gitattributes',
   'Documents/README.md', 'Documents/03_Tech_Stack.md', 'Documents/11_Price_Tracking_Feasibility_and_Zero_Cost_Constraints.md',
   'Documents/12_Store_Integration_and_Data_Access_Policy.md', 'Documents/14_Price_Collection_and_Store_Adapter_Spec.md',
   'Documents/24_Mobile_Application_and_Distribution_Spec.md', 'Documents/32_Requirements_Traceability_Matrix.md',
