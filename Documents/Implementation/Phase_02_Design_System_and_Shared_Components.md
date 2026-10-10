@@ -219,7 +219,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T002** — Implement responsive layout and loading primitives.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T001.  
 **Read:** D22 §§8/16; D21 §§8–15.  
 **Expected files:** web components/layout/ and feedback/; native components/ui/ and feedback/.
@@ -229,6 +229,12 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Errors do not become empty successes; essential actions remain reachable at 320 CSS pixels and native large text; loaders have bounded accessible announcements.
 
 **Verification/evidence:** Render long content and all feedback states in gallery; verify reflow, keyboard visibility, scaling and reduced motion. Record task evidence and execution records under section 3.
+
+
+
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md)
 
 ### P02-S02-T003 — Implement accessible field and selection composition
 

@@ -9,7 +9,7 @@ export function ActionGallery() {
   const [submits, setSubmits] = useState(0);
   const submitting = useRef(false);
   return (
-    <section aria-labelledby="actions-heading">
+    <section className="pt-stack" aria-labelledby="actions-heading">
       <h2 id="actions-heading">Synthetic action controls</h2>
       <ActionButton label="Keyboard intent" onActivate={() => setCount((n) => n + 1)} />
       <ActionButton
