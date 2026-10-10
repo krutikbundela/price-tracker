@@ -551,3 +551,9 @@ Checked 2026-10-02. Record exact installed versions at execution; moving pages a
 | S12 | [Caddy — Header directive](https://caddyserver.com/docs/caddyfile/directives/header) | Explicit response-header handling |
 
 These sources establish tooling behavior, not this application's implementation, permitted retailer access, provider delivery or deployment acceptance. All deployment verification remains NOT RUN.
+
+## P01 local execution profile — 2026-10-08
+
+DEC022 selects portable Windows PostgreSQL18 for isolated local verification; production Docker architecture is unchanged. Strict JSON schemaVersion1/configRevision, protected role files and an independently protected release manifest are implemented in server configuration. This restricted profile permits loopback targets, includes no crypto purposes and rejects provider/private enablement. Actual target identity, grants and run ownership are independently verified before mutation. Compose remains an optional unverified local recipe; real portable PG18 must pass the same database gates.
+
+P01 final local profile (2026-10-10): resources are created only for the selected marked namespace/role at port 55432. Offline preflight rejects wrong namespaces, ports, role identities and pool sizes before constructing a client/pool. Application pool cap is two; runtime 6 plus migration/administrative allocation totals 13 against 32 installed slots (29 ordinary). Protected configuration rejects UNC/device-network paths. Imports, static checks and builds construct no resource. These are local test boundaries; production capacities, controls, TLS and deployment qualification remain open.

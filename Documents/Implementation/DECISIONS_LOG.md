@@ -4,8 +4,8 @@
 > Document version: 1.0.0  
 > Recorded date: 2026-10-06 (Asia/Calcutta)  
 > Intended location: `Documents/Implementation/DECISIONS_LOG.md`  
-> Status: initial record of existing planning decisions and pending qualifications  
-> Implementation: NOT STARTED; accepted tasks 0/423; application/release verification NOT RUN
+> Status: accepted baseline and scoped execution decisions; pending live qualifications
+> Execution snapshot (2026-10-10): 36/423 accepted; P01 DONE; P00 BLOCKED; live/device/deployment/recovery qualification NOT RUN
 
 ## 1. Purpose and authority
 
@@ -60,6 +60,7 @@ Rationale and consequences summarize the documented baseline. They do not claim 
 | [DEC-018](#dec-018) | Single-host deployment and explicit rollback compatibility | ACCEPTED BASELINE |
 | [DEC-019](#dec-019) | Independent usable backup and bounded safe recovery | ACCEPTED BASELINE |
 | [DEC-020](#dec-020) | Evidence-based completion and honest release labels | ACCEPTED BASELINE |
+| [DEC-021](#dec-021) | Directory setup and isolated P00 bootstrap boundary | ACCEPTED EXECUTION SCOPE |
 
 ## 4. Decision records
 
@@ -410,6 +411,46 @@ For supersession, keep the old text and mark its state/forward link; add the new
 This request authors only DECISIONS_LOG.md. It does not edit existing specifications, phase checkboxes or the prior PROGRESS snapshot, create missing control files, begin P00, acquire credentials or perform live/deployment actions. The availability notes in earlier snapshots remain historical observations and should be refreshed during the next authorized execution session.
 
 Before future implementation, follow AGENTS/protocol startup, check current required control-file availability and inspect the assigned task’s real dependencies. P00-S01-T001 remains the planned first execution-baseline candidate with no predecessor task; its entry/control/assignment prerequisites still apply. Current source, mail, hardware, capacity, recovery and release evidence must be established by their owning tasks rather than inferred from this decision log.
+
+## 8. Execution decision — 2026-10-08
+
+<a id="dec-021"></a>
+### DEC-021 — Directory setup and isolated P00 bootstrap boundary
+
+**State / owner:** ACCEPTED EXECUTION SCOPE; 2026-10-08; user direction, recorded by Codex.
+
+**Trigger:** The user assigned repository folders/guides and ready P00 execution while resource details remain unavailable. Exact live targets must be confirmed before actions.
+
+**Decision:** Create D04's directory skeleton, root guide/ignore rules and task-owned P00 evidence. Keep manifests, workspace installation, compiler configuration, service/client shells and migrations in P01. Use the existing Node.js 24.13.1 native TypeScript execution and built-in node:test only for the isolated feasibility prototype. No floating install or alternate production test family is introduced; the approved TypeScript/pnpm, Vitest/Jest and application stack remain unchanged.
+
+**Rationale / alternative:** Installing the entire workspace would cross the assigned phase boundary. The installed runtime permits bounded offline checks without dependency installation; native stripping does not replace future strict type-checking. Unsupported transport modes remain unavailable.
+
+**Synchronization:** D03's execution note, D04-aligned root guide, feasibility guide, P00-S03-T001 evidence, D32 and control records reflect this boundary. No public API/model, release scope, monetary/cadence rules or budget changed.
+
+**Evidence / validity:** [Baseline](Evidence/P00/P00-S01-T001_Execution_Baseline.md), [harness](Evidence/P00/P00-S03-T001_Validation_Harness.md); reviewed nonsecret code hashes and 54 offline checks. Revalidate after runtime/guard changes. No source entitlement or provider/device/storage capability follows from this decision.
+
+**Remaining work:** BLK-002–006 and six positive checks; full P00 closeout open. Commits, remote publication, deployment, provider outreach and real notifications are not covered by generic project execution.
+
+The authoring-only statements in §§2/7 preserve the 2026-10-06 snapshot. Current counts and next actions are in PROGRESS/HANDOFF. No baseline DEC-001–020 is superseded.
+
+## DEC-022 — Portable local PostgreSQL foundation
+
+Date 2026-10-08; ACCEPTED; owner Codex. User selected portable Windows PostgreSQL 18. Local P01 verification uses a dedicated task-owned loopback cluster outside source, SCRAM, run-owned databases and identity/cleanup guards. Existing PG17/Docker directory remnants do not establish runnable tooling. No WSL/service installation or replacement is required. Production Docker architecture remains unchanged. D28/D29 and P01 notes are synchronized when the harness is implemented; no production capacity/recovery claim follows.
+
+## DEC-023 — Compatible P01 dependency freeze
+
+Date 2026-10-08; ACCEPTED selection; owner Codex. Exact matrix in P01-S01-T002 evidence. TypeScript 6.0.3 avoids unsupported TS7 peers. Expo bundled React/renderer patches match; optional server-component peer omitted, mandatory peers explicit, no forced peers. D03 synchronized. Freeze is resolution evidence only; installed/build compatibility requires S01-T003–T006 and G01/G08.
+
+## DEC-024 — Correct consolidated NOT STARTED arithmetic
+
+Date 2026-10-08; ACCEPTED correction; owner Codex. Phase files define 423 tasks. Prior P00 progress listed 408 NOT STARTED plus 7 BLOCKED and 15 DONE (430 total). Actual untouched phase files yield 401 NOT STARTED at P00 closeout. Current aggregates are recalculated from all task states; no task, acceptance or denominator changes. The phase-aware audit now rejects the historical arithmetic mismatch. Historical evidence remains attributable to its original audit scope.
+
+## DEC-025 — Native vendor declaration-check exception
+
+Date 2026-10-08; ACCEPTED narrow tooling exception; owner Codex. Actual mobile compiler reports vendor-only defects in ExpoRouter57.0.25 navigation/exactOptionalPropertyTypes declarations, missing react-native-screens4.26.0 TabsHost/TabsScreen declarations, Expo config-plugins xcode typings and expo-server Request types. Only apps/mobile tsconfig uses skipLibCheck; all project source strict flags remain enabled and Node/web/contracts configurations retain declaration checks. No @ts-ignore, peer force or source exclusion. Evidence in S01-T005; remove exception when the pinned native vendor declaration graph compiles under the strict baseline. Actual Metro export/Jest and project-source compiler checks remain required. References: https://github.com/expo/expo/tree/sdk-57/packages/expo-router and https://github.com/software-mansion/react-native-screens/tree/4.26.0 .
+# DEC-026 — Pinned Drizzle declaration compatibility
+
+Date: 2026-10-09. Scope: Phase 01 server and root test/compiler projects only. Importing the pinned Drizzle node-postgres implementation exposes vendor declaration defects under TypeScript 6 exact optional property checks and missing optional gel/mysql driver declarations. Keep the selected ORM/version and exclude vendor .d.ts checking with skipLibCheck in these two projects. All maintained .ts/.tsx source remains strict, including exact optional properties and unchecked index access. Contracts and client transport retain declaration checking. This does not waive source checks or database integration acceptance; prove source-error detection in the integrated gate. Related evidence: P01-S02-T004 connection/transaction tests.
 
 ## DEC-027 — Mandatory phase Git lifecycle
 

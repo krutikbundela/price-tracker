@@ -5,9 +5,9 @@
 > Date: 2026-10-05  
 > Intended location: `Documents/Implementation/Phase_01_Foundation_and_Tooling.md`  
 > Phase: P01  
-> Status: NOT STARTED  
-> Plan: three sprints, 21 atomic tasks; accepted tasks 0/21.  
-> Verification: NOT RUN. This document does not establish an installed workspace, working database, native build, live integration or deployment.
+> Status: DONE
+> Plan: three sprints, 21 atomic tasks; accepted tasks 21/21.
+> Verification: PASS — P01-G01–G10; local Windows foundation scope, 2026-10-10. Live integrations, signed distribution and deployment remain unverified.
 
 ## 1. Goal and implementation boundary
 
@@ -15,7 +15,7 @@ Create a reproducible TypeScript workspace for the React web client, React Nativ
 
 The result is a foundation for later phases. It does not implement account lifecycle, catalog features, store adapters, scheduling policy, price history, buying signals, product alerts, signed release distribution or production operations. Create feature schemas and endpoints incrementally in their owning phases. Do not generate every file in the repository tree or every table in D25 simply to make this phase appear complete.
 
-**Authoring this file executes none of its tasks.** The current request creates only this phase document; it does not install dependencies, initialize applications, modify hosting or produce the remaining plans/control records.
+The original authoring turn executed no tasks. The later explicit Phase 01 implementation assignment is now completed; dated execution states and evidence below establish its scope.
 
 | Read first | Authority |
 |---|---|
@@ -62,18 +62,18 @@ Candidate stores remain unverified/disabled unless separate current P00 evidence
 
 ## 3. Sprint register and execution conventions
 
-| Sprint | Master-plan work package | Tasks | Initial status |
+| Sprint | Master-plan work package | Tasks | Current status |
 |---|---|---:|---|
-| P01-S01 | Workspace, compatible pins, exports and import boundaries | 6 | NOT STARTED |
-| P01-S02 | Configuration, startup, isolated database, migrations, durable queue/outbox | 8 | NOT STARTED |
-| P01-S03 | Shared contracts, client transports, checks and guarded fixtures | 7 | NOT STARTED |
-| Total | Foundation and tooling | 21 | 0 accepted; verification NOT RUN |
+| P01-S01 | Workspace, compatible pins, exports and import boundaries | 6 | DONE |
+| P01-S02 | Configuration, startup, isolated database, migrations, durable queue/outbox | 8 | DONE |
+| P01-S03 | Shared contracts, client transports, checks and guarded fixtures | 7 | DONE |
+| Total | Foundation and tooling | 21 | 21 accepted; verification PASS |
 
-Each task has one unchecked checkbox and begins NOT STARTED. Keep one task active per agent. Task acceptance requires implementation, applicable verification and execution records to agree. A failed or unavailable required check leaves its task open. Do not inherit completed reference-project checkboxes.
+Each task began NOT STARTED and retains one checkbox reflecting its current execution state. Keep one task active per agent. Task acceptance requires implementation, applicable verification and execution records to agree. A failed or unavailable required check leaves its task open. Do not inherit completed reference-project checkboxes.
 
 **Sprint grouping is not a strict execution barrier.** P01-S03-T001 defines shared contracts and can run after P01-S01-T004, before backend bootstrap tasks that consume it. This explicit early dependency avoids duplicated temporary types. No task depends on a later sprint's closeout.
 
-Every task also updates its execution evidence, phase checkbox/status, PROGRESS, HANDOFF and relevant D32 bindings. Update blocker/decision records and owning specifications when necessary. These updates occur during future implementation, not during this document request. Evidence paths in this file are relative to `Documents/Implementation/`; task evidence follows `Evidence/P01/<task-id>_<subject>.md` and the eventual evidence policy.
+Every task also updates its execution evidence, phase checkbox/status, PROGRESS, HANDOFF and relevant D32 bindings. Update blocker/decision records and owning specifications when necessary. Dated execution records below now reflect the authorized implementation. Evidence paths in this file are relative to `Documents/Implementation/`; task evidence follows `Evidence/P01/<task-id>_<subject>.md` and the eventual evidence policy.
 
 Expected paths guide implementation and investigation. Search for existing equivalents before adding code. Branch/worktree and commit behavior follow the protocol and existing authorization; this phase does not independently authorize push, merge, publish, notifications or deployment.
 
@@ -81,7 +81,7 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 ### P01-S01-T001 — Establish the foundation execution baseline
 
-- [ ] **P01-S01-T001** — Confirm authority, prerequisites and the scope of foundation work.
+- [x] **P01-S01-T001** — Confirm authority, prerequisites and the scope of foundation work.
 
 **Depends on:** phase entry prerequisites; no predecessor task.  
 **Read:** AGENTS; protocol; master §6.2; P00 relevant resource/handoff evidence; D03/D04/D31/D32.  
@@ -93,9 +93,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** record actual document availability and Git status/diff where Git exists, local resource evidence and next ready task. No application build or provider request is required for this inventory task.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S01-T001_Execution_Baseline.md)
+
 ### P01-S01-T002 — Resolve and freeze the compatible toolchain
 
-- [ ] **P01-S01-T002** — Verify selected dependency families and exact stable versions.
+- [x] **P01-S01-T002** — Verify selected dependency families and exact stable versions.
 
 **Depends on:** P01-S01-T001.  
 **Read:** D03 compatibility/pinning; D24 native prerequisites; D27 §§3–7; D28 §3; D29 artifact standards.  
@@ -107,9 +109,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** safe version commands, compatibility review and the resolution result. Report unavailable registry/network access as a blocker, not proof of compatibility. Do not print credential-bearing registry settings.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S01-T002_Toolchain_Matrix.md)
+
 ### P01-S01-T003 — Implement root workspace and compiler/tool settings
 
-- [ ] **P01-S01-T003** — Establish one reproducible pnpm workspace and strict tooling.
+- [x] **P01-S01-T003** — Establish one reproducible pnpm workspace and strict tooling.
 
 **Depends on:** P01-S01-T002.  
 **Read:** D04 §§2–3/12/14; D27 §§3–7/11; D28 §4.  
@@ -121,9 +125,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** clean isolated install from the committed lockfile, actual tool versions, focused compiler/lint/format checks and reviewed diff. Record any approved dependency build scripts and native/platform limitations.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S01-T003_Workspace_Tooling.md)
+
 ### P01-S01-T004 — Establish inert shared-package identities and exports
 
-- [ ] **P01-S01-T004** — Create the documented packages with explicit public entry points.
+- [x] **P01-S01-T004** — Create the documented packages with explicit public entry points.
 
 **Depends on:** P01-S01-T003.  
 **Read:** D04 §§3/7/9/12/14; D27 import/composition rules; D07 state boundaries.  
@@ -135,9 +141,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** emitted-export resolution tests and import-side-effect checks. Negative fixtures demonstrate rejected undeclared edges and server exposure; final graph enforcement is T006. Record the implemented export surface, including intentional absent feature subpaths.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S01-T004_Package_Exports.md)
+
 ### P01-S01-T005 — Bootstrap web and native client entry points
 
-- [ ] **P01-S01-T005** — Establish buildable client shells without invented product behavior.
+- [x] **P01-S01-T005** — Establish buildable client shells without invented product behavior.
 
 **Depends on:** P01-S01-T004.  
 **Read:** D04 §§4–5; D07; D23 bootstrap/routing; D24 project/build boundaries; D27 client standards.  
@@ -149,9 +157,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** actual web build, Expo compatibility diagnostics and deterministic Metro bundle/export check using the pinned toolchain. Inspect bundle dependency surfaces for server/fixture leakage. Native JS resolution does not establish signed Android compilation, installation, SecureStore or device acceptance; unavailable required native bundling leaves this task blocked.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S01-T005_Client_Shells.md)
+
 ### P01-S01-T006 — Enforce the import graph and emitted build resolution
 
-- [ ] **P01-S01-T006** — Make package-boundary violations and broken runtime exports fail checks.
+- [x] **P01-S01-T006** — Make package-boundary violations and broken runtime exports fail checks.
 
 **Depends on:** P01-S01-T004, P01-S01-T005.  
 **Read:** D04 §§3/12/14; D27 §§3–7/11; D28 §§3–4.  
@@ -163,11 +173,13 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** positive/negative boundary tests, emitted Node import smoke checks, actual client bundler checks and graph-order review. Do not use a text-only grep as the sole transitive graph verification.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S01-T006_Import_Boundaries.md)
+
 ## 5. Sprint P01-S02 — Runtime and persistence foundations
 
 ### P01-S02-T001 — Validate role, target and public configuration
 
-- [ ] **P01-S02-T001** — Make incomplete, contradictory or unsafe configuration fail closed.
+- [x] **P01-S02-T001** — Make incomplete, contradictory or unsafe configuration fail closed.
 
 **Depends on:** P01-S01-T004, P01-S03-T001.  
 **Read:** D20 secret/effect separation; D25 global types; D29 §§3/7–8/11; D27 composition standards.  
@@ -179,9 +191,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** positive and negative config tests, role/target mismatch tests and redaction assertions using synthetic secret sentinels. Environment verification reports safe validation results without dumping resolved secrets or making provider calls.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T001_Role_Configuration.md)
+
 ### P01-S02-T002 — Provision guarded isolated PostgreSQL test resources
 
-- [ ] **P01-S02-T002** — Establish a real PostgreSQL 18 harness with verifiable run ownership.
+- [x] **P01-S02-T002** — Establish a real PostgreSQL 18 harness with verifiable run ownership.
 
 **Depends on:** P01-S02-T001.  
 **Read:** D28 §§5–6; D29 §§3/11; D04 tests/infrastructure layout.  
@@ -193,9 +207,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** real provisioning/connection/cleanup round trip; wrong environment, identity, marker, role and absent-config negatives; one run cannot clean another. Record exact PostgreSQL version and isolated topology. SQLite/memory databases cannot satisfy this task.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T002_Isolated_PostgreSQL.md)
+
 ### P01-S02-T003 — Establish reviewed application migration plumbing
 
-- [ ] **P01-S02-T003** — Separate explicit migration execution from runtime startup.
+- [x] **P01-S02-T003** — Separate explicit migration execution from runtime startup.
 
 **Depends on:** P01-S02-T002.  
 **Read:** D04 §7/12; D05 migration strategy; D25 §§2/19/21/23; D27 database standards; D29 §§11–12/15.  
@@ -207,9 +223,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** real PostgreSQL fresh/repeat migration, wrong-target refusal, applied-artifact integrity and serialized-run checks. Runtime-role DDL attempts fail. Inspect emitted SQL, types/grants and migration diff; do not claim production migration rehearsal.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T003_Application_Migrations.md)
+
 ### P01-S02-T004 — Establish explicit connection and transaction boundaries
 
-- [ ] **P01-S02-T004** — Implement bounded pools and a usable real transaction interface.
+- [x] **P01-S02-T004** — Implement bounded pools and a usable real transaction interface.
 
 **Depends on:** P01-S02-T003.  
 **Read:** D05; D25 §§2/20/23; D27 database/service boundaries; D29 §11; D28 §§5–6.  
@@ -221,9 +239,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** real multi-connection commit/rollback and mapping cases, acquisition/query timeout and cleanup behavior. Harness-owned scratch relations outside application models can exercise primitives. Record measured local limits, not an invented production capacity.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T004_Connections_Transactions.md)
+
 ### P01-S02-T005 — Provision and run restricted durable queue infrastructure
 
-- [ ] **P01-S02-T005** — Verify pg-boss lifecycle, durability and runtime privileges.
+- [x] **P01-S02-T005** — Verify pg-boss lifecycle, durability and runtime privileges.
 
 **Depends on:** P01-S02-T004.  
 **Read:** D15 queue ownership/retry boundaries; D25 §23; D27 database/jobs; D29 §11; D28 worker integration.  
@@ -235,9 +255,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** actual send/claim/finish, restart persistence, bounded retry, wrong-schema/version and denied-DDL cases. Record queue/schema version, role grants, maintenance owner and pool counts. Scheduling/admission policy remains P06.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T005_Durable_Queue.md)
+
 ### P01-S02-T006 — Implement transactional outbox primitives
 
-- [ ] **P01-S02-T006** — Persist domain work intent atomically and bridge it safely to the queue.
+- [x] **P01-S02-T006** — Persist domain work intent atomically and bridge it safely to the queue.
 
 **Depends on:** P01-S02-T005, P01-S03-T001.  
 **Read:** D25 §§2/4/17.1/20–23; D15 outbox/claims/retry; D09 data flow; D28 durable-effect tests.  
@@ -249,9 +271,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** real commit/rollback, duplicate race, competing claims, lease expiry/stale completion and crash after queue publication before outbox completion. Use run-owned harness records and an injected inert test consumer; retain documented work-kind/payload values rather than adding a production `test` kind. Test records do not grant actual resolve/collect/delivery authority. The production composition registers no unavailable domain handler and cannot dispatch arbitrary phantom record IDs. Full collection/delivery race suites remain their owning phases.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T006_Transactional_Outbox.md)
+
 ### P01-S02-T007 — Bootstrap the API and restricted operational probes
 
-- [ ] **P01-S02-T007** — Create a testable Fastify composition root without worker startup.
+- [x] **P01-S02-T007** — Create a testable Fastify composition root without worker startup.
 
 **Depends on:** P01-S02-T001, P01-S02-T004, P01-S03-T001.  
 **Read:** D04 §6; D26 §§2–3/12; D27 composition/security; D28 API injection; D29 §13.  
@@ -263,9 +287,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** Fastify injection for implemented error/probe paths, unsafe configuration/refused startup, missing-core readiness and bounded shutdown. Confirm exact probe statuses/headers and actual Node emitted startup. Production Caddy/firewall exposure acceptance remains P12/P13.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T007_API_Probes.md)
+
 ### P01-S02-T008 — Bootstrap the worker and bounded shutdown
 
-- [ ] **P01-S02-T008** — Construct worker resources explicitly with truthful readiness and no provider effects.
+- [x] **P01-S02-T008** — Construct worker resources explicitly with truthful readiness and no provider effects.
 
 **Depends on:** P01-S02-T005, P01-S02-T006, P01-S02-T007.  
 **Read:** D04 §8; D15 process/claim lifecycle; D29 §§7/11/13; D28 worker fault tests.  
@@ -277,11 +303,13 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** launch/track only run-owned processes; start, drain, terminate, restart and crash tests with real queue/outbox. Assert no retailer/mail/Telegram calls, no orphan pools/listeners and stale-instance probe refusal. Document any core readiness still deliberately unavailable pending later schemas; do not weaken the probe to obtain a green scaffold.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S02-T008_Worker_Lifecycle.md)
+
 ## 6. Sprint P01-S03 — Contracts, transports and verification
 
 ### P01-S03-T001 — Implement shared scalars, envelopes and safe errors
 
-- [ ] **P01-S03-T001** — Give all consumers one portable executable protocol foundation.
+- [x] **P01-S03-T001** — Give all consumers one portable executable protocol foundation.
 
 **Depends on:** P01-S01-T004.  
 **Read:** D25 §§2/4; D26 §§2/11–12; D04 §9; D27 contract/type standards.  
@@ -293,9 +321,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** independent positive/negative scalar fixtures including leading zeros, exponents, signed overflow, excessive bytes, invalid dates, null/omitted fields and unknown keys. Verify generated schema representation preserves string semantics and field requirements. Run early after S01-T004 when downstream startup requires these exports; final consumer build evidence is collected in S03-T006.
 
+**Execution state (2026-10-08):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T001_Shared_Contracts.md)
+
 ### P01-S03-T002 — Implement injected typed client transport foundations
 
-- [ ] **P01-S03-T002** — Share HTTP decoding without sharing platform credentials or UI state.
+- [x] **P01-S03-T002** — Share HTTP decoding without sharing platform credentials or UI state.
 
 **Depends on:** P01-S03-T001, P01-S01-T005.  
 **Read:** D07; D26 §§2/3/5/11; D23/D24 transport boundaries; D04 §9; D27 client standards.  
@@ -307,9 +337,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** fake transport cases for success/failure/204, non-JSON, schema mismatch, cancellation, timeout and response loss. Confirm no mutation reissue on uncertain outcome and no credential leakage. Actual browser-cookie/native OS credential acceptance is explicitly deferred.
 
+**Execution state (2026-10-09):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T002_Client_Transport.md)
+
 ### P01-S03-T003 — Establish executable layer-specific test interfaces
 
-- [ ] **P01-S03-T003** — Wire real test runners and isolation into the documented commands.
+- [x] **P01-S03-T003** — Wire real test runners and isolation into the documented commands.
 
 **Depends on:** P01-S02-T008, P01-S03-T002, P01-S01-T006.  
 **Read:** D27 §11; D28 §§3–6/18–20; D04 §§10–12; D29 test configuration.  
@@ -321,9 +353,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** actual passing foundation suites plus deliberately failing test/invalid target/network-leak cases showing failure propagation. Record counts, exact exercised scope, test origin and browser engine. A shell smoke is not an authenticated journey; Jest is not a signed-device build.
 
+**Execution state (2026-10-10):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T003_Test_Interfaces.md)
+
 ### P01-S03-T004 — Establish synthetic fixture and seed guards
 
-- [ ] **P01-S03-T004** — Make development data attributable and incapable of entering production.
+- [x] **P01-S03-T004** — Make development data attributable and incapable of entering production.
 
 **Depends on:** P01-S02-T002, P01-S03-T003.  
 **Read:** D28 §§5/7; D27 seed standards; D25 schema boundaries; D29 target guards.  
@@ -335,9 +369,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** sentinel fixtures and target/profile refusal tests, deterministic factory tests and bundle exclusion checks. `db:seed:development` guard tests passing do not establish a successful application seed; record that positive feature seed execution is deferred rather than marking it performed.
 
+**Execution state (2026-10-10):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T004_Fixtures_Seed_Guards.md)
+
 ### P01-S03-T005 — Aggregate reproducible checks and developer setup
 
-- [ ] **P01-S03-T005** — Make the foundation repeatable by the next implementing agent.
+- [x] **P01-S03-T005** — Make the foundation repeatable by the next implementing agent.
 
 **Depends on:** P01-S03-T003, P01-S03-T004.  
 **Read:** D27 §§10–12; D28 commands/evidence; D29 local/configuration boundaries; protocol handoff.  
@@ -349,9 +385,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** perform the documented clean setup and required command sequence, reviewing actual exit codes and scope. Validate failure propagation through aggregate commands. Record development-platform coverage and native SDK availability without claiming all operating systems.
 
+**Execution state (2026-10-10):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T005_Developer_Setup.md)
+
 ### P01-S03-T006 — Verify cross-consumer compatibility and failure boundaries
 
-- [ ] **P01-S03-T006** — Run the integrated foundation verification gate.
+- [x] **P01-S03-T006** — Run the integrated foundation verification gate.
 
 **Depends on:** P01-S03-T005.  
 **Read:** phase §§8–10; D25/D26 compatibility; D28 relevant foundation layers; D29 startup/target/probe standards.  
@@ -363,9 +401,11 @@ Expected paths guide implementation and investigation. Search for existing equiv
 
 **Verification/evidence:** exact commands/procedures, environment/version/target identity, outcomes and limitations. Reference existing valid records instead of duplicating expensive suites without cause. Build success does not close future authentication, scheduling, provider, device or recovery acceptance.
 
+**Execution state (2026-10-10):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T006_Foundation_Gate.md)
+
 ### P01-S03-T007 — Reconcile progress and prepare downstream handoff
 
-- [ ] **P01-S03-T007** — Close the phase only when all foundation acceptance is supported.
+- [x] **P01-S03-T007** — Close the phase only when all foundation acceptance is supported.
 
 **Depends on:** P01-S03-T006 and all other 19 P01 tasks accepted.  
 **Read:** protocol completion/handoff; master §6.2–6.4; D31/D32; phase exit gates.  
@@ -376,6 +416,8 @@ Expected paths guide implementation and investigation. Search for existing equiv
 **Acceptance:** records agree and no required foundation check remains failed/NOT RUN. P02 and independent P03 work have concrete prerequisites; dependent live resources remain gated. If any task cannot pass, keep closeout/phase open and name the blocker. No production rollout or MVP support claim is made.
 
 **Verification/evidence:** bidirectional task/evidence/traceability audit and reviewed final diff. Commit only under existing authorized workflow; otherwise record diff/worktree identity without inventing a commit hash. Leave the exact next task/action in HANDOFF.
+
+**Execution state (2026-10-10):** DONE; owner Codex. [Evidence](Evidence/P01/P01-S03-T007_Records_Closeout.md)
 
 ## 7. Dependency and responsibility map
 
@@ -395,20 +437,20 @@ The table is a summary; each task's dependency list controls execution. An agent
 
 ## 8. Required verification gate
 
-All results below are initially **NOT RUN**. Gates apply to the implemented foundation, with missing future feature acceptance explicitly deferred to its owning phase.
+All ten gates passed on 2026-10-10; see the integrated gate and closeout evidence. Gates apply to the implemented foundation, with missing future feature acceptance explicitly deferred to its owning phase.
 
-| Gate | Required proof | Principal tasks | Initial result |
+| Gate | Required proof | Principal tasks | Current result |
 |---|---|---|---|
-| P01-G01 Reproducibility | Exact stable pins; frozen-lockfile install; documented local setup | S01-T002–T003, S03-T005 | NOT RUN |
-| P01-G02 Boundaries | Direct/transitive graph positives/negatives; explicit emitted exports; no server/test/secret client exposure | S01-T004–T006, S03-T006 | NOT RUN |
-| P01-G03 Configuration | Role/target identity and protected-file validation; public/private separation; false effect defaults | S02-T001, S03-T006 | NOT RUN |
-| P01-G04 Database isolation | Actual PG18 dedicated cluster/run marker/role identity; guarded provision/migrate/cleanup negatives | S02-T002–T004 | NOT RUN |
-| P01-G05 Migration ownership | Reviewed app history, integrity/concurrency checks; runtime denied DDL; distinct queue lifecycle | S02-T003, S02-T005 | NOT RUN |
-| P01-G06 Durable work | Restricted pg-boss persistence/restart; real transaction/outbox dedup/claim/crash/stale generation cases | S02-T004–T006 | NOT RUN |
-| P01-G07 Lifecycle | Inert imports, separate process roots, exact private probes, false readiness on missing requirements, bounded drain | S02-T007–T008 | NOT RUN |
-| P01-G08 Contracts/transports | Exact scalar/null/envelope validation; actual Node/Vite/Metro consumers; malformed/204/uncertain-response tests | S03-T001–T002, S03-T006 | NOT RUN |
-| P01-G09 Check integrity | Meaningful discovered suites; nonzero failure propagation; ordinary test egress denied; safe fixtures/seed refusals | S03-T003–T005 | NOT RUN |
-| P01-G10 Records | Every task/checkbox/count/evidence/traceability/handoff agrees | S03-T007 | NOT RUN |
+| P01-G01 Reproducibility | Exact stable pins; frozen-lockfile install; documented local setup | S01-T002–T003, S03-T005 | PASS |
+| P01-G02 Boundaries | Direct/transitive graph positives/negatives; explicit emitted exports; no server/test/secret client exposure | S01-T004–T006, S03-T006 | PASS |
+| P01-G03 Configuration | Role/target identity and protected-file validation; public/private separation; false effect defaults | S02-T001, S03-T006 | PASS |
+| P01-G04 Database isolation | Actual PG18 dedicated cluster/run marker/role identity; guarded provision/migrate/cleanup negatives | S02-T002–T004 | PASS |
+| P01-G05 Migration ownership | Reviewed app history, integrity/concurrency checks; runtime denied DDL; distinct queue lifecycle | S02-T003, S02-T005 | PASS |
+| P01-G06 Durable work | Restricted pg-boss persistence/restart; real transaction/outbox dedup/claim/crash/stale generation cases | S02-T004–T006 | PASS |
+| P01-G07 Lifecycle | Inert imports, separate process roots, exact private probes, false readiness on missing requirements, bounded drain | S02-T007–T008 | PASS |
+| P01-G08 Contracts/transports | Exact scalar/null/envelope validation; actual Node/Vite/Metro consumers; malformed/204/uncertain-response tests | S03-T001–T002, S03-T006 | PASS |
+| P01-G09 Check integrity | Meaningful discovered suites; nonzero failure propagation; ordinary test egress denied; safe fixtures/seed refusals | S03-T003–T005 | PASS |
+| P01-G10 Records | Every task/checkbox/count/evidence/traceability/handoff agrees | S03-T007 | PASS |
 
 ### 8.1 Documented command interfaces
 
@@ -471,18 +513,18 @@ Bind actual accepted checks to D32 during implementation. The following mapping 
 
 D28 API scalar/protocol cases are exercised only for included global contracts and implemented handling. Keep authentication/ownership, source safety, scheduling and delivery tests assigned to their actual phases. Passing a foundation gate does not imply every linked NFR, DM, DEP, AS or G31 criterion has passed.
 
-### Initial progress snapshot
+### Execution snapshot — 2026-10-10
 
-| Record | Initial value |
+| Record | Current value |
 |---|---|
-| P01 phase | NOT STARTED |
-| P01-S01 | NOT STARTED; 0/6 accepted |
-| P01-S02 | NOT STARTED; 0/8 accepted |
-| P01-S03 | NOT STARTED; 0/7 accepted |
-| Tasks | 0/21 DONE; all unchecked |
-| Gates | 0/10 passed; all NOT RUN |
-| Actual evidence | None produced by authoring this plan |
-| Next execution task | P01-S01-T001 after execution prerequisites are available |
+| P01 phase | DONE |
+| P01-S01 | DONE; 6/6 accepted |
+| P01-S02 | DONE; 8/8 accepted |
+| P01-S03 | DONE; 7/7 accepted |
+| Tasks | 21/21 DONE |
+| Gates | 10/10 PASS in the declared local foundation scope |
+| Actual evidence | 21 task records under Evidence/P01; integrated G01–G09 and records G10 |
+| Next execution task | P02-S01-T001 when the next phase is assigned; no further phase executed here |
 
 Accepted-task progress is `DONE tasks / 21 × 100`; partial or blocked work does not enter the numerator. Do not derive task progress from the master plan's sprint count. Consolidated status belongs in PROGRESS; this phase owns its task definitions and checkboxes. Missing implementation control/evidence files remain planned references until separately authored or legitimately introduced under the execution protocol.
 

@@ -328,3 +328,18 @@ Official sources checked on 2026-10-01:
 | S10 | [OWASP SSRF prevention guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) | Destination/address/redirect security considerations |
 
 No live source access, account credentials, provider permission correspondence, policy-specific retention clarification, or adapter validation was obtained. Default states above remain disabled. Runtime capability design, review workflow, and conservative project restrictions are design decisions rather than claims of provider approval.
+
+## Execution assessment update — 2026-10-08
+
+The following independent public-policy records supersede reliance on undated candidate assumptions for this session. They do not establish actual entitlement, full-use permission, live validation or production enablement.
+
+| Candidate | Current disposition | Dated evidence |
+|---|---|---|
+| Amazon India | Current public API/account and use conditions reviewed; actual full-use entitlement unestablished | [P00-S02-T002](Implementation/Evidence/P00/P00-S02-T002_Amazon_Access_Record.md) |
+| Flipkart | Documented affiliate route assessed; actual account/endpoint/full-use entitlement unestablished | [P00-S02-T003](Implementation/Evidence/P00/P00-S02-T003_Flipkart_Access_Record.md) |
+| Myntra India | Retrieved terms returned maintenance; permitted route/required-use scope unestablished | [P00-S02-T004](Implementation/Evidence/P00/P00-S02-T004_Myntra_Access_Record.md) |
+| Nutrabay | Generic scraping restriction observed; separate authorized route not supplied | [P00-S02-T005](Implementation/Evidence/P00/P00-S02-T005_Nutrabay_Access_Record.md) |
+
+Primary sources, check dates, rights dimensions, unknown quotas/retention and budget conditions are in each record. No retailer product request, account login, permission outreach or raw page fixture retention occurred. [Selection](Implementation/Evidence/P00/P00-S02-T006_Candidate_Selection.md) assigns neither source role nor an invented product. [BLK-006](Implementation/BLOCKERS_AND_OPEN_QUESTIONS.md#blk-006--no-independently-qualifying-source-pair-or-exact-purchase-unit) remains open.
+
+All candidate production routes remain disabled. Public page visibility/API documentation is insufficient. Reassess affected source records after actual entitlement, permission, endpoint/limits, policy or intended-use changes; required history/derivation/Telegram uses need independent permission. Additional candidates require separately scoped assessment.

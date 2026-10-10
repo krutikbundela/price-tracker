@@ -4,13 +4,13 @@
 > Document version: 1.0.0
 > Created: 2026-10-01
 > Intended location: `Documents/README.md`
-> Current stage: documentation authoring; implementation has not been established by this document.
+> Current stage (2026-10-10): P01 foundation DONE (21/21); P00 remains BLOCKED (15/22).
 
 ## 1. What we are building
 
 A private shopping catalog where users save products they buy regularly, attach links from different stores, compare matching products, view recorded price history, and receive alerts for their own tracked items.
 
-The planned clients are a React website and a React Native phone application using one backend. Node.js is the preferred backend platform. The database, frameworks, and operational details will be selected in the relevant specifications.
+The planned clients are a React website and a React Native phone application using one backend. Node.js is the preferred backend platform. The selected architecture and boundaries are recorded in documents 03/04/09; exact installed compatible pins are recorded in Phase 01 evidence and manifests/lockfile.
 
 The project must operate within the user's existing server and domain budget, without required additional spending. Telegram is the preferred external notification channel to evaluate first. Store access, email verification delivery, collection frequency, and mobile distribution must be validated before they are treated as available capabilities.
 
@@ -185,3 +185,7 @@ These are validation topics, not claims about current provider capabilities or p
 - When work stops, leave enough context in the handoff for another agent to continue without guessing.
 
 The next document in the numbered specification sequence is [01_Project_Overview.md](01_Project_Overview.md). Each file can be requested and authored separately while preserving this shared structure.
+
+## Current execution navigation — 2026-10-10
+
+The project has a Git checkout on main, all 14 phase plans, complete control records, phase template and evidence policy. The approved denominator is 423 tasks, including 22 in P00. Follow [PROGRESS](Implementation/PROGRESS.md), [HANDOFF](Implementation/HANDOFF.md), [Phase 00](Implementation/Phase_00_Feasibility_and_Store_Access_Validation.md) and [Evidence/P00](Implementation/Evidence/P00/) for dated status. Historical authoring/availability entries are retained as snapshots; they do not override current inspected availability. The separately assigned [Phase 01](Implementation/Phase_01_Foundation_and_Tooling.md) now has 21 accepted foundation tasks and ten gates passed; [integrated evidence](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md) records actual Node/Vite/Metro/PG18 checks. Overall accepted work is 36/423. Live provider, signed-device, deployment and recovery qualification remain open.

@@ -1,0 +1,223 @@
+{
+  "id": "7ff3685b-53e8-455c-adc0-f7658f7f6758",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "app.outbox_events": {
+      "name": "outbox_events",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "claim_generation": {
+          "name": "claim_generation",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "claim_owner": {
+          "name": "claim_owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "heartbeat_at": {
+          "name": "heartbeat_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aggregate_id": {
+          "name": "aggregate_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deduplication_key": {
+          "name": "deduplication_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "not_before": {
+          "name": "not_before",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dispatch_count": {
+          "name": "dispatch_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dispatched_at": {
+          "name": "dispatched_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "queue_job_reference": {
+          "name": "queue_job_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_reason": {
+          "name": "last_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_outbox_events_due": {
+          "name": "ix_outbox_events_due",
+          "columns": [
+            {
+              "expression": "not_before",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"outbox_events\".\"state\"='pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pk_outbox_events": {
+          "name": "pk_outbox_events",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_outbox_events_deduplication": {
+          "name": "uq_outbox_events_deduplication",
+          "nullsNotDistinct": false,
+          "columns": ["deduplication_key"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_outbox_events_revision": {
+          "name": "ck_outbox_events_revision",
+          "value": "\"app\".\"outbox_events\".\"revision\">=1"
+        },
+        "ck_outbox_events_claim_generation": {
+          "name": "ck_outbox_events_claim_generation",
+          "value": "\"app\".\"outbox_events\".\"claim_generation\">=0"
+        },
+        "ck_outbox_events_dispatch_count": {
+          "name": "ck_outbox_events_dispatch_count",
+          "value": "\"app\".\"outbox_events\".\"dispatch_count\">=0"
+        },
+        "ck_outbox_events_kind": {
+          "name": "ck_outbox_events_kind",
+          "value": "\"app\".\"outbox_events\".\"kind\" IN ('resolve','collect','evaluate','fanout','deliver','account_mail','delete_account','recompute')"
+        },
+        "ck_outbox_events_state": {
+          "name": "ck_outbox_events_state",
+          "value": "\"app\".\"outbox_events\".\"state\" IN ('pending','claimed','dispatched','exhausted','cancelled')"
+        },
+        "ck_outbox_events_deduplication_key": {
+          "name": "ck_outbox_events_deduplication_key",
+          "value": "octet_length(\"app\".\"outbox_events\".\"deduplication_key\")=length(\"app\".\"outbox_events\".\"deduplication_key\") AND octet_length(\"app\".\"outbox_events\".\"deduplication_key\")<=200 AND length(btrim(\"app\".\"outbox_events\".\"deduplication_key\"))>0"
+        },
+        "ck_outbox_events_queue_job_reference": {
+          "name": "ck_outbox_events_queue_job_reference",
+          "value": "\"app\".\"outbox_events\".\"queue_job_reference\" IS NULL OR (octet_length(\"app\".\"outbox_events\".\"queue_job_reference\")=length(\"app\".\"outbox_events\".\"queue_job_reference\") AND octet_length(\"app\".\"outbox_events\".\"queue_job_reference\")<=100)"
+        },
+        "ck_outbox_events_last_reason": {
+          "name": "ck_outbox_events_last_reason",
+          "value": "\"app\".\"outbox_events\".\"last_reason\" IS NULL OR (octet_length(\"app\".\"outbox_events\".\"last_reason\")=length(\"app\".\"outbox_events\".\"last_reason\") AND octet_length(\"app\".\"outbox_events\".\"last_reason\")<=80)"
+        },
+        "ck_outbox_events_payload": {
+          "name": "ck_outbox_events_payload",
+          "value": "jsonb_typeof(\"app\".\"outbox_events\".\"payload\")='object' AND octet_length(\"app\".\"outbox_events\".\"payload\"::text)<=4096 AND \"app\".\"outbox_events\".\"payload\" ?& ARRAY['schemaVersion','workKind','recordId','revision','generation','continuationReference'] AND (\"app\".\"outbox_events\".\"payload\"-ARRAY['schemaVersion','workKind','recordId','revision','generation','continuationReference'])='{}'::jsonb AND \"app\".\"outbox_events\".\"payload\"->'schemaVersion'='1'::jsonb AND jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'workKind')='string' AND \"app\".\"outbox_events\".\"payload\"->>'workKind'=\"app\".\"outbox_events\".\"kind\" AND jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'recordId')='string' AND \"app\".\"outbox_events\".\"payload\"->>'recordId' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' AND (\"app\".\"outbox_events\".\"payload\"->'continuationReference'='null'::jsonb OR (jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'continuationReference')='string' AND \"app\".\"outbox_events\".\"payload\"->>'continuationReference' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) AND (\"app\".\"outbox_events\".\"payload\"->'revision'='null'::jsonb OR (jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'revision')='string' AND CASE WHEN \"app\".\"outbox_events\".\"payload\"->>'revision' ~ '^[1-9][0-9]{0,18}$' THEN (\"app\".\"outbox_events\".\"payload\"->>'revision')::numeric<=9223372036854775807 ELSE false END)) AND (\"app\".\"outbox_events\".\"payload\"->'generation'='null'::jsonb OR (jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'generation')='string' AND CASE WHEN \"app\".\"outbox_events\".\"payload\"->>'generation' ~ '^[1-9][0-9]{0,18}$' THEN (\"app\".\"outbox_events\".\"payload\"->>'generation')::numeric<=9223372036854775807 ELSE false END))"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

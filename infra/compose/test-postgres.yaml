@@ -1,0 +1,14 @@
+# Optional unverified alternative. Portable Windows PG18 is the accepted local provider.
+# Supply a separately provisioned password file outside source; never use this against production.
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    ports:
+      - "127.0.0.1:55432:5432"
+    secrets:
+      - postgres_password
+secrets:
+  postgres_password:
+    file: ${PT_TEST_PASSWORD_FILE:?explicit protected password file required}

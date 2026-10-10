@@ -526,3 +526,9 @@ Official sources below were reviewed on **2026-10-02**. Platform facts cited abo
 | S16 | [Expo permissions](https://docs.expo.dev/guides/permissions/) | Native manifest/property-list permission configuration |
 
 References to planned engineering owners: [27_Development_and_Agent_Coding_Standards.md](27_Development_and_Agent_Coding_Standards.md), [28_Testing_Strategy_and_Test_Data.md](28_Testing_Strategy_and_Test_Data.md), [29_Deployment_and_Environment_Standards.md](29_Deployment_and_Environment_Standards.md), [30_Monitoring_Backup_and_Recovery.md](30_Monitoring_Backup_and_Recovery.md), and [31_MVP_Scope_and_Future_Roadmap.md](31_MVP_Scope_and_Future_Roadmap.md). These filenames describe the agreed plan, not completed artifacts or permission to invent their contents.
+
+## P00 physical-build prerequisite update — 2026-10-08
+
+[Local inventory](Implementation/Evidence/P00/P00-S01-T003_Native_Resource_Inventory.md) records actual tools and current official compatibility/distribution sources. Java 8 and installed Android platforms 32–34 do not prove a compatible selected Expo/native build; the reviewed current SDK matrix identifies API 36. The phone model/OS/region, protected signing custody and direct installation target remain unspecified.
+
+[P00-S03-T006](Implementation/Evidence/P00/P00-S03-T006_Android_Build_Validation.md) is BLOCKED/NOT RUN. Its prepared procedure requires compatible pinned tooling and an inert private prototype, actual signed release installation/launch, plus same-key update continuity on the confirmed physical phone. No Expo Go/emulator/build result, signing key or mobile application shell exists from this session. Android 12+ remains the initial project target pending owner-device validation; iOS stays separately conditional. Product parity/security/distribution acceptance remains later P11/P12/P13 work.

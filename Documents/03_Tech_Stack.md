@@ -390,3 +390,15 @@ Sources were checked on **2026-10-01**. They substantiate upstream capabilities,
 - **S33:** [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) — certificate automation and configuration conditions.
 
 Where a source uses a moving `latest` documentation URL, freeze the actual installed version and matching reference during implementation. This document intentionally contains no copied installation script that could silently adopt a new major or prerelease.
+
+## P00 bootstrap note — 2026-10-08
+
+[DEC-021](Implementation/DECISIONS_LOG.md#dec-021) records directory-only setup and an isolated feasibility exception: existing Node.js 24.13.1 executes erasable .mts and built-in node:test without workspace installation. This is not the application test family or strict compiler setup; production TypeScript/pnpm, React/Vite, Expo/React Native, Fastify, PostgreSQL/Drizzle/pg-boss and documented test choices are preserved. Exact compatible dependency pins and manifests remain P01.
+
+[Local inventory](Implementation/Evidence/P00/P00-S01-T003_Native_Resource_Inventory.md) found pnpm 8.7.5, Java 8 and Android API 32–34 outside PATH. A compatible selected native toolchain is unverified. No package upgrade, compiler configuration or generated native application was installed by P00. Native stripping does not type-check; the global TypeScript 5.1.6 installation is not accepted as the project's compiler.
+
+## P01 execution freeze — 2026-10-08
+
+The exact selected matrix is recorded in [P01-S01-T002](Implementation/Evidence/P01/P01-S01-T002_Toolchain_Matrix.md); manifests/lockfile own installed resolutions. Node 24.21.0 and pnpm 12.10.1 are project-scoped. TypeScript 6.0.3 matches the lint integration; Expo 57.0.27/RN 0.86.3/React and renderer 19.2.3 remain a unit. Optional server-component tooling is excluded. Installation and consumer builds remain separately accepted tasks.
+
+Execution verification, 2026-10-10: frozen installation, actual emitted Node consumers, Vite production build, Metro Android export and Expo compatibility passed; [integrated evidence](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md) records scope and exact checks. Portable PostgreSQL 18.6 is the verified Windows local test provider. No global tool replacement, signed native distribution or production deployment is established.

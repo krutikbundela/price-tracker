@@ -1,0 +1,27 @@
+{
+  "name": "@price-tracker/test-support",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@price-tracker/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@price-tracker/server": "workspace:*",
+    "pg": "8.23.1",
+    "zod": "4.6.5"
+  },
+  "exports": {
+    "./portable": {
+      "types": "./dist/portable/index.d.ts",
+      "import": "./dist/portable/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "import": "./dist/node/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

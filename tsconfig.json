@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": [
+    "scripts/foundation/**/*.ts",
+    "scripts/database/**/*.ts",
+    "tests/**/*.ts",
+    "vitest*.ts",
+    "playwright.config.ts",
+    "packages/*/tests/**/*.ts"
+  ]
+}

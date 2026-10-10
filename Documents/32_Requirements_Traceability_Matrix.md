@@ -4,13 +4,13 @@
 > Document version: 1.0.0  
 > Date: 2026-10-05  
 > Intended location: `Documents/32_Requirements_Traceability_Matrix.md`  
-> Status: initial documentation baseline; task bindings and executed verification evidence remain pending.
+> Status: baseline plus actual P00/P01 task/check/evidence bindings (2026-10-10); integrated application qualification pending.
 
 ## 1. Purpose and authority
 
 Connect the approved product requirements to their authoritative specifications, planned implementation phases, user journeys, verification procedures and eventual evidence. Agents and reviewers must be able to trace a requirement forward to its implementation and checks, and trace a change or test backward to the requirement it serves.
 
-This document records planned coverage. It does not certify an application, store integration, delivery route, native build, deployment or backup. It creates no code, tests, phase plans, task completion records or external effects.
+This document records baseline planned coverage and dated accepted foundation contributions. It does not certify an application, store integration, delivery route, native build, deployment or backup. It creates no code, tests, phase plans, task completion records or external effects.
 
 | Source | Authority |
 |---|---|
@@ -61,7 +61,7 @@ Android 12+ is the initial project support target, subject to existing owner-dev
 - `G31-* (LIVE)` or `(OPS)` identifies a required external or operational gate. Deterministic tests alone cannot satisfy it.
 - `TBD / none` in the task/evidence column means no real task ID or executed evidence has been bound. It is not a skipped check or a passing result.
 
-Every included row starts with **implementation NOT STARTED; verification NOT RUN; no evidence; no assigned task**. This is an initial planning record, not a claim based on inspection of application source. Future agents must inspect actual code and control records before updating it. No current completion percentage is established.
+At authoring, every included row started with **implementation NOT STARTED; verification NOT RUN; no evidence; no assigned task**. Current P00 feasibility contributions are bound in §13; integrated application requirements remain NOT STARTED/NOT RUN. Future agents must inspect actual code and control records before updating coverage. Current task acceptance is derived in PROGRESS; it does not establish a feature or release completion percentage.
 
 ### 2.3 Keep scope, work and evidence separate
 
@@ -121,10 +121,10 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 
 | ID | Acceptance obligation | Primary specification anchors | Planned phases | Journey and planned checks | Task / evidence |
 |---|---|---|---|---|---|
-| FR-AUTH-001 | Restricted email/password registration; validation and concurrent duplicate prevention; no private access before verification | D19 §2–8; D25 §5,7,8; D26 §4 | P00, P03, P11 | UJ-001; T28-AUTH-01–03; D28 §10 registration races; G31-02 (LIVE mail) | TBD / none |
-| FR-AUTH-002 | Purpose-bound verification; expiry, reuse, supersession, resend and proof-attempt limits | D19 §6–8,17; D25 §6–8; D26 §4 | P00, P03, P11 | UJ-001; T28-AUTH-02/03/07; D28 §10; G31-02 (LIVE mail) | TBD / none |
+| FR-AUTH-001 | Restricted email/password registration; validation and concurrent duplicate prevention; no private access before verification | D19 §2–8; D25 §5,7,8; D26 §4 | P00, P03, P11 | UJ-001; T28-AUTH-01–03; D28 §10 registration races; G31-02 (LIVE mail) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-AUTH-002 | Purpose-bound verification; expiry, reuse, supersession, resend and proof-attempt limits | D19 §6–8,17; D25 §6–8; D26 §4 | P00, P03, P11 | UJ-001; T28-AUTH-02/03/07; D28 §10; G31-02 (LIVE mail) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-AUTH-003 | Verified sign-in and logout; correct web/native transport; revoked sessions rejected | D19 §9,11,12,16; D20 §13; D26 §3,4 | P03, P11 | UJ-002; T28-AUTH-01/05/06; D28 §10.2/14 owner-switch/logout | TBD / none |
-| FR-AUTH-004 | Non-enumerating recovery and password change; single-use proof and required session invalidation | D19 §14–17; D25 §6–8; D26 §4 | P03, P11 | UJ-003; T28-AUTH-02/03/07; D28 §10.4 sensitive actions; G31-02 (LIVE mail) | TBD / none |
+| FR-AUTH-004 | Non-enumerating recovery and password change; single-use proof and required session invalidation | D19 §14–17; D25 §6–8; D26 §4 | P03, P11 | UJ-003; T28-AUTH-02/03/07; D28 §10.4 sensitive actions; G31-02 (LIVE mail) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-AUTH-005 | Shared expiry/renewal policy; transport-specific recovery, rejected replay and safe failure state | D19 §10–13; D25 §6,7,20; D26 §3,4 | P03, P11 | UJ-002; T28-AUTH-04; T28-RENEW-01–06; D28 §10.2/10.3 | TBD / none |
 | FR-AUTH-006 | Server-enforced ownership across all private API, jobs, history, receipts and destinations | D20 §5–7,13; D25 §19,20; D26 §3 | P03–P11, P12 | UJ-004; T28-OWN-01–03; AS-001/009; D28 §9/10 owner-switch races | TBD / none |
 | FR-AUTH-007 | Authenticated deletion; transactional effect shutdown/revocation, bounded purge and safe shared facts/restore | D19 §18; D20 §19; D25 §17,22; D30 | P03, P06, P09, P11–P13 | UJ-005; D28 §10.4 deletion races; AS-009/015; G31-08 (OPS) | TBD / none |
@@ -146,21 +146,21 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 | ID | Acceptance obligation | Primary specification anchors | Planned phases | Journey and planned checks | Task / evidence |
 |---|---|---|---|---|---|
 | FR-LINK-001 | Multiple owned associations; independent validation/outcomes; failed link does not discard saved item | D13 §10; D25 §9; D26 §7 | P04, P05, P11 | UJ-009; T28-OWN-01; T28-CAT-05/06; D28 §9/14 multi-link intake | TBD / none |
-| FR-LINK-002 | Safe URL normalization preserves variant; schemes, hosts, DNS and redirects enforced before fetch | D14 §9–13; D20 §8–10; D26 §7 | P04, P05, P12 | UJ-009; T28-ADAPT-04; D28 §10.4 SSRF; AS-010 | TBD / none |
-| FR-LINK-003 | Attributed supported metadata; missing facts remain unknown; metadata is not a current quote | D14 §5–8; D13 §6,10; D26 §7 | P05, P07, P11 | UJ-009; T28-ADAPT-01/02; D28 §11/14 unknown metadata | TBD / none |
-| FR-LINK-004 | Exact material attributes; uncertainty excluded; known contradiction cannot be reviewed into equivalence | D13 §5–9,16; D25 §9; D26 §7 | P04, P05, P07, P11 | UJ-008/010; T28-CAT-01/02; T28-DATA-04; AS-002 | TBD / none |
-| FR-LINK-005 | Explain support/review/pause/failure states; safe unsupported bookmark causes no collection | D13 §8,10,18; D14 §8; D26 §6,7 | P04–P07, P10, P11 | UJ-009; T28-CAT-05; T28-ADAPT-03/05; AS-013 | TBD / none |
+| FR-LINK-002 | Safe URL normalization preserves variant; schemes, hosts, DNS and redirects enforced before fetch | D14 §9–13; D20 §8–10; D26 §7 | P04, P05, P12 | UJ-009; T28-ADAPT-04; D28 §10.4 SSRF; AS-010 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-LINK-003 | Attributed supported metadata; missing facts remain unknown; metadata is not a current quote | D14 §5–8; D13 §6,10; D26 §7 | P05, P07, P11 | UJ-009; T28-ADAPT-01/02; D28 §11/14 unknown metadata | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-LINK-004 | Exact material attributes; uncertainty excluded; known contradiction cannot be reviewed into equivalence | D13 §5–9,16; D25 §9; D26 §7 | P04, P05, P07, P11 | UJ-008/010; T28-CAT-01/02; T28-DATA-04; AS-002 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-LINK-005 | Explain support/review/pause/failure states; safe unsupported bookmark causes no collection | D13 §8,10,18; D14 §8; D26 §6,7 | P04–P07, P10, P11 | UJ-009; T28-CAT-05; T28-ADAPT-03/05; AS-013 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-LINK-006 | Detach suppresses effects; replacement changes binding/history identity without relabeling earlier facts | D13 §14,15; D18 §10,12; D25 §9; D26 §7 | P04, P08, P09, P11 | UJ-011; T28-CAT-02; T28-HIST-06; T28-SEND-01; D28 §9 lifecycle | TBD / none |
 
 ### 4.4 Collection and scheduling — 8 requirements
 
 | ID | Acceptance obligation | Primary specification anchors | Planned phases | Journey and planned checks | Task / evidence |
 |---|---|---|---|---|---|
-| FR-COLLECT-001 | Only currently approved/enabled sources collect; disabled capability cannot be bypassed via API | D12; D14 §3,16,18; D26 §6 | P00, P05, P07, P13 | UJ-012; T28-CAT-05; T28-ADAPT-03/05; AS-013/014; G31-01 (LIVE) | TBD / none |
-| FR-COLLECT-002 | Expose validated interval choices and effective limits; reject unsupported choices with reason | D15 §4,11,12; D26 §6,7; D31 §2,4.3 | P00, P04, P06, P11 | UJ-012; T28-JOB-03/08; D28 §12/16 cadence/load; G31-04 | TBD / none |
+| FR-COLLECT-001 | Only currently approved/enabled sources collect; disabled capability cannot be bypassed via API | D12; D14 §3,16,18; D26 §6 | P00, P05, P07, P13 | UJ-012; T28-CAT-05; T28-ADAPT-03/05; AS-013/014; G31-01 (LIVE) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-COLLECT-002 | Expose validated interval choices and effective limits; reject unsupported choices with reason | D15 §4,11,12; D26 §6,7; D31 §2,4.3 | P00, P04, P06, P11 | UJ-012; T28-JOB-03/08; D28 §12/16 cadence/load; G31-04 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-COLLECT-003 | Durable due work continues with clients closed; restart avoids lost demand or uncontrolled duplicates | D15 §2,5–10,16; D25 §11,17 | P06, P12 | UJ-012; T28-JOB-01/02/10; AS-011 | TBD / none |
 | FR-COLLECT-004 | Deduplicate equivalent target/context work while separating material variant/location/context differences | D13 §11; D15 §4,7; D25 §10–12 | P05–P07, P12 | UJ-012; T28-JOB-01/09; T28-OWN-02; T28-DATA-04; AS-009 | TBD / none |
-| FR-COLLECT-005 | Immutable valid observations separate from failed attempts; stock result differs from timeout; retries do not duplicate | D14 §7,8,14; D16 §9–12; D25 §13 | P05, P06, P08 | UJ-013; T28-DATA-01/02; T28-JOB-04/05; AS-006 | TBD / none |
+| FR-COLLECT-005 | Immutable valid observations separate from failed attempts; stock result differs from timeout; retries do not duplicate | D14 §7,8,14; D16 §9–12; D25 §13 | P05, P06, P08 | UJ-013; T28-DATA-01/02; T28-JOB-04/05; AS-006 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-COLLECT-006 | Bounded source retries/backoff/suspension; throttle respected; no blocking bypass or nested retry explosion | D14 §15; D15 §13,14; D25 §11,12 | P05, P06, P12 | UJ-013; T28-ADAPT-03; T28-JOB-06/07; D28 §12 | TBD / none |
 | FR-COLLECT-007 | Distinguish acquisition time and latest attempt; schedule estimate does not freshen stale price | D16 §10–12; D15 §18; D26 §7,8 | P06, P10, P11 | UJ-013; T28-DATA-01/02; D28 §14 stale/failed UI; AS-006 | TBD / none |
 | FR-COLLECT-008 | Global queue/concurrency bounds, durable leases and recoverable claims; visible backlog/exhaustion | D15 §7,9–12,17,18; D25 §11,12,17; D30 | P06, P12, P13 | UJ-012/026; T28-JOB-04–08/10; D28 §16; G31-04/07 | TBD / none |
@@ -169,8 +169,8 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 
 | ID | Acceptance obligation | Primary specification anchors | Planned phases | Journey and planned checks | Task / evidence |
 |---|---|---|---|---|---|
-| FR-PRICE-001 | Show source, basis, currency, acquisition time, availability and conditional/unknown components | D16 §6–12,17; D26 §8; D23, D24 | P07, P10, P11 | UJ-014; T28-PRICE-01–03/06; T28-DATA-02; D28 §14; AS-003/006 | TBD / none |
-| FR-PRICE-002 | Rank only matching/fresh/available/context-compatible prices; explain exclusions, ties and no eligible result | D13 §16; D16 §12,13; D26 §8 | P07, P10, P11 | UJ-014; T28-CAT-01/02; T28-DATA-02/04; T28-ALERT-02; AS-002/014 | TBD / none |
+| FR-PRICE-001 | Show source, basis, currency, acquisition time, availability and conditional/unknown components | D16 §6–12,17; D26 §8; D23, D24 | P07, P10, P11 | UJ-014; T28-PRICE-01–03/06; T28-DATA-02; D28 §14; AS-003/006 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-PRICE-002 | Rank only matching/fresh/available/context-compatible prices; explain exclusions, ties and no eligible result | D13 §16; D16 §12,13; D26 §8 | P07, P10, P11 | UJ-014; T28-CAT-01/02; T28-DATA-02/04; T28-ALERT-02; AS-002/014 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-PRICE-003 | Separate ordinary and conditional price; unknown membership/coupon/bank eligibility cannot satisfy ordinary rule | D16 §6–8,13; D18 §5; D26 §8,9 | P05, P07, P09, P11 | UJ-014/016; T28-PRICE-06; T28-ADAPT-02; AS-003 | TBD / none |
 | FR-PRICE-004 | Exact currency/money and units; different purchase packs are not silently optimized or converted | D13 §5–7; D16 §4,7; D25 §2,4; D26 §2 | P01, P05, P07, P11 | UJ-014; T28-PRICE-01–07; T28-CAT-01; T28-DATA-04 | TBD / none |
 | FR-PRICE-005 | Open validated intended external listing without auth-secret exposure; no tracker checkout | D20 §8,12,13; D23, D24; D26 §8 | P07, P10, P11 | UJ-014; D28 §10/14 external URL actions, malicious links and privacy | TBD / none |
@@ -203,10 +203,10 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 
 | ID | Acceptance obligation | Primary specification anchors | Planned phases | Journey and planned checks | Task / evidence |
 |---|---|---|---|---|---|
-| FR-NOTIFY-001 | Single-use ownership-proving private-chat linking; invalid claim/duplicate updates/relink handled | D18 §13,14; D25 §15; D26 §9 | P00, P09, P11, P13 | UJ-019; T28-TG-01/02; T28-OWN-01; G31-05 (LIVE) | TBD / none |
-| FR-NOTIFY-002 | Connection status, deliberate bounded test, disconnect and actionable blocked/unreachable state | D18 §13,17,18; D26 §9 | P09–P11 | UJ-019; T28-TG-02–04; T28-SEND-01; D28 §14 connection controls | TBD / none |
+| FR-NOTIFY-001 | Single-use ownership-proving private-chat linking; invalid claim/duplicate updates/relink handled | D18 §13,14; D25 §15; D26 §9 | P00, P09, P11, P13 | UJ-019; T28-TG-01/02; T28-OWN-01; G31-05 (LIVE) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-NOTIFY-002 | Connection status, deliberate bounded test, disconnect and actionable blocked/unreachable state | D18 §13,17,18; D26 §9 | P09–P11 | UJ-019; T28-TG-02–04; T28-SEND-01; D28 §14 connection controls | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-NOTIFY-003 | Escaped bounded message identifies variant/store/amount/time/reason/conditions and safe destination | D18 §16; D20 §11,12; D26 §9 | P09, P13 | UJ-020; D28 §13 composition/injection; AS-014; G31-05 (LIVE price alert) | TBD / none |
-| FR-NOTIFY-004 | Durable logical delivery and bounded attempts; distinct transient/permanent/uncertain outcomes | D18 §11,12,15; D25 §16,17,20 | P09, P12, P13 | UJ-020; T28-SEND-03/04; T28-JOB-05/07; AS-005/014 | TBD / none |
+| FR-NOTIFY-004 | Durable logical delivery and bounded attempts; distinct transient/permanent/uncertain outcomes | D18 §11,12,15; D25 §16,17,20 | P09, P12, P13 | UJ-020; T28-SEND-03/04; T28-JOB-05/07; AS-005/014 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-NOTIFY-005 | Current rule/item/account/rights/destination/version/expiry rechecked; no stale or rerouted bargain | D18 §10,12; D20 §7; D25 §20 | P09, P12 | UJ-020; T28-SEND-01/02/05; D28 §10.4 deletion race; AS-007 | TBD / none |
 | FR-NOTIFY-006 | Delivery outage preserves catalog/facts and independent healthy account/collection functions | D09; D18 §19; D30 | P09, P12, P13 | UJ-020/026; T28-SEND-03; D28 §13/16 outage isolation and recovery | TBD / none |
 
@@ -214,7 +214,7 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 
 | ID | Acceptance obligation | Primary specification anchors | Planned phases | Journey and planned checks | Task / evidence |
 |---|---|---|---|---|---|
-| FR-CLIENT-001 | Included-flow parity on web and installed native Android; screen/journey coverage explicit | D23, D24; D26 §11; D31 §2,4.6 | P03–P11, P12 | UJ-022; D28 §14.2/14.3 all included user journeys; G31-06 (device) | TBD / none |
+| FR-CLIENT-001 | Included-flow parity on web and installed native Android; screen/journey coverage explicit | D23, D24; D26 §11; D31 §2,4.6 | P03–P11, P12 | UJ-022; D28 §14.2/14.3 all included user journeys; G31-06 (device) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-CLIENT-002 | Owner dashboard summarizes real catalog/actionable states with truthful empty/stale/paused/delivery views | D23, D24; D26 §7–9 | P10, P11 | UJ-022; T28-OWN-01; D28 §14.1/14.2/14.3 dashboard state fixtures | TBD / none |
 | FR-CLIENT-003 | Backend-authoritative cross-client refresh; stale edits reject safely with reviewable conflict | D07; D25 §20; D26 §5,11 | P04, P09–P12 | UJ-008/023; T28-API-03; D28 §14 late-response/query/conflict; AS-012 | TBD / none |
 | FR-CLIENT-004 | Failed/unknown writes and cached reads retain truthful outcome, input and freshness; no unsafe replay | D07; D26 §5,11; D23, D24 | P03–P11, P12 | UJ-023; T28-API-03; T28-RENEW-05/06; D28 §14.1 network/lost-response | TBD / none |
@@ -227,8 +227,8 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 |---|---|---|---|---|---|
 | FR-OPS-001 | Restricted source enable/pause/disable preserves catalogs; no blind missed-job/alert replay | D12; D15 §16,17; D18 §19; D30 | P05–P07, P09, P13 | UJ-025; T28-ADAPT-03/05; T28-JOB-02/08; G31-01 | TBD / none |
 | FR-OPS-002 | Bounded logs/metrics diagnose work without credentials, OTPs, tokens or unnecessary private messages | D20 §17; D15 §18; D18 §19; D30 | P06, P09, P12, P13 | UJ-025; D28 §10/16 diagnostic redaction and metrics; G31-08 (OPS) | TBD / none |
-| FR-OPS-003 | Guarded deploy/migrate/rollback/restore; no production reset or external effects in rehearsal | D29; D30; D25 §23; D26 §12 | P01, P12, P13 | UJ-026; D28 §16.3/17; AS-015; G31-07/08 (OPS) | TBD / none |
-| FR-OPS-004 | Frozen admission and retention limits; correct cleanup/references and visible capacity effects | D15 §12,17; D25 §21,22; D30; D31 §5.2 | P06, P08, P12, P13 | UJ-025; T28-JOB-08; T28-CAT-06; D28 §16 workload/retention; G31-08/09 | TBD / none |
+| FR-OPS-003 | Guarded deploy/migrate/rollback/restore; no production reset or external effects in rehearsal | D29; D30; D25 §23; D26 §12 | P01, P12, P13 | UJ-026; D28 §16.3/17; AS-015; G31-07/08 (OPS) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
+| FR-OPS-004 | Frozen admission and retention limits; correct cleanup/references and visible capacity effects | D15 §12,17; D25 §21,22; D30; D31 §5.2 | P06, P08, P12, P13 | UJ-025; T28-JOB-08; T28-CAT-06; D28 §16 workload/retention; G31-08/09 | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 
 ## 5. Non-functional requirements matrix
 
@@ -486,3 +486,96 @@ Use this checklist when phase plans are authored, at phase acceptance, after mat
 - All required G31 gates pass with appropriate evidence and no required additional spending; a limited pilot retains its truthful release label.
 
 At this document's creation, task/code/test/evidence bindings remain pending and release verification is NOT RUN. Subsequent implementation planning must turn these mappings into reviewable tasks; it must not treat the existence of this completed documentation baseline as a completed product.
+
+## 13. Phase 00 execution bindings (2026-10-08)
+
+The following existing task IDs now bind actual assessment/guard/procedure evidence. DONE means the owning P00 task's narrow acceptance; no row completes the linked integrated requirement or release gate. Source selection completed with no qualifying pair. Blocked procedure records are evidence of a reviewed prerequisite gap, never positive observations. All G31 gates and AS-001–015 remain NOT RUN for integrated acceptance.
+
+| Task | Requirement/dependency contribution | Task / check disposition | Actual evidence |
+|---|---|---|---|
+| P00-S01-T001 | NFR-001/008/010; FR-OPS-003/004; Q-002/004/005/009/010 | DONE / assessment or record review PASS | [P00-S01-T001](Implementation/Evidence/P00/P00-S01-T001_Execution_Baseline.md) |
+| P00-S01-T002 | NFR-001/008/010; FR-OPS-003/004; Q-002/004/005/009/010 | DONE / assessment or record review PASS | [P00-S01-T002](Implementation/Evidence/P00/P00-S01-T002_Host_And_Domain_Inventory.md) |
+| P00-S01-T003 | NFR-001/008/010; FR-OPS-003/004; Q-002/004/005/009/010 | DONE / assessment or record review PASS | [P00-S01-T003](Implementation/Evidence/P00/P00-S01-T003_Native_Resource_Inventory.md) |
+| P00-S01-T004 | NFR-001/008/010; FR-OPS-003/004; Q-002/004/005/009/010 | DONE / assessment or record review PASS | [P00-S01-T004](Implementation/Evidence/P00/P00-S01-T004_Delivery_And_Backup_Inventory.md) |
+| P00-S01-T005 | NFR-001/008/010; FR-OPS-003/004; Q-002/004/005/009/010 | DONE / assessment or record review PASS | [P00-S01-T005](Implementation/Evidence/P00/P00-S01-T005_Resource_And_Cost_Baseline.md) |
+| P00-S02-T001 | FR-COLLECT-001/002; FR-LINK-003/004/005; BR-001/010/011; Q-001/003/006 | DONE / assessment or record review PASS | [P00-S02-T001](Implementation/Evidence/P00/P00-S02-T001_Assessment_And_Validation_Procedure.md) |
+| P00-S02-T002 | FR-COLLECT-001/002; FR-LINK-003/004/005; BR-001/010/011; Q-001/003/006 | DONE / assessment or record review PASS | [P00-S02-T002](Implementation/Evidence/P00/P00-S02-T002_Amazon_Access_Record.md) |
+| P00-S02-T003 | FR-COLLECT-001/002; FR-LINK-003/004/005; BR-001/010/011; Q-001/003/006 | DONE / assessment or record review PASS | [P00-S02-T003](Implementation/Evidence/P00/P00-S02-T003_Flipkart_Access_Record.md) |
+| P00-S02-T004 | FR-COLLECT-001/002; FR-LINK-003/004/005; BR-001/010/011; Q-001/003/006 | DONE / assessment or record review PASS | [P00-S02-T004](Implementation/Evidence/P00/P00-S02-T004_Myntra_Access_Record.md) |
+| P00-S02-T005 | FR-COLLECT-001/002; FR-LINK-003/004/005; BR-001/010/011; Q-001/003/006 | DONE / assessment or record review PASS | [P00-S02-T005](Implementation/Evidence/P00/P00-S02-T005_Nutrabay_Access_Record.md) |
+| P00-S02-T006 | FR-COLLECT-001/002; FR-LINK-003/004/005; BR-001/010/011; Q-001/003/006 | DONE / assessment or record review PASS | [P00-S02-T006](Implementation/Evidence/P00/P00-S02-T006_Candidate_Selection.md) |
+| P00-S03-T001 | NFR-003/004/011/012; FR-LINK-002; AS-010 prerequisite | DONE / 54 offline checks PASS | [P00-S03-T001](Implementation/Evidence/P00/P00-S03-T001_Validation_Harness.md) |
+| P00-S03-T002 | FR-COLLECT-001/005; FR-PRICE-001/002; AS-014 prerequisite | BLOCKED / NOT RUN | [P00-S03-T002](Implementation/Evidence/P00/P00-S03-T002_First_Source_Validation.md) |
+| P00-S03-T003 | FR-COLLECT-001/005; FR-PRICE-001/002; AS-014 prerequisite | BLOCKED / NOT RUN | [P00-S03-T003](Implementation/Evidence/P00/P00-S03-T003_Second_Source_Validation.md) |
+| P00-S03-T004 | FR-AUTH-001/002/004; NFR-001; Q-002 | BLOCKED / NOT RUN | [P00-S03-T004](Implementation/Evidence/P00/P00-S03-T004_Mail_Route_Validation.md) |
+| P00-S03-T005 | FR-NOTIFY-001/002/004; NFR-001; Q-007 | BLOCKED / NOT RUN | [P00-S03-T005](Implementation/Evidence/P00/P00-S03-T005_Telegram_Route_Validation.md) |
+| P00-S03-T006 | FR-CLIENT-001; NFR-001/009/014; Q-004 | BLOCKED / NOT RUN | [P00-S03-T006](Implementation/Evidence/P00/P00-S03-T006_Android_Build_Validation.md) |
+| P00-S03-T007 | FR-OPS-003; NFR-010/012; Q-005/008/009 | BLOCKED / NOT RUN | [P00-S03-T007](Implementation/Evidence/P00/P00-S03-T007_Backup_Resource_Validation.md) |
+| P00-S04-T001 | NFR-015; FR-OPS-004; Q-001–010; G31-09 prerequisite | DONE / assessment or record review PASS | [P00-S04-T001](Implementation/Evidence/P00/P00-S04-T001_Cadence_And_Readiness_Report.md) |
+| P00-S04-T002 | NFR-015; FR-OPS-004; Q-001–010; G31-09 prerequisite | DONE / assessment or record review PASS | [P00-S04-T002](Implementation/Evidence/P00/P00-S04-T002_Decision_Synchronization.md) |
+| P00-S04-T003 | NFR-015; FR-OPS-004; Q-001–010; G31-09 prerequisite | DONE / assessment or record review PASS | [P00-S04-T003](Implementation/Evidence/P00/P00-S04-T003_Downstream_Handoff.md) |
+| P00-S04-T004 | NFR-015; FR-OPS-004; Q-001–010; G31-09 prerequisite | BLOCKED / NOT RUN | [P00-S04-T004](Implementation/Evidence/P00/P00-S04-T004_Closeout.md) |
+
+**Executed check binding:** `node --test scripts/feasibility/harness.test.mts` contributes to applicable T28-ADAPT-04 and D28 §10.4 using fake resolvers/run-owned endpoints, with current nonsecret code hashes in P00-S03-T001. Actual application safe intake/transport and AS-010 remain later unverified obligations. The repository audit command in P00-S04-T002 checks defined IDs/counts, checkbox/state agreement, existing evidence/local Markdown links, D04 paths and tracked changes.
+
+**Positive bindings:** P00-S03-T002/T003 (source observations), T004 (mail receipt), T005 (private Telegram receipt), T006 (signed physical install/update), T007 (independent encrypted round trip) are NOT RUN. Production collection/comparison/qualifying alerts, authentication lifecycle, client parity and database/security-reconciled recovery require their later tasks and distinct live/device/OPS gates.
+
+Current aggregates: P00 15/22 accepted, overall 15/423 (3.5% rounded); six positive checks and P00 closeout BLOCKED. P01–P13 remain NOT STARTED. [Progress](Implementation/PROGRESS.md), [blockers](Implementation/BLOCKERS_AND_OPEN_QUESTIONS.md) and [handoff](Implementation/HANDOFF.md) supply current scope and exact resolution conditions. No denominator or included release scope changed.
+
+## P01 execution bindings — 2026-10-10
+
+Foundation acceptance only; AS/G31/live/device obligations remain unverified. D03/D04/D25/D26/D27/D28/D29 own the exact foundation requirements.
+
+| Task | State | Evidence |
+|---|---|---|
+| P01-S01-T001 | DONE | [Record](Implementation/Evidence/P01/P01-S01-T001_Execution_Baseline.md) |
+| P01-S01-T002 | DONE | [Record](Implementation/Evidence/P01/P01-S01-T002_Toolchain_Matrix.md) |
+| P01-S01-T003 | DONE | [Record](Implementation/Evidence/P01/P01-S01-T003_Workspace_Tooling.md) |
+| P01-S01-T004 | DONE | [Record](Implementation/Evidence/P01/P01-S01-T004_Package_Exports.md) |
+| P01-S01-T005 | DONE | [Record](Implementation/Evidence/P01/P01-S01-T005_Client_Shells.md) |
+| P01-S01-T006 | DONE | [Record](Implementation/Evidence/P01/P01-S01-T006_Import_Boundaries.md) |
+| P01-S02-T001 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T001_Role_Configuration.md) |
+| P01-S02-T002 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T002_Isolated_PostgreSQL.md) |
+| P01-S02-T003 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T003_Application_Migrations.md) |
+| P01-S02-T004 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T004_Connections_Transactions.md) |
+| P01-S02-T005 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T005_Durable_Queue.md) |
+| P01-S02-T006 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T006_Transactional_Outbox.md) |
+| P01-S02-T007 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T007_API_Probes.md) |
+| P01-S02-T008 | DONE | [Record](Implementation/Evidence/P01/P01-S02-T008_Worker_Lifecycle.md) |
+| P01-S03-T001 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T001_Shared_Contracts.md) |
+| P01-S03-T002 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T002_Client_Transport.md) |
+| P01-S03-T003 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T003_Test_Interfaces.md) |
+| P01-S03-T004 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T004_Fixtures_Seed_Guards.md) |
+| P01-S03-T005 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T005_Developer_Setup.md) |
+| P01-S03-T006 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md) |
+| P01-S03-T007 | DONE | [Record](Implementation/Evidence/P01/P01-S03-T007_Records_Closeout.md) |
+
+## P01 requirement-to-check bindings
+
+These are accepted foundation contributions, not full NFR/FR, AS or G31 qualification. Exact contracts remain in the cited domain documents. Each task's execution row above binds its primary evidence; the checks below connect that evidence back to requirements and maintained artifacts.
+
+| Task | Requirement/specification contribution | Actual check / maintained artifact |
+|---|---|---|
+| P01-S01-T001 | NFR-015; D27/protocol attributable execution | Git/document/P00/resource baseline inventory in its primary evidence |
+| P01-S01-T002 | NFR-001/014; D03 compatible local pins | Official compatibility/peer review; actual frozen install and Expo check; [lockfile](../pnpm-lock.yaml) |
+| P01-S01-T003 | NFR-012/015; D04/D27 workspace ownership | Fresh frozen install, strict compiler/lint/format, dynamic phase-aware [records audit](../scripts/feasibility/verify-repository.mts) |
+| P01-S01-T004 | NFR-011/014; D04 portable/server boundaries | Explicit ESM/declarations and negative manifests in [export verifier](../scripts/foundation/exports.ts) |
+| P01-S01-T005 | NFR-009/014 foundation only; D23/D24 shells | Built Chromium smoke, native render and actual Metro Android export; no signed-device claim |
+| P01-S01-T006 | NFR-011/012; D04 import graph | [Boundary verifier](../scripts/foundation/boundaries.ts): AST/manifests/re-exports/dynamic negatives, actual client maps and inert emitted imports |
+| P01-S02-T001 | NFR-012/014; D29/D20 role/secret/effect controls | [Configuration cases](../packages/server/tests/configuration.test.ts), [target preflight](../packages/server/tests/target.test.ts), actual protected-file CLI validation |
+| P01-S02-T002 | NFR-012; D28/D29 isolated resource identity | Actual PG18 [provisioning/marker/cross-run cases](../packages/test-support/tests/postgres.integration.test.ts) and verified cleanup |
+| P01-S02-T003 | NFR-012/014; D25/D29 app migration ownership | Actual fresh/repeat/concurrent/hash/DDL [migration cases](../packages/server/tests/migrations.integration.test.ts) |
+| P01-S02-T004 | NFR-006/012; D25/D29 mappings/bounded pools | Real mapping/rollback/acquire/query/drain [transaction cases](../packages/server/tests/transactions.integration.test.ts); local connection budget |
+| P01-S02-T005 | NFR-011/012/014; D15/D29 durable transport foundation | Restricted real broker/retry/restart/version/privilege [queue cases](../packages/server/tests/queue.integration.test.ts); domain scheduling later |
+| P01-S02-T006 | NFR-012/014; exact D25 outbox plumbing | Real transaction/dedup/race/expiry/stale/lost-ack [outbox cases](../packages/server/tests/outbox.integration.test.ts); domain authorization later |
+| P01-S02-T007 | FR-OPS-003 foundation; D26/D29 management protocol | [API injection](../tests/api.test.ts) and [emitted process integration](../tests/api.integration.test.ts); truthful not-ready/private no-store probes |
+| P01-S02-T008 | FR-OPS-003 foundation; NFR-011/012; D29 lifecycle | Real queue/outbox [worker crash/restart/probe/drain cases](../tests/worker.integration.test.ts); no domain handler in production |
+| P01-S03-T001 | NFR-006/014; exact D25/D26 globals | Independent scalar/null/UTF-8/unknown-key/OpenAPI [contract cases](../packages/contracts/tests/contracts.test.ts), Node/Vite/Metro consumers |
+| P01-S03-T002 | NFR-014; D26 shared transport | Injected success/error/204/malformed/cancel/timeout/uncertain [transport cases](../packages/api-client/tests/transport.test.ts); platform credentials later |
+| P01-S03-T003 | NFR-012/015; D28 executable layer checks | Four real nonempty suites; deliberate failure propagation; denied socket/provider egress; actual native and Chromium smoke |
+| P01-S03-T004 | NFR-012/015; D28 synthetic provenance | [Fixture/seed cases](../tests/fixtures-seed.test.ts), deterministic independent values, unsupported seed nonzero, client graph exclusion |
+| P01-S03-T005 | NFR-001/014/015; D27/D28/D29 repeatability | Fresh source-only frozen/offline install/build/export/static/four-suite checks; [setup guide](../README.md); explicit migration/queue/cleanup CLI |
+| P01-S03-T006 | NFR-011/012/014/015 foundation | [Integrated G01–G09 evidence](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md), attributable actual database and Metro results |
+| P01-S03-T007 | NFR-015; protocol/D32 record integrity | [G10 closeout](Implementation/Evidence/P01/P01-S03-T007_Records_Closeout.md): task/dependency/evidence/check/count/link audit and downstream handoff |
+
+P00 remains 15/22 accepted with six positive checks and closeout blocked. Full zero-cost capacity, live access, authentication, product semantics, alerts, signed client parity, production security and recovery are still governed by their owning phases and BLK-002–006. No foundation test changes those dispositions.

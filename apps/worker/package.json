@@ -1,0 +1,11 @@
+{
+  "name": "@price-tracker/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@price-tracker/contracts": "workspace:*",
+    "@price-tracker/server": "workspace:*"
+  },
+  "devDependencies": {}
+}

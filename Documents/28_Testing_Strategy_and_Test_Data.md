@@ -604,3 +604,9 @@ Official tooling references checked 2026-10-02. Their examples inform test mecha
 - **S04:** [Expo — Unit testing with Jest](https://docs.expo.dev/develop/unit-testing/). Expo-compatible Jest configuration and native testing setup.
 
 All implementation and live acceptance remains NOT RUN at document creation.
+
+## P01 local execution profile — 2026-10-08
+
+DEC022 selects portable Windows PostgreSQL18 for isolated local verification; production Docker architecture is unchanged. Strict JSON schemaVersion1/configRevision, protected role files and an independently protected release manifest are implemented in server configuration. This restricted profile permits loopback targets, includes no crypto purposes and rejects provider/private enablement. Actual target identity, grants and run ownership are independently verified before mutation. Compose remains an optional unverified local recipe; real portable PG18 must pass the same database gates.
+
+Execution verification, 2026-10-10: the [foundation gate](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md) passed 25 unit cases, seven serial real-PG18 composite cases, one native render and one built Chromium shell case, independently repeated from a fresh source snapshot. Every test interface propagates deliberate failures; server/mobile maintained-source type errors reject despite narrow vendor-declaration exceptions. Native tests live outside Router screens and use a test-directory root plus relative matching for nested Windows paths. Socket guards, child preload and browser routing deny unexpected egress. These are foundation contributions; feature, live, physical-device and recovery acceptance remain later obligations.

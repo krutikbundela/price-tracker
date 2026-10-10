@@ -5,9 +5,9 @@
 > Date: 2026-10-05  
 > Intended location: `Documents/Implementation/Phase_00_Feasibility_and_Store_Access_Validation.md`  
 > Phase: P00  
-> Status: NOT STARTED  
-> Plan: four sprints, 22 atomic tasks; accepted tasks 0/22.  
-> Verification: NOT RUN; no store, mail route, bot destination, native build, host capacity or backup destination is validated by this document.
+> Status: BLOCKED (2026-10-08; six required positive checks unavailable)
+> Plan: four sprints, 22 atomic tasks; accepted tasks 15/22 (68.2%).
+> Verification: inventories/assessments and 54 offline guard checks PASS; live/device/storage checks NOT RUN; phase closeout BLOCKED.
 
 ## 1. Goal, scope and authority
 
@@ -15,7 +15,7 @@ Determine which existing resources and independently permitted store routes can 
 
 This is a feasibility phase, not the application scaffold. Production workspace/tooling belongs to P01, account implementation to P03, production adapters to P05/P07, scheduling to P06, history to P08, rules/delivery to P09 and native parity to P11. Bounded isolated prototypes are allowed only where a task below requires them; they do not become alternate application implementations.
 
-**Authoring this phase file executes none of its tasks.** Do not initialize the app, query retailers, send messages, install a phone build, change a server or create the other control/evidence files during the current one-document request.
+**Authoring the original phase file executed none of its tasks.** The user's 2026-10-08 assignment now covers folder skeleton/guides and ready P00 execution. Application foundations remain P01; exact live targets require confirmation before effects.
 
 | Read first | Authority |
 |---|---|
@@ -35,7 +35,7 @@ The attached Saar `Phase_00_Foundation.md` is a structural reference. Its MERN t
 
 ### 2.1 Before executing tasks
 
-- The user assigns P00 execution; the current filename request is phase-plan authoring only.
+- P00 execution was assigned by the user on 2026-10-08, after the original document-authoring stage.
 - Required protocol/master, PROGRESS, HANDOFF, BLOCKERS_AND_OPEN_QUESTIONS and DECISIONS_LOG are available and inspected according to AGENTS.md. Search for moved files; record a genuinely missing execution prerequisite instead of creating an unrequested placeholder.
 - Relevant specifications are present and consistent; the agent knows the repository/worktree, actual existing changes and task ownership.
 - Live/remote/device actions have declared targets and existing authorization, source permission and technical safety controls. Routine read-only/reversible work already authorized proceeds without repeated confirmation.
@@ -53,17 +53,17 @@ Independent P01/local fixture work may proceed when its actual prerequisites are
 
 ## 3. Sprint register and task conventions
 
-| Sprint | Master-plan work package | Tasks | Initial state |
+| Sprint | Master-plan work package | Tasks | Current state / accepted |
 |---|---|---:|---|
-| P00-S01 | Existing-resource and prerequisite inventory | 5 | NOT STARTED |
-| P00-S02 | Independent store-access and data-use assessments | 6 | NOT STARTED |
-| P00-S03 | Safe bounded positive capability checks | 7 | NOT STARTED |
-| P00-S04 | Decisions, limits, downstream handoff and closeout | 4 | NOT STARTED |
-| Total | Phase feasibility | 22 | 0 accepted; verification NOT RUN |
+| P00-S01 | Existing-resource and prerequisite inventory | 5 | DONE / 5 of 5 |
+| P00-S02 | Independent store-access and data-use assessments | 6 | DONE / 6 of 6; selection no-go |
+| P00-S03 | Safe bounded positive capability checks | 7 | BLOCKED / 1 of 7 |
+| P00-S04 | Decisions, limits, downstream handoff and closeout | 4 | BLOCKED / 3 of 4 |
+| Total | Phase feasibility | 22 | 15 accepted; seven blocked; closeout NOT RUN |
 
-Each task begins unchecked/NOT STARTED with no evidence. Claim one task at a time. The dependencies below are task prerequisites; additional live conditions must be satisfied before external effects. An inventory that records an unknown does not satisfy a later positive-resource prerequisite.
+Each task began unchecked/NOT STARTED at authoring; current execution states and evidence follow. Claim one task at a time. The dependencies below are task prerequisites; additional live conditions must be satisfied before external effects. An inventory that records an unknown does not satisfy a later positive-resource prerequisite.
 
-All paths below are expected outputs during future authorized execution, not files created by this document. Each task also updates its phase record, PROGRESS, HANDOFF and D32 bindings when execution occurs; update blocker/decision records and owning specifications when relevant. Actual evidence must follow the eventual `Evidence/README.md` policy and remain redacted.
+Expected output filenames are preserved; all 22 task evidence records now exist, including explicit NOT RUN records for blocked positive checks and closeout. Each task also updates its phase record, PROGRESS, HANDOFF and D32 bindings when execution occurs; update blocker/decision records and owning specifications when relevant. Actual evidence must follow the existing [Evidence/README.md](Evidence/README.md) policy and remain redacted.
 
 Inspect real code/resources before adding a prototype. Expected paths guide work; investigate wherever a dependency requires it. Do not install the production stack, add hidden tables/endpoints or change package families as part of P00.
 
@@ -71,7 +71,10 @@ Inspect real code/resources before adding a prototype. Expected paths guide work
 
 ### P00-S01-T001 — Establish the execution baseline
 
-- [ ] **P00-S01-T001** — Confirm specifications, control records and task ownership.
+- [x] **P00-S01-T001** — Confirm specifications, control records and task ownership.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S01-T001_Execution_Baseline.md).
+
 
 **Depends on:** phase entry prerequisites; no predecessor task.  
 **Read:** AGENTS.md; protocol §§2–4/9–11; master §§1–5/6.1; D01/D02/D31/D32.  
@@ -85,7 +88,9 @@ Inspect real code/resources before adding a prototype. Expected paths guide work
 
 ### P00-S01-T002 — Inventory the existing server and domain
 
-- [ ] **P00-S01-T002** — Record hosting resources, access and shared workloads.
+- [x] **P00-S01-T002** — Record hosting resources, access and shared workloads.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S01-T002_Host_And_Domain_Inventory.md).
 
 **Depends on:** P00-S01-T001.  
 **Read:** D03/D04/D09; D11 capacity/hosting sections; D29 target/configuration; D30 §§2–3; D31 §§5–6.  
@@ -99,7 +104,9 @@ Inspect real code/resources before adding a prototype. Expected paths guide work
 
 ### P00-S01-T003 — Inventory local build resources and the owner device
 
-- [ ] **P00-S01-T003** — Identify viable Android build, signing, install and update resources.
+- [x] **P00-S01-T003** — Identify viable Android build, signing, install and update resources.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S01-T003_Native_Resource_Inventory.md).
 
 **Depends on:** P00-S01-T001.  
 **Read:** D03 compatibility; D24 §§2–5 and build/distribution sections; D28 §14.3; D31 §2.1.  
@@ -113,7 +120,9 @@ Inspect real code/resources before adding a prototype. Expected paths guide work
 
 ### P00-S01-T004 — Inventory mail, Telegram and independent backup resources
 
-- [ ] **P00-S01-T004** — Identify existing delivery and recovery routes.
+- [x] **P00-S01-T004** — Identify existing delivery and recovery routes.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S01-T004_Delivery_And_Backup_Inventory.md).
 
 **Depends on:** P00-S01-T001.  
 **Read:** D11 mail/notification/resource sections; D18 §§13–17; D19 §17; D20 §§14–19; D30 §§2–3; D31 §6.  
@@ -127,7 +136,9 @@ Inspect real code/resources before adding a prototype. Expected paths guide work
 
 ### P00-S01-T005 — Create the resource, workload and cost baseline
 
-- [ ] **P00-S01-T005** — Compile measured prerequisites and unresolved capacity decisions.
+- [x] **P00-S01-T005** — Compile measured prerequisites and unresolved capacity decisions.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S01-T005_Resource_And_Cost_Baseline.md).
 
 **Depends on:** P00-S01-T002, P00-S01-T003, P00-S01-T004.  
 **Read:** D11; D15 bounds; D28 §16; D29/D30; D31 §§5.2/6; D32 §8.1.  
@@ -164,7 +175,10 @@ Check current primary policy/API/license/account information when executing thes
 
 ### P00-S02-T001 — Define the assessment and bounded validation procedure
 
-- [ ] **P00-S02-T001** — Specify source-record fields and safe evidence collection.
+- [x] **P00-S02-T001** — Specify source-record fields and safe evidence collection.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S02-T001_Assessment_And_Validation_Procedure.md).
+
 
 **Depends on:** P00-S01-T001.  
 **Read:** D12 §§3–6/8–18/19; D13 §§5–11; D14 §§3/6–13/18; D16; D20; D28 §§7.3/11/17.  
@@ -178,7 +192,9 @@ Check current primary policy/API/license/account information when executing thes
 
 ### P00-S02-T002 — Assess Amazon India
 
-- [ ] **P00-S02-T002** — Complete an independent Amazon route/use assessment.
+- [x] **P00-S02-T002** — Complete an independent Amazon route/use assessment.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S02-T002_Amazon_Access_Record.md).
 
 **Depends on:** P00-S02-T001.  
 **Read:** D12 §7 Amazon record and §§5–6/8/18; D14 §16; D31 §§2.1/5.  
@@ -192,7 +208,9 @@ Check current primary policy/API/license/account information when executing thes
 
 ### P00-S02-T003 — Assess Flipkart
 
-- [ ] **P00-S02-T003** — Complete an independent Flipkart route/use assessment.
+- [x] **P00-S02-T003** — Complete an independent Flipkart route/use assessment.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S02-T003_Flipkart_Access_Record.md).
 
 **Depends on:** P00-S02-T001.  
 **Read:** D12 §7 Flipkart record and §§5–6/8/18; D14 §16; D31 §§2.1/5.  
@@ -206,7 +224,9 @@ Check current primary policy/API/license/account information when executing thes
 
 ### P00-S02-T004 — Assess Myntra India
 
-- [ ] **P00-S02-T004** — Complete an independent Myntra route/use assessment.
+- [x] **P00-S02-T004** — Complete an independent Myntra route/use assessment.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S02-T004_Myntra_Access_Record.md).
 
 **Depends on:** P00-S02-T001.  
 **Read:** D12 §7 Myntra record and §§5–6/8/18; D13 profiles; D14 §16; D31 §2.1.  
@@ -220,7 +240,9 @@ Check current primary policy/API/license/account information when executing thes
 
 ### P00-S02-T005 — Assess Nutrabay
 
-- [ ] **P00-S02-T005** — Complete an independent Nutrabay route/use assessment.
+- [x] **P00-S02-T005** — Complete an independent Nutrabay route/use assessment.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S02-T005_Nutrabay_Access_Record.md).
 
 **Depends on:** P00-S02-T001.  
 **Read:** D12 §7 Nutrabay record and §§3–6/8/18; D14 §16; D13 initial profile; D31 §2.1.  
@@ -234,7 +256,9 @@ Check current primary policy/API/license/account information when executing thes
 
 ### P00-S02-T006 — Select validation candidates and an exact reference purchase
 
-- [ ] **P00-S02-T006** — Record first/second-source selection or the cross-store blocker.
+- [x] **P00-S02-T006** — Record first/second-source selection or the cross-store blocker.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S02-T006_Candidate_Selection.md).
 
 **Depends on:** P00-S01-T005; P00-S02-T002, T003, T004 and T005.  
 **Read:** D13 §§4–11; D16 context/bases; D31 §§2/5; D32 G31-01 mapping.  
@@ -260,7 +284,10 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 
 ### P00-S03-T001 — Establish the isolated safe validation harness
 
-- [ ] **P00-S03-T001** — Verify transport and effect guards before live probes.
+- [x] **P00-S03-T001** — Verify transport and effect guards before live probes.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S03-T001_Validation_Harness.md).
+
 
 **Depends on:** P00-S01-T005; P00-S02-T001.  
 **Read:** D14 §§9–13/17–18; D20 §§8–11/14/17; D27 boundaries; D28 §§5–7/10.4/11/17.  
@@ -276,6 +303,8 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 
 - [ ] **P00-S03-T002** — Demonstrate a permitted attributable source sample.
 
+**Execution state (2026-10-08):** BLOCKED; owner Codex; BLK-006 / Q-001. [Evidence](Evidence/P00/P00-S03-T002_First_Source_Validation.md).
+
 **Depends on:** P00-S03-T001; P00-S02-T006; positive current permission/entitlement and declared bounded validation scope for the first selected candidate.  
 **Read:** that candidate's S02 record; D12 §§5–6/18; D14 §§6–10/18; D13/D16; D28 §17.  
 **Expected files:** `Evidence/P00/P00-S03-T002_First_Source_Validation.md`; candidate record update; permitted sanitized fixture only if rights allow it.
@@ -289,6 +318,8 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 ### P00-S03-T003 — Validate the independently selected second source
 
 - [ ] **P00-S03-T003** — Demonstrate the same reference purchase from a second store.
+
+**Execution state (2026-10-08):** BLOCKED; owner Codex; BLK-006 / Q-001. [Evidence](Evidence/P00/P00-S03-T003_Second_Source_Validation.md).
 
 **Depends on:** P00-S03-T001; P00-S02-T006; positive current second-source permission/entitlement/validation scope. P00-S03-T002 is not required to run this independent source probe.  
 **Read:** second candidate record; D12/D14 live-validation sections; D13 exact matching; D16 common context/basis; D28 §17.  
@@ -304,6 +335,8 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 
 - [ ] **P00-S03-T004** — Verify actual authorized transactional message receipt.
 
+**Execution state (2026-10-08):** BLOCKED; owner Codex; BLK-003 / Q-002. [Evidence](Evidence/P00/P00-S03-T004_Mail_Route_Validation.md).
+
 **Depends on:** P00-S01-T004; P00-S03-T001's applicable secret/effect/attempt guards; an existing authorized sender/route and owner-controlled test inbox.  
 **Read:** D11 email feasibility; D19 §17 and challenge purpose/abuse rules; D20 secret/logging policy; D28 §17; D31 G31-02.  
 **Expected files:** `Evidence/P00/P00-S03-T004_Mail_Route_Validation.md`; protected sender/route references.
@@ -317,6 +350,8 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 ### P00-S03-T005 — Prove Telegram transport to a controlled private chat
 
 - [ ] **P00-S03-T005** — Verify actual bounded bot-message feasibility.
+
+**Execution state (2026-10-08):** BLOCKED; owner Codex; BLK-003 / Q-007. [Evidence](Evidence/P00/P00-S03-T005_Telegram_Route_Validation.md).
 
 **Depends on:** P00-S01-T004; P00-S03-T001's applicable guards; authorized bot and deliberately proven owner-controlled private chat.  
 **Read:** D18 §§13–17; D20 destination/secret rules; D26 §9 connection/test distinction; D28 §§13/17; D31 G31-05.  
@@ -332,6 +367,8 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 
 - [ ] **P00-S03-T006** — Demonstrate a durable native build route using existing resources.
 
+**Execution state (2026-10-08):** BLOCKED; owner Codex; BLK-004 / Q-004. [Evidence](Evidence/P00/P00-S03-T006_Android_Build_Validation.md).
+
 **Depends on:** P00-S01-T003 and resource compatibility; existing authorized physical phone/install route. Use P00-S03-T001's applicable artifact/secret handling where relevant; no retailer/message capability is needed.  
 **Read:** D03 selected native family; D24 build/signing/distribution/update sections; D28 §14.3; D29 compatibility; D31 G31-06.  
 **Expected files:** `Evidence/P00/P00-S03-T006_Android_Build_Validation.md`; minimal pinned inert prototype/build artifacts in a private task workspace, not the production `apps/mobile/` scaffold.
@@ -345,6 +382,8 @@ A successful sample proves only the tested route/context/time. Repeated sampling
 ### P00-S03-T007 — Prove independent encrypted storage and key recovery
 
 - [ ] **P00-S03-T007** — Verify a bounded synthetic backup round trip.
+
+**Execution state (2026-10-08):** BLOCKED; owner Codex; BLK-002 / BLK-005 / Q-005/008/009. [Evidence](Evidence/P00/P00-S03-T007_Backup_Resource_Validation.md).
 
 **Depends on:** P00-S01-T002/T004/T005; existing authorized independent destination, capacity and independently recoverable keys.  
 **Read:** D20 §§14–19; D29 backup prerequisites; D30 §§2–3 and backup/key/reconciliation procedures; D28 §16.3; D31 §5.3.  
@@ -362,7 +401,9 @@ These assessment/report tasks can record blockers without pretending that the po
 
 ### P00-S04-T001 — Compile cadence, context and resource readiness
 
-- [ ] **P00-S04-T001** — Record supported proposals and unresolved numerical acceptance.
+- [x] **P00-S04-T001** — Record supported proposals and unresolved numerical acceptance.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S04-T001_Cadence_And_Readiness_Report.md).
 
 **Depends on:** P00-S01-T005; P00-S02-T006; inspect the current Sprint 03 outcomes, including missing/blocked results.  
 **Read:** D12 limits; D14 bounds; D15/D16 cadence/freshness; D17 history; D28 §16; D30; D31 §§5–6.  
@@ -376,7 +417,9 @@ These assessment/report tasks can record blockers without pretending that the po
 
 ### P00-S04-T002 — Synchronize feasibility decisions and blockers
 
-- [ ] **P00-S04-T002** — Publish the authoritative scope/resource disposition.
+- [x] **P00-S04-T002** — Publish the authoritative scope/resource disposition.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S04-T002_Decision_Synchronization.md).
 
 **Depends on:** P00-S04-T001; completed Sprint 01/02 assessment records; current Sprint 03 results reviewed.  
 **Read:** D11/D12/D14 records; D25/D26 capability projections; D31/D32; protocol §§9–11.  
@@ -390,7 +433,9 @@ These assessment/report tasks can record blockers without pretending that the po
 
 ### P00-S04-T003 — Produce a dependency-aware implementation handoff
 
-- [ ] **P00-S04-T003** — Tell downstream agents exactly what can proceed.
+- [x] **P00-S04-T003** — Tell downstream agents exactly what can proceed.
+
+**Execution state (2026-10-08):** DONE; owner Codex; narrow task acceptance; no integrated release gate passed. [Evidence](Evidence/P00/P00-S04-T003_Downstream_Handoff.md).
 
 **Depends on:** P00-S04-T002.  
 **Read:** master §§4/6/9/12; protocol task/handoff rules; D31 limited milestones; D32.  
@@ -405,6 +450,8 @@ These assessment/report tasks can record blockers without pretending that the po
 ### P00-S04-T004 — Run the phase closeout gate
 
 - [ ] **P00-S04-T004** — Accept P00 only when every required task passes.
+
+**Execution state (2026-10-08):** BLOCKED; owner Codex; all preceding 21 tasks required; six positive checks lack evidence. [Evidence](Evidence/P00/P00-S04-T004_Closeout.md).
 
 **Depends on:** all preceding 21 P00 tasks DONE with applicable evidence, including every positive Sprint 03 check.  
 **Read:** AGENTS.md completion rule; protocol §§7/9–10/15; master P00 exit; D28 §19; D31/D32.  
@@ -436,9 +483,9 @@ The grouped references below mean the individual IDs defined above; they are not
 | S04-T001/T002/T003 reports | Completed assessments and reviewed available results; blockers remain explicit |
 | S04-T004 closeout | All other tasks DONE; every positive required check passed |
 
-Initial accepted progress is **0/22 tasks**. Update each checkbox only after its applicable acceptance passes. Sprint states derive from their actual task records; phase state follows the closeout conditions. A completed research record, submitted permission question, emitted APK, mocked delivery or planned backup is not equivalent to positive verification.
+At authoring on 2026-10-05, accepted progress was **0/22 tasks**; current acceptance is recorded above. Update each checkbox only after its applicable acceptance passes. Sprint states derive from their actual task records; phase state follows the closeout conditions. A completed research record, submitted permission question, emitted APK, mocked delivery or planned backup is not equivalent to positive verification.
 
-Control records own consolidated evolving status; this phase owns its task checkboxes. Do not count a negative selection/no-go report as a successful source probe or close a phase merely because its documentation is complete. Other phase task counts remain undefined until their files are authored.
+Control records own consolidated evolving status; this phase owns its task checkboxes. Do not count a negative selection/no-go report as a successful source probe or close a phase merely because its documentation is complete. All 14 phase files now exist; the unchanged project denominator is 423 tasks.
 
 ## 9. Requirement and release traceability
 
@@ -475,4 +522,8 @@ The final execution handoff must state:
 
 If no qualifying source pair or resource path exists within the unchanged spending constraint, report that evidence-based result. Preserve a truthful limited preview/pilot option and the blocked original outcome. Do not guarantee future prices, unsupported store access or unconditional host-loss recovery to make the plan appear feasible.
 
-At file creation, every task remains unchecked/NOT STARTED and all live/device/operational verification is NOT RUN. The next executable work is P00-S01-T001 only after its required control records and execution assignment are available; no phase implementation is performed by generating this document.
+At authoring on 2026-10-05, tasks were unstarted. On 2026-10-08, the assigned execution completed the scoped skeleton, inventories, independent assessments, offline harness and reports. P00 remains BLOCKED; resolve BLK-002–006 and confirm exact targets before positive checks. No active task, uncertain real effect, commit or remote action remains from this session.
+
+### Current evidence review
+
+Task definitions, dependencies, acceptance criteria and evidence filenames are unchanged. The 423-task project baseline remains intact. Directory creation does not accept P01 tasks. The [harness guide](../../scripts/feasibility/README.md), [readiness report](Evidence/P00/P00-S04-T001_Cadence_And_Readiness_Report.md), [progress](PROGRESS.md) and [handoff](HANDOFF.md) state exact scope and remaining prerequisites.

@@ -1,0 +1,14 @@
+{
+  "name": "@price-tracker/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@price-tracker/contracts": "workspace:*",
+    "@price-tracker/server": "workspace:*",
+    "fastify": "5.12.5",
+    "@fastify/swagger": "9.9.1",
+    "fastify-type-provider-zod": "7.0.0"
+  },
+  "devDependencies": {}
+}

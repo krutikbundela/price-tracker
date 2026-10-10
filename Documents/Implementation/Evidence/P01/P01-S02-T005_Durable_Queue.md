@@ -1,0 +1,11 @@
+# P01-S02-T005 — Restricted durable queue
+
+Result: PASS. Verified 2026-10-09 with pg-boss 12.37.1, queue schema version 45, pg 8.23.1 and actual PostgreSQL 18.6 on Windows. Reviewed uncommitted queue wrapper, owner grants, command dispatch and integration test on main, baseline b88a1c8c51e4af415bde8646a192ce55b6822074.
+
+Procedure: `scripts/pnpm.ps1 exec vitest run packages/server/tests/queue.integration.test.ts --maxWorkers 1`. One composite case passed (10.65 seconds): send, stop/reconstruct consumer, persisted fetch and completion; initial delivery plus two retries then terminal failure; stale retry-count completion/failure returns zero; runtime table DDL fails. Renaming the owner schema to a case variant makes startup refuse without creating parallel storage; changing version to 44 makes restricted startup refuse. The configured cluster reports 32 connection slots. Verified cleanup removed the run database and roles.
+
+Only queue_migrator installs/upgrades schema and creates queues. Restricted worker has schema usage, table reads, job-table DML, sequence usage and execution of job_now(); it has no version/queue metadata write, schema ownership or general DDL. Custom adapter verifies every actual connection's target before queue SQL. Its pool is capped at two with finite acquisition/query deadlines. API has no queue grants. Runtime controls explicitly set migrate/createSchema/supervise/schedule/useListenNotify/registerInstance false; no listener or maintenance timer is enabled. The pinned constructor/source and command response shape were inspected; affected counts are validated at runtime because upstream declarations omit their fields.
+
+Explicit `db:queue:migrate` provisions infrastructure only. No domain queues/handlers are registered in production composition. Test queue names and inert payloads are supplied solely by the isolated harness. The queue owner must perform reviewed maintenance and new-queue grants separately; scheduling/admission and domain idempotency remain later-phase obligations. Restart durability is not exactly-once external delivery.
+
+Pinned reference: https://raw.githubusercontent.com/timgit/pg-boss/12.37.1/docs/api/constructor.md (checked 2026-10-09), plus installed 12.37.1 implementation/types. No provider traffic, hosted broker or production mutation occurred.

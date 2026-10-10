@@ -383,3 +383,11 @@ Technical references checked on 2026-10-01:
 | S04 | [Playwright network documentation](https://playwright.dev/docs/network) | Interception and service-worker limitations |
 
 These sources do not establish retailer permission or validate this project's transport/renderer. Store evidence and revalidation follow document 12; pinned library-specific APIs must be checked during implementation. All numeric project ceilings and component boundaries above are proposed project decisions, not provider guarantees or measured capacity.
+
+## Execution guard update — 2026-10-08
+
+[P00-S03-T001](Implementation/Evidence/P00/P00-S03-T001_Validation_Harness.md) establishes an isolated anonymous-JSON HTTPS prototype under scripts/feasibility, with 54 passing offline checks. Default imports are inert; no source configuration is registered. Approved scope/limits, DNS-answer validation and pinned connection, TLS/actual peer, redirects, deadlines, streaming compressed/decoded bounds, isolated parsing and non-replayable protected receipts are exercised using fake resolvers and run-owned endpoints.
+
+This narrow prototype is not a production adapter, queue, locator resolver or runtime capability contract. Credentials, pages/robots, renderer and provider sends are unavailable; an approved route needing them requires separately reviewed tooling under its validation task. No store-specific adapter folder or production package was created. Section 10 ceilings still apply and approvals can only tighten them.
+
+First/second source checks remain BLOCKED/NOT RUN after [selection no-go](Implementation/Evidence/P00/P00-S02-T006_Candidate_Selection.md). Required data uses, actual entitlement, exact purchase unit/context and independently attributable samples remain missing. Earlier NOT RUN statements describe production/integration procedures and the original authoring snapshot; passing prototype tests do not close them. Reuse safe logic only through later assigned production tasks and their applicable checks.

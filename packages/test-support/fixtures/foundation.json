@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "provenance": "synthetic",
+  "caseId": "FND-SCALAR-01",
+  "purpose": "foundation numeric boundary fixtures",
+  "productionUse": false,
+  "source": "src/portable/foundation.ts",
+  "retention": "tracked nonsecret test data",
+  "excludedFromProduction": true
+}

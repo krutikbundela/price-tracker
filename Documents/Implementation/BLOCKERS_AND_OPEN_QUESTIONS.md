@@ -1,67 +1,70 @@
 # Blockers and Open Questions
 
-> Project: Personal Price Tracker — working title  
-> Document version: 1.0.0  
-> Snapshot date: 2026-10-06 (Asia/Calcutta)  
-> Intended location: `Documents/Implementation/BLOCKERS_AND_OPEN_QUESTIONS.md`  
-> Status: initial prerequisite and qualification register; no executed provider/app failure recorded  
-> Implementation: NOT STARTED; accepted tasks 0/423; active task None  
-> Application, live, device, deployment and recovery verification: NOT RUN
+> Project: Personal Price Tracker — working title
+> Document version: 1.1.0
+> Snapshot date: 2026-10-10 (Asia/Calcutta)
+> Status: P00 assessment complete where ready; required positive checks BLOCKED
+> Accepted tasks: 36/423; active task: None; P01 DONE
+> Live/device/deployment/recovery verification: NOT RUN
 
 ## 1. Purpose and authority
 
-Identify the exact dependency that prevents a task or claim, its affected scope and the evidence needed to resolve it. Keep missing records, undecided selections, external prerequisites, implementation defects and unexecuted qualification distinct. This document records current planning state; it does not begin application execution or declare all unstarted tasks BLOCKED.
+Track concrete impediments separately from integrated qualification obligations. [AGENTS](../../AGENTS.md), [protocol](AGENT_PROTOCOL.md), [phase plan](Phase_00_Feasibility_and_Store_Access_Validation.md), [D31](../31_MVP_Scope_and_Future_Roadmap.md), [D32](../32_Requirements_Traceability_Matrix.md) and owning specifications remain authoritative. [PROGRESS](PROGRESS.md) owns aggregates; [DECISIONS_LOG](DECISIONS_LOG.md) owns material selections.
 
-Follow [AGENTS.md](../../AGENTS.md), [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md) §11 and the [master plan](00_Master_Implementation_Plan.md). [D31](../31_MVP_Scope_and_Future_Roadmap.md) owns included release scope; [D32](../32_Requirements_Traceability_Matrix.md) owns requirement/Q/scenario/gate references. [DECISIONS_LOG](DECISIONS_LOG.md) records settled choices and synchronized changes. [PROGRESS](PROGRESS.md) owns aggregates; phase files own atomic task checkboxes and acceptance.
+OPEN means the stated resolution evidence is absent; RESOLVED preserves dated closure. A named dependency blocks its actual dependent task, not all independent work. Inventory/report acceptance with explicit unknowns cannot pass a positive check. The user's existing-resource ownership is preserved; unavailable details are not classified as absent resources.
 
-D01–D32 references identify numbered files in the [documentation index](../README.md). Q identifiers retain their existing dependency meanings; BLK identifiers track concrete impediments. These record labels create neither new runtime enums nor new requirements. Attached Saar records supply no project execution evidence.
+## 2. Current snapshot
 
-## 2. Initial snapshot and status meanings
-
-| Category | Current record | Meaning |
-|---|---|---|
-| Confirmed control-record gap | BLK-001 OPEN | Required handoff and evidence-policy records are not yet authored; scope-specific execution prerequisites remain incomplete |
-| Q-001–Q-010 | OPEN — UNVERIFIED | Existing policies/selections require actual implementation/resource/live/device/load/OPS qualification; no failed check is inferred |
-| Executed application/provider defects | None recorded | No test result, outage, denial or implementation failure is established by this authoring sequence |
-| Accepted partial task results | None; 0/423 | Document authoring is not atomic implementation acceptance |
-| Active task / execution owners | None / unassigned | No task is claimed and no actual custodian is inferred |
-| Mandatory G31-01–09 and AS-001–015 results | NOT RUN | All required acceptance remains open; none is passed or failed here |
-
-**OPEN** means the record’s stated resolution evidence is absent. **UNVERIFIED** distinguishes a qualification not executed from an observed unavailable resource or failed check. On actual execution, record IN INVESTIGATION, BLOCKED or RESOLVED as appropriate, with dated evidence and affected scope. These are register labels; task status remains one of NOT STARTED, IN PROGRESS, BLOCKED or DONE under the protocol.
-
-Mark a task BLOCKED only when its required acceptance is prevented by a named dependency in its actual assigned scope. Unwritten code is normally planned work; do not relabel every outstanding feature an external blocker. Fix owned defects rather than blaming providers. A narrow dependency blocks its dependent task/gate, not all independent work. A task needing a live result cannot become DONE because its fixture subset passed.
-
-No due date, resource custodian, delivery entitlement or action approval is guessed. Qualification owners remain unassigned until execution establishes actual responsibility. A proposed solution, configuration value or completed inventory reporting “unknown” does not close a required positive-resource check.
-
-## 3. Confirmed prerequisite record
-
-### BLK-001 — Required execution context and evidence policy not yet authored
-
-| Field | Record |
+| Category | Current record |
 |---|---|
-| State / class | OPEN — confirmed documentation prerequisite gap |
-| First recorded / last reviewed | 2026-10-06 |
-| Owner | Unassigned; future assigned implementation agent establishes startup context |
-| Source | AGENTS §3; protocol §§3.3/9/11; P00 entry and task conventions |
-| Observed evidence | Project file inventory and moved-name search at document authoring; no matching HANDOFF.md or Evidence/README.md found |
-| Missing records | `Documents/Implementation/HANDOFF.md`; `Documents/Implementation/Evidence/README.md` |
-| Present controls | AGENT_PROTOCOL, master, PROGRESS, DECISIONS_LOG, all 14 phase files and this blocker register |
-| Other planned authoring aid | PHASE_TEMPLATE.md is not yet authored; it does not invalidate existing phase task lists |
-| Affected work | P00-S01-T001 execution entry and tasks whose required startup/evidence records remain absent; later traceability/closeout records |
-| Gate relation | G31-09 evidence completeness; all other gates still require their own actual evidence |
-| Partial accepted results | None; no task checkbox changed |
+| Historical control gap | BLK-001 RESOLVED |
+| Concrete prerequisites | BLK-002–006 OPEN |
+| P00 | 15 DONE, 7 BLOCKED; six positive checks NOT RUN and closeout not executable |
+| Actual application/provider failures | None; public policy findings do not prove an attempted account denial |
+| Narrow accepted work | P00 inventories/assessments/harness/reports plus P01 local foundation, 21/21; no live qualification |
+| Integrated Q/G31/AS qualification | Q-001–010 OPEN; all G31 and AS results NOT RUN |
 
-**Resolution condition:** Required control/evidence records are available, contain truthful current state/policy consistent with D28/protocol, and have been read in the assigned execution context. Search again for relocated records before declaring continued absence. Establish actual owner, workspace/revision/changes, authorized task scope and safe environment when execution begins. Record the affected task and evidence; do not treat this draft as P00-S01-T001 completion.
+## 3. Concrete prerequisite records
 
-**Next safe action:** Continue the requested one-file document-authoring sequence; create the missing documents only when requested or within an authorized implementation scope that covers the necessary records. This gap does not block drafting this file or routine independent review. Before feature execution, use complete prerequisites or record the precise remaining dependency and continue only independent authorized work.
+### BLK-001 — Execution context and evidence-policy availability
 
-**Closure limitation:** Authoring HANDOFF/Evidence policy would close this specific availability gap after review, not accept an app task, complete P00 or pass G31-09. The current filename request neither assigns application execution nor creates a pending permission request for future live actions.
+**State:** RESOLVED on 2026-10-08; first recorded 2026-10-06. The historical inventory found HANDOFF/Evidence policy missing during authoring. Current HANDOFF, blocker/decision/progress controls, PHASE_TEMPLATE and Evidence/README exist and were inspected. See [P00-S01-T001](Evidence/P00/P00-S01-T001_Execution_Baseline.md). This closes availability only, not any application/release gate. No placeholder controls were needed.
 
-Earlier PROGRESS availability notes are dated snapshots. DECISIONS_LOG now exists and this file is being authored; that historical text is not evidence of their current absence. No other file is edited by this request.
+### BLK-002 — Host/domain identity, access and capacity unknown
+
+**State:** OPEN; reviewed 2026-10-08; follow-up owner Codex, resource custodian pending. [Host inventory](Evidence/P00/P00-S01-T002_Host_And_Domain_Inventory.md) passes with unavailable details. Server/domain remain confirmed existing resources.
+
+**Affected:** P00-S03-T007's resource/independence review; Q-005/009/010; later P12/P13 capacity/deployment/recovery. Resolve with nonsecret host/domain identity, attributable OS/hardware/storage/shared-workload facts, DNS/TLS/administrative control, limits and protected access. Confirm exact targets before remote checks. Do not deploy or alter DNS/firewall during inventory.
+
+### BLK-003 — Mail and Telegram routes/controlled destinations unknown
+
+**State:** OPEN; reviewed 2026-10-08; follow-up owner Codex, service custodians pending. [Delivery inventory](Evidence/P00/P00-S01-T004_Delivery_And_Backup_Inventory.md) records no route or destination details.
+
+**Affected:** P00-S03-T004/T005; Q-002/007; G31-02/05 prerequisites. Resolve mail with existing authorized service/sender, current transactional terms/quotas and a controlled inbox. Resolve Telegram separately with bot custody and deliberate private-chat control proof. Protected tokens/configuration and exact destination/message confirmation must precede reviewed transport and one intended send. Provider acceptance is not confirmed receipt; uncertainty requires reconciliation.
+
+### BLK-004 — Compatible native tooling, physical phone and signing custody unverified
+
+**State:** OPEN; reviewed 2026-10-08; follow-up owner Codex, device/key custodian pending. [Native inventory](Evidence/P00/P00-S01-T003_Native_Resource_Inventory.md) identifies Node 24.13.1, pnpm 8.7.5, Java 8 and SDK API 32–34 outside PATH; compatible tooling is not established.
+
+**Affected:** P00-S03-T006; Q-004/009; G31-06 prerequisite. Resolve with actual phone model/OS/region, compatible pinned Expo/native/JDK/SDK toolchain and protected reusable signing key. Confirm exact physical install/update target. Then build an inert private prototype and verify signed release launch plus same-key update. No paid build/public-store path is required by default.
+
+### BLK-005 — Independent encrypted storage and recoverable keys unknown
+
+**State:** OPEN; reviewed 2026-10-08; follow-up owner Codex, storage/key custodian pending.
+
+**Affected:** P00-S03-T007; Q-005/008/009; G31-08 prerequisite. Resolve with actual existing independent destination/failure domain, usable capacity/retention/limits, protected access and independently recoverable encryption/configuration keys. Confirm exact synthetic object and cleanup scope, then perform the encrypted transfer/retrieve/decrypt/content round trip. Same-host copies or checksums alone cannot close it.
+
+### BLK-006 — No independently qualifying source pair or exact purchase unit
+
+**State:** OPEN; reviewed 2026-10-08; assessment owner Codex, entitlement custodian pending. Four independent [assessment records and selection](Evidence/P00/P00-S02-T006_Candidate_Selection.md) exist; no first/second source is assigned.
+
+**Affected:** P00-S03-T002/T003, P00-S04-T004; Q-001/003/006; G31-01 and later AS-014. Resolve with actual existing route entitlement and current permission for acquisition, private web/native display, comparison, retained history, derivation/evidence, internal reuse and Telegram content as required. Establish safe route/limits, public INR context and one exact common packaged purchase unit with material attributes. Confirm exact bounded targets and review the appropriate transport before real samples.
+
+Amazon's conditions, Flipkart's unknown actual entitlement, unavailable retrieved Myntra terms and Nutrabay's scraping restriction are separate findings. Do not infer global account impossibility or use undocumented HTML/rendering endpoints. Assessing other stores requires an explicitly scoped additional task; no new spending or provider outreach is authorized.
 
 ## 4. Open qualification register
 
-All rows have **state OPEN — UNVERIFIED**, owner unassigned, last reviewed 2026-10-06, verification NOT RUN and no accepted partial implementation result. Evidence for this initial state is the authored specifications/task plans and current zero-acceptance ledger, not executed provider/device/host diagnostics. No confirmed external denial is recorded.
+All Q records remain **OPEN — UNVERIFIED for integrated release**, reviewed 2026-10-08. Codex owns this session's assessment follow-up; actual resource custodians remain unassigned. Five inventories, six store/procedure assessments, the offline harness and three reports have narrow task acceptance. Public policy restrictions are recorded independently; no retailer request was made and no actual account-level denial is inferred. See the concrete BLK records and P00 evidence for partial findings.
 
 | ID | Dependency / evidence still required | Owning specs | Affected coverage | Gate |
 |---|---|---|---|---|
@@ -84,14 +87,14 @@ Each record inherits the state, date, owner, initial evidence and partial-result
 
 ### Q-001 — Store permissions, first/second selection and live coverage
 
-**Known / unverified:** No store is selected or approved by the current plans. Amazon India, Flipkart, Myntra India and Nutrabay are candidates. No independently qualified route, current rights record or same-variant live observation is established.
+**Known / unverified:** No store is selected or approved by the current plans. Amazon India, Flipkart, Myntra India and Nutrabay are candidates. Four dated public-policy assessments exist, but no independently qualifying route/full-use entitlement or same-variant live observation is established.
 
 **Affected tasks/phases:** P00-S02-T001–P00-S02-T006; P00-S03-T002/P00-S03-T003; P05, P07; P13-S03-T003/P13-S03-T004.  
 **Settled baseline references:** DEC-005/009/010; original owning specifications in §4 remain authoritative.
 
 **Resolution evidence:** Select two independently permitted sources using dated method/profile/context/limits and collection/history/derivation/notification rights evidence. Perform authorized bounded source checks and later actual integrated same-variant/context acquisition/comparison. Preserve rejected/unsupported candidates and required retention/deletion conditions.
 
-**Next safe action:** During assigned P00 assessment, inspect current primary source policies and existing rights/resources, then define a bounded procedure and exact reference purchase before traffic. No automated-access support follows from a public page, popularity or a supplied URL.
+**Next safe action:** Resolve BLK-006 with actual existing entitlement and full required-use permission; select two qualifying stores and an exact common purchase unit before any bounded traffic. No automated-access support follows from a public page, popularity or a supplied URL.
 
 **Independent work and limits:** Safe link validation, unsupported-bookmark presentation and synthetic adapter/matching fixtures can proceed with their own prerequisites. No live enablement, access-control bypass, credential capture or paid proxy fallback. Two unrelated products or two URLs from one store do not satisfy coverage.
 
@@ -126,7 +129,7 @@ Each record inherits the state, date, owner, initial evidence and partial-result
 
 ### Q-004 — Browser and signed physical Android support
 
-**Known / unverified:** Web plus signed Android is included; Android 12+ is the initial project target, pending owner-phone support-floor validation. Existing build/signing/device/update resources and accepted browser/assistive matrix are unknown. iOS remains conditional later scope.
+**Known / unverified:** Web plus signed Android is included; Android 12+ is the initial project target, pending owner-phone support-floor validation. Local tooling is inventoried in P00-S01-T003; compatible pins, physical phone/signing/update resources and accepted browser/assistive matrix remain unverified. iOS remains conditional later scope.
 
 **Affected tasks/phases:** P00-S01-T003; P00-S03-T006; P10; P11; P12-S01; P13-S03-T007/P13-S03-T009.  
 **Settled baseline references:** DEC-003/005/007/016; original owning specifications in §4 remain authoritative.
@@ -140,7 +143,7 @@ Each record inherits the state, date, owner, initial evidence and partial-result
 
 ### Q-005 — Actual host, reserves and independent storage resources
 
-**Known / unverified:** The user has an existing server and domain. Concrete host/origin identity, administrator/DNS/TLS access, OS/architecture, shared workloads, measured reserve, delivery limits and suitable independent backup destination have not been inventoried or accepted.
+**Known / unverified:** The user has an existing server and domain. The inventory is accepted with concrete host/origin identity, administrator/DNS/TLS access, OS/architecture, shared workloads, measured reserve, delivery limits and suitable independent backup destination explicitly unknown; positive resource checks remain open.
 
 **Affected tasks/phases:** P00-S01-T002/P00-S01-T004/P00-S01-T005; P00-S03-T007; P12-S03/P12-S04; P13-S01/P13-S02.  
 **Settled baseline references:** DEC-001/018/019; original owning specifications in §4 remain authoritative.
@@ -269,7 +272,7 @@ Do not delete a resolved record. Retain dated closure evidence and link later re
 
 ## 8. Evidence and release boundaries
 
-Use [D28](../28_Testing_Strategy_and_Test_Data.md), [D29](../29_Deployment_and_Environment_Standards.md), [D30](../30_Monitoring_Backup_and_Recovery.md) and the required evidence policy when available. Retain attributable safe evidence links and scope, not credentials, tokens, key material, raw cookies/headers, OTPs, signing secrets, private destinations or backup contents. Expected Evidence paths in phase plans are future outputs, not executed records.
+Use [D28](../28_Testing_Strategy_and_Test_Data.md), [D29](../29_Deployment_and_Environment_Standards.md), [D30](../30_Monitoring_Backup_and_Recovery.md) and the existing [evidence policy](Evidence/README.md). Retain attributable safe evidence links and scope, not credentials, tokens, key material, raw cookies/headers, OTPs, signing secrets, private destinations or backup contents. P00 evidence paths now contain dated records; positive-check procedure records explicitly remain NOT RUN.
 
 All G31 gates remain NOT RUN. In particular, store support needs independent current permitted same-variant live evidence; mail needs real lifecycle receipt; Telegram needs actual qualifying product-alert receipt; Android needs signed physical install/update/parity; OPS needs independent usable backup and security-reconciled isolated restore. Configuration flags, mocks, connection tests, build output, checksums and monitor heartbeats cannot replace those outcomes.
 
@@ -279,8 +282,10 @@ M0–M5 are capability labels, not deadline or percentage commitments. An eviden
 
 | Date | Update | Implementation effect |
 |---|---|---|
-| 2026-10-06 | Initial BLK-001 and Q-001–Q-010 register authored from actual control inventory and project specifications; documented nonblocking final-name question | None; all 423 atomic tasks remain unstarted/unchecked and all application/release checks NOT RUN |
+| 2026-10-06 | Initial BLK-001/Q register authored | Historical: 0/423 accepted |
+| 2026-10-08 | BLK-001 resolved; BLK-002–006 recorded after assigned P00 execution | 15/22 P00 tasks accepted; six positive checks and closeout blocked; 15/423 overall |
+| 2026-10-10 | P01 local foundation accepted; live prerequisites unchanged | 21/21 P01; 36/423 overall; BLK-002–006 remain OPEN |
 
-No application tests, store/provider traffic, notification, deployment, restore or external resource inventory is performed by authoring this file. No new decision, phase completion, commit, binary or live support is asserted.
+The original absence/no-execution notes describe the authoring snapshot only. Current controls, phase template and evidence policy are present. Current checkout is Git on `main` at baseline `b88a1c8` with a scoped uncommitted diff; no commit or remote action was performed.
 
-During the next authorized implementation session, read the current controls and owning task, search moved records, update actual availability and assign one task/owner with satisfied prerequisites. P00-S01-T001 remains the planned execution-baseline candidate, not a currently claimed ready task. Keep narrow missing dependencies visible and continue only independently authorized work with complete contracts/resources; do not manufacture a BLOCKED or DONE state from planning text.
+Next action: obtain the nonsecret prerequisites in BLK-002–006, then establish protected access and confirm exact targets before the corresponding live procedure. Continue only authorized independent work with complete contracts. No mandatory release gate is passed.

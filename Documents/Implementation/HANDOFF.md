@@ -1,157 +1,65 @@
 # Implementation Handoff
 
-> Project: Personal Price Tracker — working title  
-> Document version: 1.0.0  
-> Snapshot date: 2026-10-06 (Asia/Calcutta)  
-> Intended location: `Documents/Implementation/HANDOFF.md`  
-> Stage: documentation and feasibility planning  
-> Implementation: NOT STARTED; accepted tasks 0/423  
-> Active implementation task: None; owner unassigned  
-> Application and release verification: NOT RUN
+> Snapshot date: 2026-10-10 (Asia/Calcutta)
+> Session owner: Codex
+> Active task: None; P01 DONE; P00 BLOCKED
+> Accepted: P01 21/21; P00 15/22; overall 36/423
+> Checkout: main, HEAD b88a1c8c51e4af415bde8646a192ce55b6822074; uncommitted P00 and P01 work preserved
 
-## 1. Resume snapshot
+Phase 01 completed its three sprints and ten foundation gates. [Phase plan](Phase_01_Foundation_and_Tooling.md), [integrated checks](Evidence/P01/P01-S03-T006_Foundation_Gate.md), [closeout](Evidence/P01/P01-S03-T007_Records_Closeout.md) and [progress](PROGRESS.md) own acceptance. No commit, push, deployment, publication, paid fallback, provider outreach, real notification or physical installation occurred.
 
-The project has its specification set, master plan, protocol, all P00–P13 phase plans and initial execution-control records. This session creates HANDOFF.md only. The local project contains AGENTS.md and Documents; no application code, installed workspace, release artifact or deployment is established. There is no Git worktree at the inspected project path.
+## Implemented foundation
 
-All 14 phases and 48 sprints remain NOT STARTED. All 423 atomic tasks are unchecked, with zero accepted tasks. All mandatory G31-01–G31-09 and AS-001–AS-015 outcomes remain NOT RUN. No milestone, live store support, physical-device acceptance or verified release is earned by document authoring.
+The pnpm workspace contains React/Vite and Expo Router inert shells, portable Zod contracts and injected client transport, server-only role configuration/database/migrations/queue/outbox, and separate emitted API/worker process roots. Package exports are explicit ESM plus declarations. Test support separates portable fixtures from Node-only provisioning and egress helpers; no production package imports it. Design tokens/components remain P02. Global scalars/envelopes follow D25/D26; OpenAPI common schemas add no consumer endpoints.
 
-| Resume field | Current record |
+Pinned Windows Node 24.21.0, pnpm 12.10.1, TypeScript 6.0.3; React 19.2.3, Vite 8.3.4, Expo 57.0.27, React Native 0.86.3; Fastify 5.12.5/Zod 4.6.5; PostgreSQL 18.6, Drizzle 0.45.4/Kit 0.31.11, pg 8.23.1, pg-boss 12.37.1. All direct pins and transitive resolution are in manifests/lockfile; [resolution record](Evidence/P01/P01-S01-T002_Toolchain_Matrix.md) documents official compatibility. DEC-022–026 record portable provider, compatible peers, corrected counts and narrow vendor declaration exceptions. Maintained source remains strict and deliberate source-error rejection is tested.
+
+## Local setup and owned resources
+
+Follow the [root guide](../../README.md): pinned wrapper, frozen install, separate Chromium download, build, Metro export, static checks, unit/integration/native/browser tests, failure-integrity and records checks. `verify:foundation` aggregates prepared checks without installing/building/migrating implicitly. `verify:environment` needs protected role configuration and refuses missing input. No feature-owned seed profile exists; `db:seed:development` returns nonzero rather than an empty success.
+
+Portable tools/cluster/run metadata remain outside Git under `%LOCALAPPDATA%/PriceTracker/P01/`. The dedicated 127.0.0.1:55432 SCRAM cluster has 32 slots, no service and an independently verified cluster identity. It is reusable task-owned tooling, not an application database; it was independently verified and stopped after acceptance. Test databases/roles were individually marked, verified and cleaned; protected cleanup receipts remain. Ignored `.local/fresh-*` contains the isolated source/install/build verification snapshot and no copied protected credentials. Existing global Node/pnpm/Java/SDK installations are unchanged.
+
+Protected role config/credentials and release-manifest revision are validated before constructing resources. Only the implemented local `test`/`p01-test` namespace can construct a database/queue; port, database/run, role and credential identity must agree. Runtime connection verification additionally requires actual PG18, cluster ID, independent database marker and privilege checks. No NODE_ENV selection or development/production fallback exists. Pools are capped at two per application role; conservative total including queue/provisioning/admin reserve is 13, below 29 ordinary slots.
+
+Application migration owner alone applies reviewed `app` history; queue_migrator owns `pgboss` schema version 45. API/worker have restricted DML and no startup migration/schema push. There are two application migrations (foundation infrastructure and exact 19-column D25 outbox), no future account/catalog tables, queue FK or production test work kind. Applied-file hash changes and wrong/cross-run cleanup refuse.
+
+Outbox insertion uses the caller transaction and durable deduplication. Claims use database time, bounded SKIP LOCKED leases/generations and conditional completion. Lost publication acknowledgement remains uncertain until equivalent retained broker data reconciles it. Runtime broker migration/installation, scheduling, supervision, listeners and instance maintenance are explicitly disabled. Production worker registers no absent domain handler; inert handlers/scratch records belong only to tests.
+
+## Verification and truthful readiness
+
+Fresh frozen/offline install, strict static checks, emitted imports, Node/Vite/Metro consumers and Expo compatibility were exercised. Unit, real PG18 integration, native render and built Chromium shell suites have nonempty discovery. Deliberate failures propagate through every test interface and source compilers; unexpected provider egress is denied. See integrated evidence for counts, artifact identity, commands and rerun limitations. P00's 54 offline guards and five reviewed prototype files remain preserved.
+
+API `/internal/live` and `/internal/ready` are private loopback management probes with exact bounded bodies/no-store; missing future controls keep ready false. Worker probe challenges the current process/instance, verifies resources and loop freshness, and refuses stale/crashed records. Normal production composition remains not-ready because core validators/domain capabilities do not exist yet. Collection, Telegram send/receive, auth mail, rendering and private access stay disabled. Web uses `/api/v1`; native uses the nonoperational HTTPS `.invalid` origin and sends no startup request.
+
+Metro export/Jest are not signed installation or physical-device evidence. Java 8/API 32–34 remain unverified for SDK 57's native build requirements. Authentication, ownership/domain semantics, product collection/alerts, parity, capacity and integrated recovery remain later-phase acceptance. AS-001–015 and G31-01–09 are unverified for integrated release.
+
+## Pending P00 prerequisites
+
+The user supplied resource details as “not available” and selected procedure preparation with exact-target confirmation before live actions. Existing server/domain ownership remains confirmed; access/capacity is unknown. [Blockers](BLOCKERS_AND_OPEN_QUESTIONS.md) retain BLK-002–006 OPEN and BLK-001 RESOLVED.
+
+| Task | Exact prerequisite to resume |
 |---|---|
-| Last authorized scope | Author this HANDOFF.md document |
-| Active task / owner | None / unassigned |
-| Completed application behavior | None recorded |
-| Project root inspected | `/workspace/scratch/c34e2e9e1656/deliverables/price-tracker` |
-| Branch / worktree / commit | Not applicable at this snapshot; inspected project is not a Git repository |
-| Uncommitted Git diff | Not applicable; no Git diff or clean-working-tree claim is made |
-| Changed deliverable this session | `Documents/Implementation/HANDOFF.md` only |
-| Runtime target / processes / installed credentials | None inspected or established by this session |
-| External operations / uncertain outcomes | None performed or recorded by this document-authoring session |
-| Remaining execution-control gap | Evidence/README.md is not yet authored; BLK-001 remains open for that part |
-| Planned first execution candidate | P00-S01-T001 — Establish the execution baseline, subject to its entry prerequisites |
+| P00-S03-T002 | First independently permitted source entitlement/required uses, exact purchase unit/INR context and confirmed bounded route |
+| P00-S03-T003 | Distinct qualifying second source for that unit/context and confirmed target, then accepted equivalent samples |
+| P00-S03-T004 | Existing authorized sender, protected route credentials/current limits and controlled inbox; confirm message/target then actual receipt |
+| P00-S03-T005 | Existing bot/protected token and proven owner-controlled private chat; confirm message/target, keep paid sending off, then actual receipt |
+| P00-S03-T006 | Actual phone/model/OS, compatible pinned native tools and protected signing continuity; confirm physical target then inert signed install/launch/update |
+| P00-S03-T007 | Existing independent destination/capacity and recoverable keys; confirm synthetic object/cleanup then encrypted round trip |
+| P00-S04-T004 | All preceding P00 tasks accepted, including those six positive checks |
 
-The inspected scratch path locates this authored document set, not a confirmed production repository or host. At future execution, establish the actual checkout/worktree and inspect current state again. Preserve unrelated files and user changes; do not initialize Git or create a branch merely to fill this handoff.
+Amazon/Flipkart/Myntra/Nutrabay remain candidates; no source pair or exact purchase unit is approved. No HTML/renderer/private fallback is inferred. Prior [selection](Evidence/P00/P00-S02-T006_Candidate_Selection.md) and [readiness](Evidence/P00/P00-S04-T001_Cadence_And_Readiness_Report.md) remain valid within their dated assessment scope. Phase 01 does not resolve these live prerequisites.
 
-## 2. Authoritative files and current availability
+## Exact next action
 
-| Record | Availability and next use |
-|---|---|
-| [AGENTS.md](../../AGENTS.md) | Present; read project instructions and one-document/execution boundary |
-| [Documents/README.md](../README.md) | Present; specification index and authority map |
-| D01–D32 specifications | Present under Documents; read relevant owning sections, not only summaries |
-| [AGENT_PROTOCOL.md](AGENT_PROTOCOL.md) | Present; startup, task ownership, evidence, blockers and completion |
-| [00_Master_Implementation_Plan.md](00_Master_Implementation_Plan.md) | Present; 14 phases, 48 sprints and capability dependencies |
-| P00–P13 phase plans | All present; exact task definitions, dependencies, acceptance and checkboxes |
-| [PROGRESS.md](PROGRESS.md) | Present; initial counts/states and gate summary |
-| [DECISIONS_LOG.md](DECISIONS_LOG.md) | Present; DEC-001–DEC-020 document the existing accepted planning baseline |
-| [BLOCKERS_AND_OPEN_QUESTIONS.md](BLOCKERS_AND_OPEN_QUESTIONS.md) | Present; BLK-001 and Q-001–Q-010 resolution records |
-| HANDOFF.md | This document; current resume context |
-| Evidence/README.md | Not yet authored; no moved matching file found in project inventory |
-| PHASE_TEMPLATE.md | Not yet authored; planned reusable authoring aid, not a missing runtime contract |
-| Executed task evidence | None recorded in the current baseline |
+When the next phase is assigned, inspect Git and preserve this uncommitted work, read startup controls and **P02-S01-T001 — Establish the component execution baseline**, then inventory implemented shells/exports against D08/D21/D22/D23/D24 before adding visual values/components. Its P01-S01-T004/T005/T006 dependencies are accepted. No P02 task was started in this assignment. P03 mail-dependent work remains governed by BLK-003; source, Telegram, signed-device and deployment/recovery phases retain their independent prerequisites.
 
-Availability statements in earlier PROGRESS/blocker snapshots describe when those documents were authored. This handoff records the later arrival of DECISIONS_LOG, the blocker register and HANDOFF. It does not edit those earlier records. During authorized execution, reconcile their availability notes with the actual current files without treating a stale note as a new missing dependency.
+## Git workflow adoption — 2026-10-10
 
-BLK-001 originally names missing HANDOFF and Evidence policy. HANDOFF is now present; Evidence/README.md remains absent. This is partial resolution of availability, not full closure of BLK-001, task acceptance or G31-09. Refresh its detailed record during the next authorized control synchronization. No placeholder Evidence policy or other unrequested document is created here.
+The user's new mandatory [Git workflow](GIT_WORKFLOW.md) is committed and locally merged. Policy commit: c7a4dc06b0c26d66cbdea1b541ef1f4d34060f77; verified two-parent main merge: 2e29fa43240f07377939d8507a70f1739a693bce; retained source branch: chore/phase-git-workflow. Current checkout is main at that merge. Seven explicit policy paths were committed, including only the DEC-027 addition from the mixed decision log. All prior implementation files/records and earlier decision additions remain preserved; no bulk application commit, remote push, deployment or fabricated historical task commit occurred. The clean temporary main worktree was verified and removed.
 
-## 3. Settled direction to preserve
+Standing policy: create phase/<NN>-<phase-slug> from verified local main; commit each accepted task with its exact task ID and evidence before proceeding; merge every fully verified phase locally with --no-ff; commit its integration records and use a new branch for each next assigned phase. Routine local actions require no repeated approval; remote/provider actions remain separate.
 
-Use the owning specifications and DEC entries for details; do not redesign settled choices from the older overview or attached reference-project files.
+This policy-only change adds zero tasks. P00 15/22, P01 21/21 and overall 36/423 remain historical technical acceptance. Their pre-policy mixed implementation is still uncommitted and not yet a committed foundation in main; the policy merge does not integrate that application work. Before starting a dependent new phase, perform an assigned reviewed legacy recovery/checkpoint, preserve provenance and record honest logical commits rather than inventing past task snapshots. Then P02-S01-T001 can begin on its new phase branch from the recovered main base. Existing P00 live prerequisites remain open.
 
-| Area | Current baseline / authority |
-|---|---|
-| Budget | Existing server/domain and evidenced existing resources; zero required additional spending. DEC-001; D11/D29–D31 |
-| Architecture and stack | React web and React Native use one Node API/backend worker system. Strict TypeScript/pnpm, D03-selected Fastify/Zod/PostgreSQL/Drizzle/pg-boss and React/Vite/Expo families. DEC-002/003; D03/D04/D09 |
-| Compatibility | Exact stable patches, dependency locks and supported native combination must be checked/pinned during P01; document selections are not installed compatibility evidence |
-| Client state | TanStack Query for server state; React local state and approved form tools; backend domain authority. DEC-004; D07/D23/D24 |
-| Release minimum | Private web plus signed Android, two independently permitted live stores, exact-variant comparison, history, personal rules/activity and qualifying Telegram receipt. DEC-005; D31 |
-| Account | Operator-allowlisted email/password with real email proof/recovery, transport-specific secure sessions, revocation/deletion and owner isolation. DEC-006–008; D19/D20/D25/D26 |
-| Source input / support | Supplied products/URLs first; independent rights/route/profile/context/limits for each source. Amazon India, Flipkart, Myntra India and Nutrabay remain candidates, with first/second source unassigned. DEC-009; D11–D14 |
-| Price and variant | Exact intended identity/purchase unit; integer minor-unit money and exact wire strings; eligible common-basis comparison; unknown fees/conditions, stale age and exclusions stay explicit. DEC-010/011; D13/D16/D25/D26 |
-| Scheduling / history | Durable shared backend work and bounded retries; requested intervals conditional on rights/capacity. D17 weighted baseline/readiness, gaps and honest cold states. DEC-012/013; D15/D17 |
-| Alerts | Personal durable rule episodes, current lifecycle/destination dispatch gates, private Telegram ownership proof and uncertainty handling. DEC-014; D18 |
-| Contracts / UI | D25/D26 canonical persistence/API; client-safe shared packages; shared tokens with web/native implementations and accessible data alternatives. DEC-015/016; D21–D26 |
-| Deployment / recovery | Isolated safe environments; selected bounded existing Linux Compose/Caddy/API/worker/PostgreSQL deployment; independent usable encrypted backup and reconciled isolated restore. DEC-017–019; D29/D30 |
-| Completion | Actual applicable evidence and synchronized task/traceability/progress records. DEC-020; protocol/D28/D31/D32 |
-
-Android 12+ is the initial target floor, pending actual owner-phone validation. Durable iOS is conditional subsequent scope. OPT-001–OPT-010 stay deferred and outside the 423-task baseline. Final branding is undecided and does not block independent work.
-
-M1–M3 are truthful preview/pilot milestones when their actual capabilities pass. M4 remains a candidate until deployment/operational acceptance; M5 requires authorized deployment, current release verification, supported limitations, handoff and restore evidence. Do not silently substitute web-only, one store, test Telegram or same-disk backup for full scope.
-
-## 4. Outstanding dependencies and safe progression
-
-All Q qualification results remain NOT RUN, owners unassigned, with no accepted partial implementation. Read the blocker register for precise affected tasks, governing specifications and resolution evidence.
-
-| Record | Remaining dependency | Acceptance affected |
-|---|---|---|
-| BLK-001 | Evidence/README.md still missing; HANDOFF availability now supplied | Required startup/evidence records and eventual G31-09 |
-| Q-001 | First/second independently approved source, permitted context/rights/limits and actual equivalent live data | G31-01; AS-014 |
-| Q-002 | Existing viable authentication mail and actual lifecycle/security/receipt evidence | G31-02 |
-| Q-003 | Permitted measured cadence, real durable queue/restart/sharing/retries and freshness | G31-04 |
-| Q-004 | Actual browser/assistive and signed physical Android build/install/update/parity matrix | G31-06 |
-| Q-005 | Actual host/access/headroom, delivery limits and independent backup resources | G31-04/07/08 |
-| Q-006 | Independently verified exact matching/money/history/readiness implementation | G31-03 |
-| Q-007 | Current Telegram ownership/configuration and actual qualifying live product-alert receipt | G31-05; AS-014 |
-| Q-008 | Implemented retention/deletion/auth/rights/crypto/effect restoration reconciliation | G31-02/08; AS-015 |
-| Q-009 | Measured target/device workload, resource/refresh/compatibility and recovery budgets | G31-04/06/07/08 |
-| Q-010 | Frozen numeric admission limits and complete actual included requirement/task/check/evidence bindings | G31-09 |
-
-A missing positive prerequisite blocks its dependent action or claim. It does not automatically mark every unstarted task BLOCKED. Policies already specified under Q-003/006/008 require implementation evidence, not another product choice. No provider denial, resource outage or failing application assertion has been observed by this session.
-
-Independent fixture or local work may proceed in an assigned scope when its actual contracts/resources/predecessors are complete. P01 does not require all P00 positive live checks before every independent foundation task. Keep fixture completion separate from required live/device/OPS tasks; a combined task or phase exit cannot close with unresolved required acceptance.
-
-Do not promise exact 30-minute/hourly execution before source/capacity qualification. Do not manufacture history to pass readiness. An honest insufficient-data state can be valid behavior; a qualifying below-usual alert still needs genuinely ready history. Telegram tests/provider acceptance do not prove a qualifying receipt. Builds/emulators do not prove physical Android acceptance.
-
-Recovery claims remain conditional: usable independent backup, keys/resources and complete security/effect reconciliation are prerequisites for the documented ordinary-data RPO ≤24 hours/core RTO ≤4 hours. A same-disk copy, checksum or nominal journal interval is insufficient. Unknown deletion/revocation/rights/attempt tails retain quarantine and closed effects. No unconditional host-loss recovery, PITR, high availability or zero-downtime promise is established.
-
-## 5. Verification performed for this handoff
-
-These are document consistency observations, not app-task acceptance or phase-exit results.
-
-| Observation / check | Actual result and scope |
-|---|---|
-| Project/control inventory and moved-name search | Authored specs/phase/control files present as listed; Evidence/README and PHASE_TEMPLATE absent |
-| Phase task IDs and checkboxes | Reconciled 423 distinct definitions with 423 matching unchecked task records; no DONE checkbox |
-| Declared initial task states | Explicit per-task state fields remain NOT STARTED; P00/P01 use their all-unstarted baseline |
-| Git worktree discovery | Inspected project path is not a Git repository; branch/revision/status/diff not applicable |
-| Handoff identifiers and local links | Validated against current phase/decision/control files during document creation |
-| Static/build/unit/API/database/queue tests | NOT RUN; no application test suite executed |
-| Browser/assistive/physical Android checks | NOT RUN |
-| Live sources/mail/qualifying Telegram receipt | NOT RUN |
-| Production deployment/rollback/backup/restore/load | NOT RUN |
-
-No task evidence artifact, commit hash, binary, device row, target configuration or provider approval is invented. Existing server/domain ownership is a confirmed project constraint, not a fresh host measurement. Production effect flags are not observed/configured by this session; future execution must verify safe role/target/effect defaults and current authorization before real actions.
-
-## 6. Exact next action
-
-### 6.1 While the user continues document authoring
-
-Produce only the next named document. Evidence/README.md remains the execution-policy authoring gap; PHASE_TEMPLATE.md remains a planned reusable aid. Their names here are not an instruction to create them now. Do not install the stack, initialize applications, contact sources, send notifications, deploy or accept a phase from a filename request.
-
-### 6.2 When P00 execution is assigned
-
-Candidate: **P00-S01-T001 — Establish the execution baseline**, in [Phase 00](Phase_00_Feasibility_and_Store_Access_Validation.md). It has no predecessor task, but the phase entry, control/evidence and assigned-scope prerequisites still apply. It is NOT STARTED and unclaimed; this handoff is not its execution evidence.
-
-1. Follow startup order: AGENTS, documentation index, D01/D31, protocol, master, PROGRESS/HANDOFF/blockers/relevant DEC entries, then the actual assigned phase/task. Read P00 §2 and P00-S01-T001’s AGENTS/protocol §§2–4/9–11, master §§1–5/6.1 and D01/D02/D31/D32 references.
-2. Establish the actual working repository, revision/worktree/changes and safe environment. Recheck control availability and search relocated files. Supply or record the remaining required evidence-policy dependency within authorized scope; no fabricated policy or skipped acceptance.
-3. Confirm the assigned task/action boundary and owner. Claim one actual task only when its prerequisites are satisfied; update its state and the active record truthfully. Do not delegate without applicable authorization.
-4. Record current authority, ownership, actual workspace and covered actions/known unknowns at the task’s planned evidence path, `Evidence/P00/P00-S01-T001_Execution_Baseline.md`, following the evidence policy. That path is a future output, not a file created here. No provider traffic or production mutation is required for this task.
-5. Verify its focused availability/identifier checks and relevant Git status/diff when an actual Git repository exists. Synchronize D32, owning phase task, PROGRESS, relevant blockers and HANDOFF only after applicable acceptance evidence agrees. Documentation produced before task execution does not automatically pass this task.
-6. Select the next ready task within assigned scope. P00-S01-T002 inventories the actual existing host/domain; P00-S01-T003 inventories local build resources/device; P00-S01-T004 inventories mail/Telegram/independent storage. Each depends on the execution baseline and its own read-only/action prerequisites. Preserve unknowns and avoid premature positive-resource claims.
-
-If no ready task exists in scope, leave the concrete missing record/resource/contract and next safe action visible. Carry out independent authorized preparation where possible; seek a material user choice only when existing requirements/evidence cannot resolve it. Do not add a blanket approval step to actions already authorized.
-
-## 7. Updating this handoff after actual execution
-
-Replace this snapshot with actual task/owner, branch/worktree/revision or reviewed diff, accepted behavior/files, checks and evidence, remaining acceptance, named blockers, persisted/uncertain effects and next ready task. Preserve prior decision/blocker/defect history through their owning records. Keep secrets, private backup contents and full sensitive diagnostic payloads out of handoffs.
-
-Before marking DONE, reconcile owning contracts, evidence, D32, phase checkboxes, PROGRESS and relevant decisions/blockers. Only actual accepted tasks count; sprint/phase exits still need their checks. A later substantive gap reopens the task and invalidates affected aggregate/PASS claims while preserving original evidence.
-
-On resume after interruption, inspect actual state and applicable evidence before replaying a mutation, retrying an uncertain send or reopening restored effects. Use persisted operation/status procedures and schema/artifact/target fences. Prior chat history or optimistic labels cannot establish current runtime state.
-
-## 8. Handoff history
-
-| Date | Session outcome | Accepted implementation impact |
-|---|---|---|
-| 2026-10-06 | Initial HANDOFF authored; current control availability, no-Git documentation workspace and zero-acceptance task ledger inspected; next P00 candidate documented | None; 0/423 tasks DONE, active task None, implementation NOT STARTED and application/release verification NOT RUN |
-
-Only HANDOFF.md is authored by this request. Earlier specifications, PROGRESS, DECISIONS_LOG, blocker register, D32 and phase checkboxes remain unchanged.
+Verification: policy links/branch names, staged diff/whitespace, unchanged 423-task inventory, prior-file preservation and actual merge parents/tree checked. The policy's merge tree exactly equals its reviewed source tree; no functional application check is affected by this documentation-only change. The phase-aware records audit is rerun after these append-only control updates.
