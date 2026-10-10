@@ -98,4 +98,18 @@ After stopping those owned processes, `./scripts/pnpm.ps1 run db:test:cleanup <r
 
 ## Foundation limits
 
-The browser uses `/api/v1`; the native inert configuration uses `https://api.price-tracker.invalid`. Startup sends no request. Metro Android export and native render tests do not establish signing, installation or distribution. Existing Java 8/API 32–34 tools are not a verified SDK 57 native build environment. Authentication, catalogs, source access, product alerts, UI tokens/components, integrated recovery and production deployment remain their owning phases. Preserve P00 blockers and exact-target confirmation for live actions.
+The browser uses `/api/v1`; the native inert configuration uses `https://api.price-tracker.invalid`. Startup sends no request. Metro Android export and native render tests do not establish signing, installation or distribution. Existing Java 8/API 32–34 tools are not a verified SDK 57 native build environment. Authentication, catalogs, source access, product alerts, integrated recovery and production deployment remain their owning phases. Preserve P00 blockers and exact-target confirmation for live actions.
+
+## Design-system execution
+
+Canonical typed tokens and deterministic CSS generation are implemented. The web foundation exposes device-local System/Light/Dark preferences under enforcing-CSP browser checks. Native styles and its separate enum preference adapter have partial implementation; actual Android runtime verification is pending at the user's direction. Reusable controls, galleries and domain/chart components remain gated by the owning [P02 task dependencies](Documents/Implementation/Phase_02_Design_System_and_Shared_Components.md). Current accepted counts and next action are in [PROGRESS](Documents/Implementation/PROGRESS.md).
+
+```powershell
+./scripts/pnpm.ps1 tokens:generate  # explicit update after canonical token changes
+./scripts/pnpm.ps1 tokens:check     # read-only drift verification
+./scripts/pnpm.ps1 --filter @price-tracker/web exec vite build
+./scripts/pnpm.ps1 test:web-e2e     # built assets, test-owned loopback origin, enforcing CSP
+./scripts/pnpm.ps1 test:mobile     # rendered native tests; does not establish device coverage
+```
+
+Do not hand-edit generated `packages/design-tokens/src/web.css`. Feature UI must use the governed tokens rather than introducing private palettes. Production and synthetic gallery entries will remain separate when their task is ready.

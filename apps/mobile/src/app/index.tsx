@@ -1,20 +1,22 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { ScrollView, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useThemeStyles, ThemePreference } from '../theme/ThemeProvider';
 import { Currency } from '@price-tracker/contracts';
 import { createNativeTransport } from '../transport';
 createNativeTransport(fetch); // No request or credential-storage access at startup.
 export default function FoundationScreen() {
+  const styles = useThemeStyles();
   return (
-    <View style={styles.container}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Personal Price Tracker
-      </Text>
-      <Text>Your private shopping catalog is being built.</Text>
-      <Text>Foundation preview · {Currency.parse('INR')}</Text>
-      <Text>Store tracking and notifications are currently unavailable.</Text>
-    </View>
+    <SafeAreaView style={styles.safeArea} edges={['left', 'right', 'bottom']}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Text accessibilityRole="header" style={styles.title}>
+          Personal Price Tracker
+        </Text>
+        <Text style={styles.body}>Your private shopping catalog is being built.</Text>
+        <Text style={styles.body}>Foundation preview · {Currency.parse('INR')}</Text>
+        <Text style={styles.meta}>Store tracking and notifications are currently unavailable.</Text>
+        <ThemePreference />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, gap: 16, backgroundColor: '#fff' },
-  title: { fontSize: 24, fontWeight: '600', color: '#202124' },
-});

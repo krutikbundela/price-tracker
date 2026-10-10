@@ -463,3 +463,9 @@ Adoption preserves existing mixed uncommitted P00/P01 work and its historical te
 ## DEC-028 — Preserve the existing legacy foundation snapshot
 
 Date: 2026-10-10; ACCEPTED recovery disposition; owner Codex. During assigned recovery, main advanced to local commit `441e29b` containing the 189 pre-policy paths. Review confirmed the accepted P01 source fingerprint unchanged and a clean checkout. Preserve this existing commit; do not rewrite it to manufacture historical phase/task commits. Reconcile records through chore/legacy-foundation-recovery and branch P02 from the verified result. P00 15/22 and P01 21/21 technical acceptance are unchanged. All newly accepted P02 tasks require distinct task commits and eventual verified phase integration. No remote/provider action follows.
+
+## DEC-029 — P02 Android runtime deferred; acceptance preserved
+
+Date: 2026-10-10; ACCEPTED execution disposition; origin: user's explicit reply “Leave Android runtime verification pending” after the low-memory preflight. Continue native implementation and automated checks, but leave P02-S01-T005 runtime acceptance open and preserve its partial checkpoint. BLK-007 records measured resources, exact affected dependencies and the resumption procedure. This is no waiver of native runtime, assistive-technology, task dependencies or phase merge gates. No emulator/system-image download or startup is needed while runtime verification remains pending. P00's separate signed physical-device obligations remain unchanged.
+
+The native foundation theme adapter uses the explicit `foundation` namespace (`pt.mobile.foundation.theme.v1`) and stores only the three approved enum values through AsyncStorage2.2.0. This implements D24's separate presentation storage policy; it establishes no credential storage or account synchronization.
