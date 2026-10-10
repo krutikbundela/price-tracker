@@ -459,3 +459,7 @@ Date: 2026-10-10; ACCEPTED; origin: direct user instruction. Assigned phase impl
 Authoritative procedure: [GIT_WORKFLOW.md](GIT_WORKFLOW.md), synchronized with root AGENTS section 9.1, agent protocol, D27, master startup and phase template. These replace the prior conditional task-branch/local-commit/no-mandatory-phase-merge defaults; product scope, acceptance criteria and 423-task denominator are unchanged.
 
 Adoption preserves existing mixed uncommitted P00/P01 work and its historical technical evidence. No historical task commits are fabricated. This policy-only maintenance is committed separately on chore/phase-git-workflow; recovery/checkpoint of the legacy foundation is required before a dependent new phase branches from committed main. Blocked P00 live checks remain blocked. No push or application deployment is authorized by this decision.
+
+## DEC-028 — Preserve the existing legacy foundation snapshot
+
+Date: 2026-10-10; ACCEPTED recovery disposition; owner Codex. During assigned recovery, main advanced to local commit `441e29b` containing the 189 pre-policy paths. Review confirmed the accepted P01 source fingerprint unchanged and a clean checkout. Preserve this existing commit; do not rewrite it to manufacture historical phase/task commits. Reconcile records through chore/legacy-foundation-recovery and branch P02 from the verified result. P00 15/22 and P01 21/21 technical acceptance are unchanged. All newly accepted P02 tasks require distinct task commits and eventual verified phase integration. No remote/provider action follows.

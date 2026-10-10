@@ -1,5 +1,7 @@
 # Phase 01 — Foundation and Tooling
 
+Recovery integration note — 2026-10-10: existing local main commit `441e29b1b7a30824c6dbe713e30c233bd908bdf1` contains the pre-policy application foundation. All 189 recovered paths and the accepted source fingerprint were verified; unchanged technical evidence is reused. This historical snapshot is preserved, not represented as 21 task commits. The new per-task policy applies to newly executed P02 work. No P00 live blocker is resolved.
+
 > Project: Personal Price Tracker — working title  
 > Document version: 1.0.0  
 > Date: 2026-10-05  

@@ -1,5 +1,7 @@
 # Implementation Progress
 
+Recovery clarification (2026-10-10): local main now contains the pre-policy foundation in `441e29b`. All 189 recovered paths and the historical reviewed source fingerprint were verified unchanged. P01 technical acceptance remains 21/21; the legacy snapshot is preserved without fabricated per-task history. P00 remains blocked. See the latest HANDOFF recovery entry; prior uncommitted-state notes are historical.
+
 > Project: Personal Price Tracker — working title
 > Document version: 1.1.0
 > Snapshot date: 2026-10-10 (Asia/Calcutta)
