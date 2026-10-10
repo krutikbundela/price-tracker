@@ -289,3 +289,7 @@ M0–M5 are capability labels, not deadline or percentage commitments. An eviden
 The original absence/no-execution notes describe the authoring snapshot only. Current controls, phase template and evidence policy are present. Current checkout is Git on `main` at baseline `b88a1c8` with a scoped uncommitted diff; no commit or remote action was performed.
 
 Next action: obtain the nonsecret prerequisites in BLK-002–006, then establish protected access and confirm exact targets before the corresponding live procedure. Continue only authorized independent work with complete contracts. No mandatory release gate is passed.
+
+## Website-first blocker interpretation — 2026-10-10
+
+BLK-007 still blocks native runtime acceptance; approved web scopes can proceed using documented web/backend prerequisites. BLK-002–006 remain open. Full D23 real browser/version/phone/Safari and manual accessibility coverage is still mandatory for website qualification; no resource is inferred available. See [execution overlay](WEB_FIRST_EXECUTION_PLAN.md).

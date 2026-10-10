@@ -196,3 +196,7 @@ Report outcomes in plain language. Distinguish implemented, verified, and blocke
 During the document-authoring stage, deliver only the requested document as a downloadable Markdown file unless the user asks for explanation. Keep filenames and references consistent with the agreed documentation tree.
 
 **Completion rule:** a task is complete only when its requirements, implementation, applicable verification, and progress records agree.
+
+### Website-first execution exception — 2026-10-10
+
+The user explicitly assigned [website-first execution](Documents/Implementation/WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation. After each passing scope, commit its implementation/tests/evidence/records with Task trailer before another scope. Reuse an open phase branch after an implementation milestone merge; reconcile current main normally. Only all original tasks/gates justify phase DONE. No push, deployment, publication or real notification follows.

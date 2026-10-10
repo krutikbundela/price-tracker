@@ -1,0 +1,10 @@
+{
+  "phase": "policy",
+  "base": "a78c609aa320282b795c80c1e110d661661e293c",
+  "ownershipBase": "a78c609aa320282b795c80c1e110d661661e293c",
+  "contractBaseline": "2e29fa43240f07377939d8507a70f1739a693bce",
+  "branch": "chore/web-first-execution-policy",
+  "phaseEntries": {
+    "P02": "a78c609aa320282b795c80c1e110d661661e293c"
+  }
+}

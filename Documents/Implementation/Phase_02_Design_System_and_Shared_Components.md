@@ -438,3 +438,7 @@ The phase is DONE only after all 22 tasks and applicable mandatory checks pass, 
 Handoff supplies token exports/generation instructions, platform component paths and usage, controlled-state/callback contracts, documented state matrix, theme persistence boundaries, actual evidence and open platform coverage. P03 wires real account generation and auth fields; P04 composes catalog/link flows; P08 connects history/signals; P09 composes rule/delivery/destination flows; P10/P11 complete routes and platform journeys. Implement those features in their owning phases rather than stretching a synthetic gallery into a product.
 
 This phase document changes no execution progress and authors no other control or phase file.
+
+## Website-first execution notes — 2026-10-10
+
+The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.

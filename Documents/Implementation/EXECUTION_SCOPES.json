@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "authority": "WEB_FIRST_EXECUTION_PLAN.md",
+  "approvedDependencies": {
+    "P02-S01-T006@web": [
+      {
+        "task": "P02-S01-T004",
+        "scope": "web"
+      },
+      {
+        "task": "P01-S03-T003",
+        "scope": "task"
+      },
+      {
+        "task": "P01-S03-T004",
+        "scope": "task"
+      }
+    ],
+    "P02-S01-T007@web": [
+      {
+        "task": "P02-S01-T006",
+        "scope": "web"
+      }
+    ],
+    "P02-S02-T001@web": [
+      {
+        "task": "P02-S01-T007",
+        "scope": "web"
+      }
+    ],
+    "P02-S02-T002@web": [
+      {
+        "task": "P02-S02-T001",
+        "scope": "web"
+      }
+    ],
+    "P02-S02-T003@web": [
+      {
+        "task": "P02-S02-T001",
+        "scope": "web"
+      }
+    ],
+    "P02-S02-T004@web": [
+      {
+        "task": "P02-S02-T003",
+        "scope": "web"
+      },
+      {
+        "task": "P01-S03-T001",
+        "scope": "task"
+      }
+    ],
+    "P02-S02-T005@web": [
+      {
+        "task": "P02-S02-T001",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T003",
+        "scope": "web"
+      }
+    ],
+    "P02-S02-T006@web": [
+      {
+        "task": "P02-S02-T005",
+        "scope": "web"
+      }
+    ],
+    "P02-S02-T007@web": [
+      {
+        "task": "P02-S02-T002",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T003",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T005",
+        "scope": "web"
+      },
+      {
+        "task": "P01-S03-T001",
+        "scope": "task"
+      }
+    ],
+    "P02-S02-T008@web": [
+      {
+        "task": "P02-S02-T004",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T006",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T007",
+        "scope": "web"
+      }
+    ],
+    "P02-S03-T001@web": [
+      {
+        "task": "P02-S02-T008",
+        "scope": "web"
+      },
+      {
+        "task": "P01-S03-T001",
+        "scope": "task"
+      }
+    ],
+    "P02-S03-T002@web": [
+      {
+        "task": "P02-S03-T001",
+        "scope": "web"
+      }
+    ],
+    "P02-S03-T003@web": [
+      {
+        "task": "P02-S03-T002",
+        "scope": "web"
+      }
+    ],
+    "P02-S03-T004@web": [
+      {
+        "task": "P02-S03-T003",
+        "scope": "web"
+      }
+    ],
+    "P02-S03-T006@web": [
+      {
+        "task": "P02-S03-T004",
+        "scope": "web"
+      }
+    ],
+    "P02-S03-T007@web": [
+      {
+        "task": "P02-S01-T006",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S01-T007",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T001",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T002",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T003",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T004",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T005",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T006",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T007",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S02-T008",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S03-T001",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S03-T002",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S03-T003",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S03-T004",
+        "scope": "web"
+      },
+      {
+        "task": "P02-S03-T006",
+        "scope": "web"
+      }
+    ]
+  },
+  "records": [],
+  "milestones": []
+}

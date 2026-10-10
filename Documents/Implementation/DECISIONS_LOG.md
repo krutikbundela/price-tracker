@@ -463,3 +463,9 @@ Adoption preserves existing mixed uncommitted P00/P01 work and its historical te
 ## DEC-028 — Preserve the existing legacy foundation snapshot
 
 Date: 2026-10-10; ACCEPTED recovery disposition; owner Codex. During assigned recovery, main advanced to local commit `441e29b` containing the 189 pre-policy paths. Review confirmed the accepted P01 source fingerprint unchanged and a clean checkout. Preserve this existing commit; do not rewrite it to manufacture historical phase/task commits. Reconcile records through chore/legacy-foundation-recovery and branch P02 from the verified result. P00 15/22 and P01 21/21 technical acceptance are unchanged. All newly accepted P02 tasks require distinct task commits and eventual verified phase integration. No remote/provider action follows.
+
+## DEC-030 — Website-first implementation and scoped local integration
+
+Date: 2026-10-10; ACCEPTED; origin: explicit approved user implementation plan. The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.
+
+Preserve DEC-029 native/runtime deferral. Source permission is never replaced by synthetic sources. Fake mail/Telegram exist only in guarded test composition. Record exact scope dependencies/results/commits separately from original DONE counts. No original acceptance criterion or live gate is removed.

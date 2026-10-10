@@ -431,3 +431,7 @@ Official tooling references checked on **2026-10-02**. Pin matching installed ve
 | S07 | [Rules of React](https://react.dev/reference/rules) | Rendering purity, immutability and hook boundaries |
 
 Review this standard when architecture, contract, toolchain or workflow changes. Update the owning specifications and record material decisions together; do not weaken checks to accommodate a defect. These references support tooling facts, not retailer permission, free hosting/service guarantees, native distribution readiness or a claim that the price tracker is already built.
+
+## Website-first task-scope integration — 2026-10-10
+
+The user explicitly assigned [website-first execution](Implementation/WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.
