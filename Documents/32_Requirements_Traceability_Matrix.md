@@ -579,3 +579,32 @@ These are accepted foundation contributions, not full NFR/FR, AS or G31 qualific
 | P01-S03-T007 | NFR-015; protocol/D32 record integrity | [G10 closeout](Implementation/Evidence/P01/P01-S03-T007_Records_Closeout.md): task/dependency/evidence/check/count/link audit and downstream handoff |
 
 P00 remains 15/22 accepted with six positive checks and closeout blocked. Full zero-cost capacity, live access, authentication, product semantics, alerts, signed client parity, production security and recovery are still governed by their owning phases and BLK-002–006. No foundation test changes those dispositions.
+
+## P02 requirement-to-check contributions
+
+Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact display, scope isolation and freshness contributions to FR-CLIENT-001/004, NFR-004/006/007/014, AS-003/006. Integrated feature/release acceptance remains open. Tests and limitations are in each actual evidence record.
+
+| Task | State | Evidence |
+|---|---|---|
+| P02-S01-T001 | DONE | [P02-S01-T001](Implementation/Evidence/P02/P02-S01-T001_Establish_The_Component_Execution_Baseline.md) |
+| P02-S01-T002 | NOT STARTED | NOT RUN |
+| P02-S01-T003 | NOT STARTED | NOT RUN |
+| P02-S01-T004 | NOT STARTED | NOT RUN |
+| P02-S01-T005 | NOT STARTED | NOT RUN |
+| P02-S01-T006 | NOT STARTED | NOT RUN |
+| P02-S01-T007 | NOT STARTED | NOT RUN |
+| P02-S02-T001 | NOT STARTED | NOT RUN |
+| P02-S02-T002 | NOT STARTED | NOT RUN |
+| P02-S02-T003 | NOT STARTED | NOT RUN |
+| P02-S02-T004 | NOT STARTED | NOT RUN |
+| P02-S02-T005 | NOT STARTED | NOT RUN |
+| P02-S02-T006 | NOT STARTED | NOT RUN |
+| P02-S02-T007 | NOT STARTED | NOT RUN |
+| P02-S02-T008 | NOT STARTED | NOT RUN |
+| P02-S03-T001 | NOT STARTED | NOT RUN |
+| P02-S03-T002 | NOT STARTED | NOT RUN |
+| P02-S03-T003 | NOT STARTED | NOT RUN |
+| P02-S03-T004 | NOT STARTED | NOT RUN |
+| P02-S03-T005 | NOT STARTED | NOT RUN |
+| P02-S03-T006 | NOT STARTED | NOT RUN |
+| P02-S03-T007 | NOT STARTED | NOT RUN |

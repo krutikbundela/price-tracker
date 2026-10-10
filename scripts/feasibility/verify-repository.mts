@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const context = JSON.parse(await readFile(resolve(root, 'scripts/foundation/phase-context.json'), 'utf8')) as { phase: string; base: string; contractBaseline: string; branch: string };
+assert.equal(context.phase, 'P02');
+assert.match(context.base, /^[a-f0-9]{40}$/);
+assert.match(context.contractBaseline, /^[a-f0-9]{40}$/);
 const normalized = (text: string) => text.replace(/\r\n/g, '\n');
 async function read(path: string) { return normalized(await readFile(resolve(root, path), 'utf8')); }
 function git(...args: string[]): string {
@@ -58,10 +62,10 @@ for (const name of phaseFiles) {
   assert.deepEqual(boxes.map((match) => match[2]), headings);
   accepted += boxes.filter((match) => match[1] === 'x').length;
   if (name.startsWith('Phase_00_')) phase00 = text;
-  else if (!name.startsWith('Phase_01_')) assert.equal(text, git('show', 'HEAD:' + implementation + name), 'unassigned phase files must remain intact');
+  else if (!name.startsWith('Phase_01_') && !name.startsWith('Phase_02_')) assert.equal(text, git('show', context.base + ':' + implementation + name), 'unassigned phase files must remain intact');
 }
-assert.equal(taskIds.size, 423); assert.equal(sprintIds.size, 48); assert.ok(accepted >= 15 && accepted <= 36);
-const baseline = git('show', 'HEAD:' + implementation + phaseFiles[0]);
+assert.equal(taskIds.size, 423); assert.equal(sprintIds.size, 48); assert.ok(accepted >= 36 && accepted <= 58);
+const baseline = git('show', context.contractBaseline + ':' + implementation + phaseFiles[0]);
 const p00Ids = [...phase00.matchAll(/^### (P00-S\d{2}-T\d{3}) — /gm)].map((match) => match[1]!);
 assert.equal(p00Ids.length, 22);
 function taskBlock(text: string, id: string) {
@@ -103,7 +107,8 @@ assert.ok(progress.includes('| **Total** | **48 sprints** | **' + accepted + '/4
 assert.ok(progress.includes('| **Total** | **48** | **423** | **' + accepted + '/423** |'), 'phase ledger total must agree');
 const states = { 'NOT STARTED': 0, 'IN PROGRESS': 0, BLOCKED: 0, DONE: 0 };
 const taskStates = new Map<string, string>();
-const p01Baseline = git('show', 'HEAD:' + implementation + phaseFiles[1]);
+const p01Baseline = git('show', context.contractBaseline + ':' + implementation + phaseFiles[1]);
+const p02Baseline = git('show', context.base + ':' + implementation + phaseFiles[2]);
 let p01Done = 0;
 for (const name of phaseFiles) {
   const text = await read(implementation + name);
@@ -118,6 +123,19 @@ for (const name of phaseFiles) {
       for (const label of ['Depends on', 'Read', 'Expected files', 'Steps', 'Acceptance', 'Verification/evidence']) {
         const field = (value: string) => value.split('\n').find(line => line.startsWith('**' + label + ':**'));
         assert.equal(field(block), field(original), 'preserved P01 task contract: ' + match[1] + ' / ' + label);
+      }
+    }
+    if (name.startsWith('Phase_02_')) {
+      const original = taskBlock(p02Baseline, match[1]!);
+      for (const label of ['Depends on', 'Read', 'Expected files', 'Steps', 'Acceptance', 'Verification/evidence']) {
+        const field = (value: string) => value.split('\n').find(line => line.startsWith('**' + label + ':**'));
+        assert.equal(field(block), field(original), 'preserved P02 task contract: ' + match[1] + ' / ' + label);
+      }
+      if (state === 'DONE') {
+        const ev = block.match(/\[Evidence\]\((Evidence\/P02\/[^)]+)\)/)?.[1]; assert.ok(ev, 'accepted P02 evidence');
+        const record = await read(implementation + ev); assert.ok(record.includes('PASS') && record.includes(match[1]!)); evidence.push(implementation + ev);
+        const dependencies = block.split('\n').find(line => line.startsWith('**Depends on:**')) ?? '';
+        for (const dependency of dependencies.match(/P\d{2}-S\d{2}-T\d{3}/g) ?? []) assert.equal(taskStates.get(dependency), 'DONE', 'accepted prerequisite: ' + dependency);
       }
     }
     if (state === 'DONE' && name.startsWith('Phase_01_')) {
@@ -154,14 +172,34 @@ assert.ok(progress.includes('| 3 | 21 | ' + p01Done + '/21 |'), 'P01 phase aggre
 if (p01Done === 21) {
   assert.ok(p01.includes('> Status: DONE'));
   assert.equal([...p01.matchAll(/^\| P01-G\d{2} [^\n]*\| PASS \|$/gm)].length, 10, 'all ten phase gates passed');
-  assert.ok(progress.includes('| Atomic tasks | 423 | 380 | 0 | 7 | 36 |'));
-  assert.ok(progress.includes('| Sprints | 48 | 41 | 0 | 2 | 5 |'));
-  assert.ok(progress.includes('| Phases | 14 | 12 | 0 | 1 | 1 |'));
   assert.ok(trace.includes('P01 requirement-to-check bindings'));
   const requirementBindings = trace.split('## P01 requirement-to-check bindings')[1]!;
   for (const [id] of taskStates) if (id.startsWith('P01-'))
     assert.ok(requirementBindings.includes('| ' + id + ' |'), 'requirement/check binding: ' + id);
   assert.ok((await read(implementation + 'HANDOFF.md')).includes('P02-S01-T001'));
+}
+
+// Derive all consolidated states, and bind newly accepted work to real commits.
+const aggregate = (values: string[]) => values.every(value => value === 'DONE') ? 'DONE' : values.includes('BLOCKED') ? 'BLOCKED' : values.some(value => value !== 'NOT STARTED') ? 'IN PROGRESS' : 'NOT STARTED';
+assert.ok(states['IN PROGRESS'] <= 1, 'one active task');
+for (const [label, ids] of [['Sprints', [...sprintIds]], ['Phases', phaseFiles.map(name => 'P' + name.slice(6, 8))]] as const) {
+  const counts = { 'NOT STARTED': 0, 'IN PROGRESS': 0, BLOCKED: 0, DONE: 0 };
+  for (const prefix of ids) counts[aggregate([...taskStates].filter(([id]) => id.startsWith(prefix)).map(([,state]) => state))]++;
+  assert.ok(progress.includes('| ' + label + ' | ' + ids.length + ' | ' + counts['NOT STARTED'] + ' | ' + counts['IN PROGRESS'] + ' | ' + counts.BLOCKED + ' | ' + counts.DONE + ' |'), 'dynamic consolidated states: ' + label);
+}
+const history = git('log', '--format=%H%n%B', context.base + '..HEAD');
+const stagedPhase = spawnSync('git', ['show', ':' + implementation + phaseFiles[2]], { cwd: root, encoding: 'utf8', maxBuffer: 1024 * 1024 }).stdout ?? '';
+const headPhase = git('show', 'HEAD:' + implementation + phaseFiles[2]);
+const p02 = await read(implementation + phaseFiles[2]);
+for (const [id,state] of taskStates) {
+  if (!id.startsWith('P02-')) continue;
+  assert.ok(trace.includes('| ' + id + ' | ' + state + ' |'), 'P02 trace state: ' + id);
+  if (state !== 'DONE') continue;
+  const ev = taskBlock(p02,id).match(/\[Evidence\]\((Evidence\/P02\/[^)]+)\)/)![1]!;
+  assert.ok(trace.includes('Implementation/' + ev), 'P02 trace evidence');
+  const committed = new RegExp('^Task: ' + id + '$', 'm').test(history);
+  const provisional = !taskBlock(headPhase,id).includes('- [x] **' + id + '**') && taskBlock(stagedPhase,id) === taskBlock(p02,id);
+  assert.ok(committed || provisional, 'accepted task requires a commit or reviewed staged provisional record: ' + id);
 }
 
 const protectedSamples = [
@@ -185,7 +223,7 @@ for (const pattern of ['**/.env', '**/node_modules', '**/*.key', '**/*.keystore'
   assert.ok(docker.includes(pattern), 'Docker context exclusion: ' + pattern);
 }
 
-const changed = git('diff', '--name-only', '--diff-filter=ACMRTUXB').trim().split('\n').filter(Boolean);
+const changed = git('diff', context.base, '--name-only', '--diff-filter=ACMRTUXB').trim().split('\n').filter(Boolean);
 const untracked = git('ls-files', '--others', '--exclude-standard').trim().split('\n').filter(Boolean);
 const allChanged = [...new Set([...changed, ...untracked])].sort();
 let localLinks = 0;
@@ -201,7 +239,7 @@ for (const path of allChanged.filter((path) => path.endsWith('.md'))) {
     localLinks++;
   }
 }
-assert.equal(git('diff', '--name-only', '--diff-filter=D').trim(), '', 'existing tracked files must not be deleted');
+assert.equal(git('diff', context.base, '--name-only', '--diff-filter=D').trim(), '', 'existing tracked files must not be deleted');
 const allowedTracked = new Set([
   'Documents/README.md', 'Documents/03_Tech_Stack.md', 'Documents/11_Price_Tracking_Feasibility_and_Zero_Cost_Constraints.md',
   'Documents/12_Store_Integration_and_Data_Access_Policy.md', 'Documents/14_Price_Collection_and_Store_Adapter_Spec.md',
@@ -210,7 +248,7 @@ const allowedTracked = new Set([
   implementation + 'DECISIONS_LOG.md', implementation + phaseFiles[0], implementation + phaseFiles[1],
   'Documents/28_Testing_Strategy_and_Test_Data.md', 'Documents/29_Deployment_and_Environment_Standards.md',
 ]);
-for (const path of changed) assert.ok(allowedTracked.has(path), 'unrelated tracked file changed: ' + path);
+for (const path of changed) assert.ok(allowedTracked.has(path) || /^(apps\/(web|mobile)\/|packages\/(design-tokens|contracts)\/|scripts\/(foundation|feasibility\/verify-repository)|tests\/|(?:package\.json|pnpm-lock\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md)$)/.test(path) || /^Documents\/(?:21_|22_|23_|16_)/.test(path) || path === implementation + phaseFiles[2] || path.startsWith(implementation + 'Evidence/P02/'), 'unrelated tracked file changed: ' + path);
 git('diff', '--check');
 
 // The identity intentionally excludes evidence/control records to avoid recursive

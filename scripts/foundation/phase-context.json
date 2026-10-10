@@ -1,0 +1,7 @@
+{
+  "phase": "P02",
+  "base": "a78c609aa320282b795c80c1e110d661661e293c",
+  "contractBaseline": "2e29fa43240f07377939d8507a70f1739a693bce",
+  "branch": "phase/02-design-system-and-shared-components",
+  "legacySnapshot": "441e29b1b7a30824c6dbe713e30c233bd908bdf1"
+}
