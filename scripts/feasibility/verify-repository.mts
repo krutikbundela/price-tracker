@@ -250,6 +250,7 @@ const allowedTracked = new Set([
 ]);
 for (const path of changed) assert.ok(allowedTracked.has(path) || /^(apps\/(web|mobile)\/|packages\/(design-tokens|contracts)\/|scripts\/(foundation|feasibility\/verify-repository)|tests\/|(?:package\.json|pnpm-lock\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md)$)/.test(path) || /^Documents\/(?:21_|22_|23_|16_)/.test(path) || path === implementation + phaseFiles[2] || path.startsWith(implementation + 'Evidence/P02/'), 'unrelated tracked file changed: ' + path);
 git('diff', '--check');
+git('diff', '--cached', '--check');
 
 // The identity intentionally excludes evidence/control records to avoid recursive
 // fingerprints; it covers the reviewed skeleton/guide/guard bytes only.
