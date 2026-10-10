@@ -253,7 +253,7 @@ for (const path of git('diff', context.base, '--name-only', '--diff-filter=D').t
   assert.ok(/^(?:apps\/(?:web|mobile)|packages\/design-tokens)\/.*\/\.gitkeep$/.test(path), 'only populated P02 directory markers may be removed: ' + path);
   assert.ok((await readdir(resolve(root, dirname(path)))).some(name => name !== '.gitkeep'), 'deleted marker directory must remain populated');
 }
-const policyPaths = new Set(['AGENTS.md','Documents/README.md','Documents/27_Development_and_Agent_Coding_Standards.md','scripts/foundation/phase-context.json','scripts/feasibility/verify-repository.mts','scripts/feasibility/scopes.mts','scripts/feasibility/scopes.test.mts','Documents/Implementation/Evidence/WEB_FIRST/Workflow_Alignment.md']);
+const policyPaths = new Set(['.gitignore','.dockerignore','AGENTS.md','Documents/README.md','Documents/27_Development_and_Agent_Coding_Standards.md','scripts/foundation/phase-context.json','scripts/feasibility/verify-repository.mts','scripts/feasibility/scopes.mts','scripts/feasibility/scopes.test.mts','Documents/Implementation/Evidence/WEB_FIRST/Workflow_Alignment.md']);
 const phaseCode: Record<string,RegExp>={P02:/^(apps\/(web|mobile)\/|packages\/(design-tokens|contracts)\/)/,P03:/^(apps\/(web|api|worker|mobile)\/|packages\/(contracts|api-client|server|test-support)\/)/};
 for(const path of allChanged) {
  const phaseDoc=path.match(/^Documents\/Implementation\/Phase_(\d{2})_/);

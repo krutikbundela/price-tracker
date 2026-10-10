@@ -13,7 +13,7 @@ P02 is assigned. Historical P00 15/22 and P01 21/21 evidence is preserved; main 
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 375 | 0 | 8 | 40 |
+| Atomic tasks | 423 | 374 | 0 | 9 | 40 |
 | Sprints | 48 | 40 | 0 | 3 | 5 |
 | Phases | 14 | 11 | 0 | 2 | 1 |
 
@@ -98,3 +98,9 @@ Active: none. Exact next action is to resume P02-S01-T005 runtime verification w
 ## Website-first assignment — 2026-10-10
 
 The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation. Existing P02 4/22 accepted work is preserved on its phase branch and has not yet merged into this main snapshot; its original 40/423 branch count is restored when that branch resumes. No count changes in this policy-only commit.
+
+
+
+## Current website-first scope
+
+P02-S01-T006 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.

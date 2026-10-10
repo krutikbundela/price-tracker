@@ -89,3 +89,9 @@ Branch chore/web-first-execution-policy from a78c609aa320282b795c80c1e110d661661
 Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-system-and-shared-components, retain P02 entry a78c609, then execute P02-S01-T006 web gallery followed by T007 web gate. Preserve b96a1f1 native checkpoint. No Android startup or download. Full browser matrix remains required and pending.
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
+
+
+
+## Current website-first execution — 2026-10-10
+
+Branch phase/02-design-system-and-shared-components; reviewed parent ad9f13d23888016530b37c39a13100063125a69e. Current P02-S01-T006 @web PASS; original BLOCKED. P02 4/22 and project 40/423 original accepted counts unchanged. One active scope; follow WEB_FIRST_EXECUTION_PLAN order and exact registry prerequisites. Commit this scope before another. Native/emulator/live/real-browser/manual obligations remain pending; no provider effect or deployment.

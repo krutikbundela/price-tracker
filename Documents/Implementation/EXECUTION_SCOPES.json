@@ -195,6 +195,32 @@
       }
     ]
   },
-  "records": [],
+  "records": [
+    {
+      "task": "P02-S01-T006",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T003",
+          "scope": "task"
+        },
+        {
+          "task": "P01-S03-T004",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "ad9f13d23888016530b37c39a13100063125a69e",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    }
+  ],
   "milestones": []
 }

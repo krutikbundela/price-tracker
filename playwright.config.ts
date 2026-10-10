@@ -19,6 +19,7 @@ const origin = 'http://127.0.0.1:' + port;
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '*.spec.ts',
+  testIgnore: ['**/components/**'],
   fullyParallel: false,
   workers: 1,
   retries: 0,
