@@ -28,9 +28,10 @@ The attached Saar plans are structural references only. Use this project’s pha
 | Contract reconciliation | Identify genuine executable gaps/conflicts; resolve exact details in owning specifications before dependent implementation |
 | Verification boundary | Specify independently expected assertions, safe target/data, actual runner/procedure and evidence scope for each task |
 | Fixture/live split | Define separate implementation and live/device/OPS tasks when prerequisites differ; preserve all mandatory included outcomes |
-| Completion | Each task’s applicable checks pass before its checkbox is checked; closeout is not a substitute for earlier required verification |
+| Completion | Each task's applicable checks pass and its task commit succeeds before final DONE; closeout is not a substitute for earlier verification |
 | Counts | Count actual task records once; gates/scenarios/requirements/evidence and this skeleton are not tasks |
 | Records | Phase files own task details; PROGRESS aggregates; D32 binds actual task/check/evidence; decisions/blockers/HANDOFF remain synchronized |
+| Git lifecycle | Follow GIT_WORKFLOW.md: new phase branch from verified local main, commit per accepted task, verified --no-ff phase merge and integration record commit before phase closure |
 
 Use NOT STARTED, IN PROGRESS, BLOCKED and DONE for implementation state. Only DONE has a checked task checkbox. Check results use PASS, FAIL or NOT RUN under D28; a prevented check stays NOT RUN with its named dependency, and the affected task can be BLOCKED. These are documentation labels, not runtime enums.
 
@@ -149,7 +150,7 @@ Checks listed in each task are due before that task is DONE. Reuse valid evidenc
 
 **Evidence record:** <Planned Evidence/P<NN>/<actual-task-id>_<subject>.md; conform to the evidence policy when available>. Record actual revision/diff, contract/config/build identity, tools/environment, date/procedure/assertions/results and limits. This planned path is not a passed record.
 
-**Documentation updates:** D32 actual bindings; owning task; PROGRESS counts/state; HANDOFF; relevant blocker/decision and owning specification changes. Record actual command outcomes and commit/artifact prerequisites only when required and performed.
+**Documentation updates:** D32 actual bindings; owning task; PROGRESS counts/state; HANDOFF; relevant blocker/decision and owning specification changes. Commit these with the task's implementation/tests under GIT_WORKFLOW.md, with the exact task ID in subject and Task trailer. Record actual outcomes; a failed commit keeps completion pending.
 
 **Execution notes:** Not started; no evidence or partial result recorded. Replace with actual progress, check outcomes and remaining conditions during execution.
 
@@ -217,8 +218,9 @@ Before phase DONE:
 1. Confirm every required task/sprint and applicable exit has accepted evidence at the actual revision/context.
 2. Review contracts, individual requirement assertions and D32 bindings; resolve introduced failures and assess unrelated failures/limits.
 3. Check distinct deterministic/database/browser/native/physical/LIVE/OPS evidence and current scope validity.
-4. Reconcile owning task checkboxes, sprint/phase state, PROGRESS, decisions/blockers and HANDOFF; record actual artifact/commit information only when available.
-5. Identify the next ready work within assigned scope, named unmet dependencies and safe effect/target state. No automatic push, merge, deployment, paid fallback or unrelated notification.
+4. Reconcile owning task checkboxes, sprint/phase state, PROGRESS, decisions/blockers and HANDOFF; verify task commit coverage and record technical acceptance with Git integration pending.
+5. Follow [GIT_WORKFLOW.md](GIT_WORKFLOW.md): synchronize local main into the phase branch if needed, rerun affected gates, then perform the authorized local --no-ff merge into main. Verify the result and commit documentation-only merge SHA/final DONE/count/handoff records on main. Retain the phase branch.
+6. Identify the next ready work within assigned scope, named unmet dependencies and safe effect/target state. The next assigned phase uses a new phase branch from updated main. No automatic remote push/PR merge, deployment, paid fallback, unassigned phase implementation or unrelated notification.
 
 If a required exit is unresolved, retain the appropriate actual state and named reason. Honest preview/pilot/candidate labels do not waive full-release acceptance or automatically close a phase with mandatory open tasks. Do not continue another unassigned phase merely because a next task is listed.
 
@@ -229,7 +231,7 @@ Use AGENT_PROTOCOL/D28 and Evidence/README.md when available. Required records c
 | Handoff field | Initial record |
 |---|---|
 | Active task / owner | None / unassigned |
-| Branch/worktree/revision | Not established by plan authoring; inspect during execution |
+| Branch/worktree/revision | Create phase/<NN>-<phase-slug> from verified local main during assigned execution; record actual base/task/merge SHAs |
 | Accepted tasks | 0/<N> |
 | Checks and evidence | NOT RUN; no executed record |
 | Dependencies / limits | <Known applicable Q/actual blocker conditions; no invented failures> |

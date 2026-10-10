@@ -82,7 +82,7 @@ Only this master plan is authored by the current request. Planned filenames are 
 5. Read the assigned phase and identify a ready task within the user's authorized scope.
 6. Read that task's domain/model/API/client/test sections, inspect real repository state, and locate its D32 requirement rows.
 
-One agent owns one active task. Preserve unrelated changes. Use an assigned branch/worktree; if isolation is needed and no branch is assigned, use D27's task-branch convention. This master plan does not introduce automatic phase merges or remote pushes. Parallel writers require explicit authorization and scoped ownership under D27; the user's choice to build with agents does not require spawning a team for every task.
+One agent owns one active task. Preserve unrelated changes. Under the user's 2026-10-10 direction and [GIT_WORKFLOW.md](GIT_WORKFLOW.md), create one `phase/<NN>-<phase-slug>` branch from verified local main for each assigned phase, commit every accepted task before starting the next, and perform a verified local `--no-ff` phase merge into main after every task/gate passes. Record integration before final phase closure; begin the next assigned phase on a new branch from updated main. These routine local actions need no repeated approval; remote pushes, deployment and unassigned next-phase execution remain separate. Pre-policy mixed work requires honest recovery, not fabricated task commits. Parallel writers still require explicit authorization and scoped ownership under D27.
 
 ## 4. Dependencies and safe progression
 
