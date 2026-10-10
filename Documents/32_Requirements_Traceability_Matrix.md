@@ -587,7 +587,7 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | Task | State | Evidence |
 |---|---|---|
 | P02-S01-T001 | DONE | [P02-S01-T001](Implementation/Evidence/P02/P02-S01-T001_Establish_The_Component_Execution_Baseline.md) |
-| P02-S01-T002 | NOT STARTED | NOT RUN |
+| P02-S01-T002 | DONE | [P02-S01-T002](Implementation/Evidence/P02/P02-S01-T002_Implement_Canonical_Typed_Token_Records.md) |
 | P02-S01-T003 | NOT STARTED | NOT RUN |
 | P02-S01-T004 | NOT STARTED | NOT RUN |
 | P02-S01-T005 | NOT STARTED | NOT RUN |
