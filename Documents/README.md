@@ -189,3 +189,7 @@ The next document in the numbered specification sequence is [01_Project_Overview
 ## Current execution navigation — 2026-10-10
 
 The project has a Git checkout on main, all 14 phase plans, complete control records, phase template and evidence policy. The approved denominator is 423 tasks, including 22 in P00. Follow [PROGRESS](Implementation/PROGRESS.md), [HANDOFF](Implementation/HANDOFF.md), [Phase 00](Implementation/Phase_00_Feasibility_and_Store_Access_Validation.md) and [Evidence/P00](Implementation/Evidence/P00/) for dated status. Historical authoring/availability entries are retained as snapshots; they do not override current inspected availability. The separately assigned [Phase 01](Implementation/Phase_01_Foundation_and_Tooling.md) now has 21 accepted foundation tasks and ten gates passed; [integrated evidence](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md) records actual Node/Vite/Metro/PG18 checks. Overall accepted work is 36/423. Live provider, signed-device, deployment and recovery qualification remain open.
+
+## Website-first execution overlay
+
+[Approved execution order and boundaries](Implementation/WEB_FIRST_EXECUTION_PLAN.md) supplement the existing phase plans; task ownership/423-task denominator and original release requirements are unchanged.

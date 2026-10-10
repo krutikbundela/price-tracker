@@ -583,3 +583,9 @@ This document supplies the phase/sprint baseline only. The subsequent requested 
 Before starting a requested phase, the agent must have its actual phase file and required control records, inspect the code/workspace, and select the next ready task. Bind those real tasks into D32; do not infer work completed from this plan or the attached Saar reference.
 
 The initial implementation starting point is **P00-S01: establish the available resource and prerequisite inventory**, once its task/protocol/control records are separately authored and the user assigns execution. All phases/sprints remain NOT STARTED and verification NOT RUN at this plan's creation. No app implementation, live provider action, production mutation or task completion is performed by authoring this file.
+
+## Website-first order — approved 2026-10-10
+
+The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.
+
+Order: policy alignment → P02 web → P03 accounts → P04 catalog → P05 generic collection → P06 scheduling → P07 comparison → P08 history → P09 alerts → P10 web integration → applicable P12 hardening → P13 reusable deployment preparation. P01 is reused; P00 resource gates and P11 native obligations remain separate.
