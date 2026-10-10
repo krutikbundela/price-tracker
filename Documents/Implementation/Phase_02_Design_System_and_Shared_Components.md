@@ -177,7 +177,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S01-T007** — Verify token and theme gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S01-T006.  
 **Read:** D21 §21; D28 §14.4.  
 **Expected files:** Evidence/P02 token/theme gate; affected token/theme fixes.
@@ -187,6 +187,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Exact token and adapter obligations pass on required available targets; missing mandatory native evidence leaves the gate open.
 
 **Verification/evidence:** Run token drift/static/build checks and focused both-theme visual review; record screenshots and runtime versions without claiming full release accessibility. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md)
 
 ## 5. Sprint P02-S02 — Controls, forms, layout and feedback
 

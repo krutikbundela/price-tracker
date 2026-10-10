@@ -13,7 +13,7 @@ P02 is assigned. Historical P00 15/22 and P01 21/21 evidence is preserved; main 
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 374 | 0 | 9 | 40 |
+| Atomic tasks | 423 | 373 | 0 | 10 | 40 |
 | Sprints | 48 | 40 | 0 | 3 | 5 |
 | Phases | 14 | 11 | 0 | 2 | 1 |
 
@@ -101,6 +101,8 @@ The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.
 
 
 
+
+
 ## Current website-first scope
 
-P02-S01-T006 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.
+P02-S01-T007 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.

@@ -592,7 +592,7 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | P02-S01-T004 | DONE | [P02-S01-T004](Implementation/Evidence/P02/P02-S01-T004_Implement_Web_Theme_Resolution_And_Semantic_Styling.md) |
 | P02-S01-T005 | BLOCKED | [P02-S01-T005](Implementation/Evidence/P02/P02-S01-T005_Implement_Native_Token_And_Theme_Adaptation.md) |
 | P02-S01-T006 | BLOCKED | [P02-S01-T006](Implementation/Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md) |
-| P02-S01-T007 | NOT STARTED | NOT RUN |
+| P02-S01-T007 | BLOCKED | [P02-S01-T007](Implementation/Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md) |
 | P02-S02-T001 | NOT STARTED | NOT RUN |
 | P02-S02-T002 | NOT STARTED | NOT RUN |
 | P02-S02-T003 | NOT STARTED | NOT RUN |
@@ -611,6 +611,8 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 
 
 
+
+
 ## Website-first scoped evidence
 
 Implementation contributions only; original acceptance and integrated release qualification remain separate. Scope dependencies are exact in EXECUTION_SCOPES; evidence describes actual checks and missing coverage.
@@ -618,3 +620,4 @@ Implementation contributions only; original acceptance and integrated release qu
 | Task | Scope | Result | Evidence |
 |---|---|---|---|
 | P02-S01-T006 | web | PASS | [P02-S01-T006](Implementation/Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md) |
+| P02-S01-T007 | web | PASS | [P02-S01-T007](Implementation/Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md) |

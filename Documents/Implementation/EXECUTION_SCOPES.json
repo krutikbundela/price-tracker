@@ -220,6 +220,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S01-T007",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T006",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "624b23f0939734dd876d34d3af330113688aa591",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []
