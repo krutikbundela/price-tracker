@@ -240,7 +240,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T003** — Implement accessible field and selection composition.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T001.  
 **Read:** D22 §§9–10/14; D08 §§14–16.  
 **Expected files:** web/native components/ui/ fields and selection controls.
@@ -250,6 +250,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** No silent value truncation; validation links errors to fields; loading/refetch does not overwrite a dirty draft; supported selection is keyboard/touch operable.
 
 **Verification/evidence:** Interaction-test IME/paste, error focus, invalid/server-error states, long labels and native keyboard behavior; no real credentials in fixtures. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md)
 
 ### P02-S02-T004 — Implement exact-money input foundation
 

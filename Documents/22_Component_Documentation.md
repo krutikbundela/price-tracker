@@ -6,7 +6,7 @@
 |---|---|
 | Version | 1.0.0 |
 | Date | 2026-10-02 |
-| Status | Proposed component contracts; application, browser and device acceptance NOT RUN |
+| Status | Component contracts; scoped web implementation underway in P02; complete browser/device acceptance remains open |
 | Intended location | `Documents/22_Component_Documentation.md` |
 | Web | React; semantic HTML and approved Radix primitives; Tailwind semantic tokens; Recharts |
 | Mobile | React Native controls and StyleSheet; native navigation/modal behavior; react-native-svg |
@@ -554,4 +554,8 @@ Checked on 2026-10-02. Sources inform platform behavior and accessibility patter
 | S08 | [WAI switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) | Stable label and binary state |
 | S09 | [W3C accessible authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) | Assisted credential/code entry |
 | S10 | [React Native TextInput](https://reactnative.dev/docs/textinput) | Native autofill/input properties; verify pinned runtime |
+
+## Website-first implementation coverage — 2026-10-11
+
+Web action controls/safe links, layout/feedback and controlled fields/RHF adapters are implemented under their original P02 tasks. Named props remain presentation contracts. Field adapters forward values, blur and actual focus refs through one useController registration; absent errors remain absent. Form controllers own validation, submission guards, snapshots and dirty-refresh policy. No authentication flow or endpoint is introduced by the synthetic examples. See the [field evidence](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md), owning phase records and approved execution overlay for actual coverage; native, real-browser, manual and integrated acceptance remain separate.
 

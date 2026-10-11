@@ -271,6 +271,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S02-T003",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "84ac66133146e17ed91c8e285506b6a0d517ad2d",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []
