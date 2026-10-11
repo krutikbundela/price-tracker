@@ -1,0 +1,16 @@
+# P02-S02-T006 — Implement navigation primitives and accessible collections
+
+Scope: web implementation; owner/date Codex, 2026-10-11. Reviewed parent: 733f76cc6907301e11119238e477f6c62ce171f0. Task/Scope trailers bind the committed implementation.
+
+Web implementation PASS. Added controlled manual-activation Tabs (Radix 1.1.22), nonmodal ActionMenu (Dropdown Menu 2.1.25) and cursor-only PaginationControls. Stable record IDs and labels are required; unavailable selections/duplicate IDs fail. Arrow/Home/End move tab focus without selection; Enter/Space selects. Inactive panel contents unmount. Programmatic replacement while focus is inside an outgoing panel restores focus to the new selected trigger. Reordering preserves tab identity and relationships.
+
+Menus expose labeled secondary actions, disabled states and stable-ID intents with Radix dismissal/restoration. Nonmodal composition avoids injected scroll-lock styles; existing D29 style-attribute policy supports the pinned positioning primitive without broadening CSP. Destructive intent belongs to the feature confirmation/proof controller. Cursor pagination shows resource/filter scope, blocks pending activation, accepts only an opaque next cursor or null and invents no page numbers, totals, arbitrary jumps or server endpoints. Optional previous navigation requires explicit controller-owned history.
+
+Verification: four focused built-gallery Chromium tests PASS; complete gallery suite 21 tests PASS with one worker and denied API/provider egress. Covered manual activation, disabled-tab skipping, stable IDs after reorder, tab/panel relationships, hidden input exclusion, programmatic focus replacement, keyboard menu choice/Escape, confirmation intent ID, pending cursor behavior, end-of-list refusal, both themes at 320px, canonical dropdown layer and no injected style elements/console CSP violations. Strict web/root TypeScript, focused ESLint/Prettier, actual gallery build (216 modules), production build/exclusion and boundary checks PASS. Frozen-lockfile installation PASS; exact pins only, strict peers and one lockfile. Initial TypeScript optional-boolean and lint non-null assertions were fixed without exclusions before acceptance.
+
+Actual screenshots inspected for long labels, selected underline, disabled state, viewport wrapping and menu visibility: [Light](P02-S02-T006_Light_320.png), [Dark](P02-S02-T006_Dark_320.png). Native read order/touch, actual screen readers and the full D23 real-browser matrix remain open. Browser automation establishes only Chromium engine coverage. No application routing, auth guard or network behavior was added.
+
+Environment: project Node 24.21.0/pnpm 12.10.1, React 19.2.3, TypeScript 6.0.3, Vite 8.3.4, Playwright 1.64.0. Official sources checked 2026-10-11: [Radix Tabs](https://www.radix-ui.com/primitives/docs/components/tabs), [Dropdown Menu](https://www.radix-ui.com/primitives/docs/components/dropdown-menu). Existing unchanged token/theme/foundation evidence reused. No emulator, paid service or live action.
+
+
+Overall task: BLOCKED; native implementation/runtime and/or full browser/manual qualification remain pending. This scoped PASS earns no original task acceptance and enables only the explicitly listed downstream web scope. No live provider, emulator or deployment effect occurred.

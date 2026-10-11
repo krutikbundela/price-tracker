@@ -330,6 +330,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S02-T006",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T005",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "733f76cc6907301e11119238e477f6c62ce171f0",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

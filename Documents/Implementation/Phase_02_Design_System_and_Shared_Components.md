@@ -300,7 +300,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T006** — Implement navigation primitives and accessible collections.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T005.  
 **Read:** D22 §14; D23/D24 navigation contracts.  
 **Expected files:** web/native tabs, menu and pagination primitives.
@@ -310,6 +310,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Hidden panels cannot retain focus; active labels are clear without color alone; no unsupported route, hover-only menu or unbounded collection is invented.
 
 **Verification/evidence:** Test arrows/activation/dismissal and page intents; native touch/read-order review; verify callbacks carry stable IDs rather than array positions. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md)
 
 ### P02-S02-T007 — Implement feedback, draft/conflict and scope-reset interfaces
 
