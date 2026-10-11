@@ -10,6 +10,7 @@ import { FieldsGallery } from './FieldsGallery.js';
 import { MoneyGallery } from './MoneyGallery.js';
 import { DialogsGallery } from './DialogsGallery.js';
 import { NavigationGallery } from './NavigationGallery.js';
+import { ScopeGallery } from './ScopeGallery.js';
 export function ComponentGallery() {
   const [intents, setIntents] = useState(0);
   return (
@@ -35,6 +36,7 @@ export function ComponentGallery() {
       <MoneyGallery />
       <DialogsGallery />
       <NavigationGallery />
+      <ScopeGallery />
     </ScreenFrame>
   );
 }

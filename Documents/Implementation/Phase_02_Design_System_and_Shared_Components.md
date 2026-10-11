@@ -320,7 +320,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T007** — Implement feedback, draft/conflict and scope-reset interfaces.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T002, P02-S02-T003, P02-S02-T005; P01-S03-T001.  
 **Read:** D07 §§9–12/15; D22 §§3/8/26.  
 **Expected files:** feedback components; injected owner-generation boundary; synthetic form controller.
@@ -330,6 +330,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Late A responses cannot repopulate B or a new generation of A; dirty safe drafts survive ordinary failure; uncertainty never offers an unconditional resend.
 
 **Verification/evidence:** Race-test delayed callback after owner change, pending modal and toast cleanup, refetch/conflict preservation and lost-response presentation; actual auth integration remains P03. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md)
 
 ### P02-S02-T008 — Verify primitive accessibility and interaction gate
 
