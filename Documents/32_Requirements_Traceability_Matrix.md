@@ -597,7 +597,7 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | P02-S02-T002 | BLOCKED | [P02-S02-T002](Implementation/Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md) |
 | P02-S02-T003 | BLOCKED | [P02-S02-T003](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md) |
 | P02-S02-T004 | BLOCKED | [P02-S02-T004](Implementation/Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md) |
-| P02-S02-T005 | NOT STARTED | NOT RUN |
+| P02-S02-T005 | BLOCKED | [P02-S02-T005](Implementation/Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md) |
 | P02-S02-T006 | NOT STARTED | NOT RUN |
 | P02-S02-T007 | NOT STARTED | NOT RUN |
 | P02-S02-T008 | NOT STARTED | NOT RUN |
@@ -608,6 +608,8 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | P02-S03-T005 | NOT STARTED | NOT RUN |
 | P02-S03-T006 | NOT STARTED | NOT RUN |
 | P02-S03-T007 | NOT STARTED | NOT RUN |
+
+
 
 
 
@@ -633,3 +635,4 @@ Implementation contributions only; original acceptance and integrated release qu
 | P02-S02-T002 | web | PASS | [P02-S02-T002](Implementation/Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md) |
 | P02-S02-T003 | web | PASS | [P02-S02-T003](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md) |
 | P02-S02-T004 | web | PASS | [P02-S02-T004](Implementation/Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md) |
+| P02-S02-T005 | web | PASS | [P02-S02-T005](Implementation/Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md) |

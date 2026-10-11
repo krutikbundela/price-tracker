@@ -280,7 +280,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T005** — Implement dialogs and deliberate confirmation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T001, P02-S02-T003.  
 **Read:** D22 §13; D08 §15; D24 native Back.  
 **Expected files:** web/native components/ui/ dialogs, sheets and confirmations.
@@ -290,6 +290,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Confirmation invokes one intent; dismissal cannot imply canceled server work; no focus escapes a web modal or returns to an invalid private trigger.
 
 **Verification/evidence:** Keyboard/native interaction tests plus manual overlay checks; exercise Escape/Back, removed trigger, pending action and uncertain result. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md)
 
 ### P02-S02-T006 — Implement navigation primitives and accessible collections
 

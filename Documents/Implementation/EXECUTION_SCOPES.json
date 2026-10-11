@@ -309,6 +309,27 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S02-T005",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "2f9ed2f44ea39f3c02dc1191a08caaeda46942b7",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

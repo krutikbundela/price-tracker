@@ -8,6 +8,8 @@
     "@price-tracker/api-client": "workspace:*",
     "@price-tracker/contracts": "workspace:*",
     "@price-tracker/design-tokens": "workspace:*",
+    "@radix-ui/react-alert-dialog": "1.1.24",
+    "@radix-ui/react-dialog": "1.2.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-hook-form": "7.89.0",

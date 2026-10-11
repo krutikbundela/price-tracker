@@ -559,5 +559,7 @@ Checked on 2026-10-02. Sources inform platform behavior and accessibility patter
 
 ## Website-first implementation coverage — 2026-10-11
 
+Web dialogs use the pinned Radix Content/Alert Content behavior with compiled application scrim and scroll-lock styling. Controllers supply a valid fallback focus ref and may supply a generation guard for restoration. Pending/uncertain operation state survives presentation dismissal in the owning controller; an uncertain operation cannot be confirmed again. [Dialog evidence](Implementation/Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md) records automated web coverage; native and manual qualification remain open.
+
 Web action controls/safe links, layout/feedback and controlled fields/RHF adapters are implemented under their original P02 tasks. Named props remain presentation contracts. Field adapters forward values, blur and actual focus refs through one useController registration; absent errors remain absent. Form controllers own validation, submission guards, snapshots and dirty-refresh policy. No authentication flow or endpoint is introduced by the synthetic examples. See the [field evidence](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md), owning phase records and approved execution overlay for actual coverage; native, real-browser, manual and integrated acceptance remain separate.
 
