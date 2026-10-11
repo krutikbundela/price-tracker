@@ -201,6 +201,8 @@ Registration verification completion leads to normal sign-in under document 19; 
 
 `MoneyInput` accepts a raw editing string, the fixed contract currency, label, helper/error, and change callback. It is an input adapter, not a floating-point calculator. Target amounts remain strings until converted by the contract-owned exact minor-unit parser.
 
+The web adapter now names its controlled props `rawText`, `onRawTextChange` and `currency: "INR"`. It uses a text input with a decimal keyboard hint and performs no conversion on change. The owning controller explicitly calls `parseInrDraft` on commit, keeps the validated minor string separate, and uses `formatInrMinor` for exact read-only display. [P02 evidence](Implementation/Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md) covers web/portable checks; the native field/runtime and full browser/manual matrix remain open.
+
 | Case | Required behavior |
 |---|---|
 | Empty or partially entered value | Preserve editing state; validate on commit |

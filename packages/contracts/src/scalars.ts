@@ -21,7 +21,8 @@ export const UInt = z.string().regex(/^(0|[1-9][0-9]*)$/);
 export const Revision = UInt.refine(
   (value) => BigInt(value) > 0n && BigInt(value) <= 9223372036854775807n,
 );
-export const Minor = UInt.refine((value) => BigInt(value) <= 1000000000000n);
+export const MINOR_MAXIMUM = 1000000000000n;
+export const Minor = UInt.refine((value) => BigInt(value) <= MINOR_MAXIMUM);
 export const Quantity = z
   .string()
   .regex(/^(0|[1-9][0-9]{0,17})(\.[0-9]{1,6})?$/)

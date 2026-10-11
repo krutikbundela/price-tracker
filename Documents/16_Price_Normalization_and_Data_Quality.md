@@ -103,6 +103,8 @@ Each adapter route declares its accepted locale grammar and source-unit roles. N
 
 Preserve the bounded safe source value and interpretation/version where permitted. Numeric JSON conversion must not lose precision before validation; document 14's extraction contract supplies exact lexical/integer meaning. Client-submitted amount fields are not retailer observations.
 
+P02 implements a separate [portable client draft helper](26_API_Contract_Spec.md#portable-inr-draft-helper--p02-2026-10-11). Its deliberately stricter user-commit grammar rejects every fraction longer than two digits, including trailing zeros; it does not replace the source-route precision policy above or grant a source parsing/collection capability. The existing Minor bound remains unchanged.
+
 ## 6. Price components and unknown semantics
 
 | Component | Meaning | Required evidence |

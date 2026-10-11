@@ -7,6 +7,7 @@ import { ScreenFrame } from '../components/layout/ScreenFrame.js';
 import { Surface } from '../components/layout/Surface.js';
 import { FeedbackGallery } from './FeedbackGallery.js';
 import { FieldsGallery } from './FieldsGallery.js';
+import { MoneyGallery } from './MoneyGallery.js';
 export function ComponentGallery() {
   const [intents, setIntents] = useState(0);
   return (
@@ -29,6 +30,7 @@ export function ComponentGallery() {
       <ActionGallery />
       <FeedbackGallery />
       <FieldsGallery />
+      <MoneyGallery />
     </ScreenFrame>
   );
 }

@@ -260,7 +260,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T004** — Implement exact-money input foundation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T003; P01-S03-T001.  
 **Read:** D22 §11; D16 money parsing; D26 scalar contracts.  
 **Expected files:** web/native money field and client-safe local draft helper.
@@ -270,6 +270,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Decimal and boundary inputs are exact; invalid precision/negative/out-of-range values cannot become accepted amounts; errors preserve safe drafts.
 
 **Verification/evidence:** Unit-check independent money boundary examples and input interactions including paste, partial decimal drafts and correction; run shared scalar consumer checks. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md)
 
 ### P02-S02-T005 — Implement dialogs and deliberate confirmation
 

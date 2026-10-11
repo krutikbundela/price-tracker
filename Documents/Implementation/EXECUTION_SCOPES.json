@@ -288,6 +288,27 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S02-T004",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T001",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "8698c1ca44812da433349491f3b28d4678add95a",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []
