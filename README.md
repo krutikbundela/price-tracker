@@ -112,7 +112,7 @@ Canonical typed tokens and deterministic CSS generation are implemented. The web
 ./scripts/pnpm.ps1 test:mobile     # rendered native tests; does not establish device coverage
 ```
 
-Do not hand-edit generated `packages/design-tokens/src/web.css`. Feature UI must use the governed tokens rather than introducing private palettes. Production and synthetic gallery entries will remain separate when their task is ready.
+Do not hand-edit generated `packages/design-tokens/src/web.css`. Feature UI must use the governed tokens rather than introducing private palettes. Production and synthetic gallery entries remain separate, with production graph/artifact exclusion checks.
 ## Website-first development gallery
 
 The approved [execution overlay](Documents/Implementation/WEB_FIRST_EXECUTION_PLAN.md) prioritizes web/backend implementation while native/live/full browser qualification stays open. Run `scripts/pnpm.ps1 dev:gallery:web` for the isolated synthetic gallery; `build:gallery:web` writes ignored `apps/web/dist-gallery`. `test:components:web` exercises that built gallery on a run-owned loopback origin with enforcing CSP and denied API/provider dispatch. Build it explicitly before the tests.
@@ -120,3 +120,5 @@ The approved [execution overlay](Documents/Implementation/WEB_FIRST_EXECUTION_PL
 `build:web` checks generated token drift, builds the production entry and verifies its actual graph/assets contain no development gallery or fixtures. `test:web-e2e` remains the separate production-built suite. Neither build runs migrations, seeds, providers or services. Gallery passes establish only their recorded engine/implementation coverage; the full D23 browser/manual matrix remains required.
 
 `verify:web --milestone P02-theme` runs the implemented token/theme web gate serially, including strict checks, unit tests, actual builds, component tests and production tests. Unknown milestones fail. This implementation result leaves native, full real-browser and manual qualification open.
+
+`verify:web --milestone P02-primitives` additionally requires every implemented web primitive scope and proves a deliberate component-runner failure propagates. `FOUNDATION_WEB_BROWSER` selects one explicit automation target: `chromium` (default), `firefox`, `webkit`, `chrome`, or `msedge`; unsupported or unavailable targets fail. Run engines serially. Chrome/Edge channels use isolated contexts, not your existing browser profile. Install only needed pinned engines explicitly with `scripts/pnpm.ps1 exec playwright install firefox webkit`. Installation alone establishes no runtime coverage. See the [browser coverage](Documents/Implementation/Evidence/P02/P02-S02-T008_Browser_Coverage.md) and [manual review procedure](Documents/Implementation/Evidence/P02/P02-S02-T008_Manual_Web_Review_Procedure.md); neither an engine pass nor axe scan closes manual, stable-version or real-device obligations.

@@ -20,8 +20,9 @@ export function FieldsGallery() {
   const form = useForm<Values>({
     defaultValues: defaults,
     resolver: zodResolver(schema),
-    mode: 'onBlur',
-    reValidateMode: 'onBlur',
+    // Deliberate validation keeps error geometry stable during pointer activation.
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
     shouldFocusError: true,
   });
   const { errors, dirtyFields } = form.formState;

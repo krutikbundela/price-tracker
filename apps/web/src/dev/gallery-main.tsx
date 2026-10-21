@@ -1,3 +1,4 @@
+import '../validation-policy.js';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '../theme/ThemeProvider.js';

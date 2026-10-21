@@ -39,6 +39,7 @@
     "verify:web": "tsx scripts/foundation/web-gate.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
     "typescript": "6.0.3",
     "@types/node": "24.19.1",
     "@types/react": "19.2.18",

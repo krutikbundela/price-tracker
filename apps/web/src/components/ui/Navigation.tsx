@@ -82,23 +82,25 @@ export function ActionMenu(props: {
         {props.label}
       </Dropdown.Trigger>
       <Dropdown.Portal>
-        <Dropdown.Content
-          aria-label={props.label}
-          className="pt-menu pt-stack"
-          sideOffset={4}
-          collisionPadding={16}
-        >
-          {props.actions.map((action) => (
-            <Dropdown.Item
-              key={action.id}
-              className="pt-menu-item"
-              disabled={action.disabled ?? false}
-              onSelect={() => props.onSelect(action.id)}
-            >
-              {action.label}
-            </Dropdown.Item>
-          ))}
-        </Dropdown.Content>
+        <section aria-label={props.label + ' commands'}>
+          <Dropdown.Content
+            aria-label={props.label}
+            className="pt-menu pt-stack"
+            sideOffset={4}
+            collisionPadding={16}
+          >
+            {props.actions.map((action) => (
+              <Dropdown.Item
+                key={action.id}
+                className="pt-menu-item"
+                disabled={action.disabled ?? false}
+                onSelect={() => props.onSelect(action.id)}
+              >
+                {action.label}
+              </Dropdown.Item>
+            ))}
+          </Dropdown.Content>
+        </section>
       </Dropdown.Portal>
     </Dropdown.Root>
   );

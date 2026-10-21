@@ -78,12 +78,26 @@ test('confirmation requires explicit intent and keeps pending/uncertain outcomes
 });
 test('portals inherit both themes under enforcing CSP with no injected style elements', async ({
   page,
-}, info) => {
+}) => {
   const violations: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') violations.push(message.text());
+    if (message.type() === 'error')
+      violations.push(JSON.stringify({ text: message.text(), location: message.location() }));
   });
   await page.setViewportSize({ width: 320, height: 720 });
+  await page.evaluate(() => {
+    document.addEventListener('securitypolicyviolation', (event) => {
+      console.error(
+        JSON.stringify({
+          directive: event.effectiveDirective,
+          blocked: event.blockedURI,
+          source: event.sourceFile,
+          line: event.lineNumber,
+          sample: event.sample,
+        }),
+      );
+    });
+  });
   for (const [theme, background] of [
     ['light', 'rgb(255, 255, 255)'],
     ['dark', 'rgb(30, 41, 59)'],
@@ -96,8 +110,40 @@ test('portals inherit both themes under enforcing CSP with no injected style ele
     const box = await dialog.boundingBox();
     expect(box?.width).toBeLessThanOrEqual(288);
     expect(box?.height).toBeLessThanOrEqual(688);
-    await page.screenshot({ path: info.outputPath(theme + '.png') });
     await page.keyboard.press('Escape');
   }
   expect(violations).toEqual([]);
+});
+
+test('dialog visual captures are separate from the product CSP check', async ({ page }, info) => {
+  // Playwright 1.64 WebKit screenshot preparation injects/removes `body {}` to sync animations.
+  // Enforcing CSP blocks that tool-generated style. Product CSP assertions above run without capture.
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const theme of ['light', 'dark']) {
+    await page.getByLabel('Appearance').selectOption(theme);
+    await page.getByRole('button', { name: 'Open synthetic dialog', exact: true }).click();
+    await page.screenshot({ path: info.outputPath(theme + '.png') });
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('initial validation and interactions make no CSP capability probes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const events: string[] = [];
+    Object.defineProperty(window, '__ptTestPolicyEvents', { value: events });
+    document.addEventListener('securitypolicyviolation', (event) =>
+      events.push(event.effectiveDirective + ':' + event.blockedURI),
+    );
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Submit local fields', exact: true }).click();
+  await page.getByLabel('Synthetic amount (INR) (optional)', { exact: true }).fill('12.34');
+  await page.getByRole('button', { name: 'Commit local amount' }).click();
+  await page.getByRole('button', { name: 'Open synthetic dialog', exact: true }).click();
+  await page.keyboard.press('Escape');
+  expect(
+    await page.evaluate(
+      () => (window as Window & { __ptTestPolicyEvents?: string[] }).__ptTestPolicyEvents,
+    ),
+  ).toEqual([]);
 });

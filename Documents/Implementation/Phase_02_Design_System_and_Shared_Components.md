@@ -340,7 +340,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S02-T008** — Verify primitive accessibility and interaction gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T004, P02-S02-T006, P02-S02-T007.  
 **Read:** D22 §29; D28 §14.4.  
 **Expected files:** Evidence/P02 primitive gate; affected component fixes.
@@ -350,6 +350,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Required component behavior passes; automated accessibility output alone cannot substitute for focus and assistive-technology review.
 
 **Verification/evidence:** Run focused web/native interaction tests, axe where configured, keyboard and available TalkBack/screen-reader review; identify uncovered platforms explicitly. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-21):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md)
 
 ## 6. Sprint P02-S03 — Domain presentation and history foundations
 

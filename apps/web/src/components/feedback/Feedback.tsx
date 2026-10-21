@@ -19,11 +19,15 @@ export function Notice({
   if (announcement === 'assertive' && tone !== 'error')
     throw Error('Assertive notice requires an immediate error');
   return (
-    <aside
+    <div
       className="pt-notice pt-stack"
       data-tone={tone}
       role={
-        announcement === 'assertive' ? 'alert' : announcement === 'polite' ? 'status' : undefined
+        announcement === 'assertive'
+          ? 'alert'
+          : announcement === 'polite'
+            ? 'status'
+            : 'complementary'
       }
       aria-labelledby={heading}
       aria-live={announcement === 'off' ? undefined : announcement}
@@ -32,7 +36,7 @@ export function Notice({
       <h3 id={heading}>{title}</h3>
       <p>{detail}</p>
       {action}
-    </aside>
+    </div>
   );
 }
 export function EmptyState({

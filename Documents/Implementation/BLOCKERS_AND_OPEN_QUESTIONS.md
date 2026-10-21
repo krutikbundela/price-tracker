@@ -67,7 +67,7 @@ Amazon's conditions, Flipkart's unknown actual entitlement, unavailable retrieve
 
 **State:** OPEN; observed/reviewed 2026-10-10. Resolver Codex; runtime/resource scheduling with user. This is separate from BLK-004's physical signing/distribution obligation.
 
-**Affected:** P02-S01-T005 native runtime inspection, then T006/T007 and their dependent control/domain tasks. Native component tests and Metro export cannot replace this inspection or the later Narrator/TalkBack review.
+**Affected:** P02-S01-T005 native runtime inspection and the native/combined acceptance of dependent tasks. Approved website scopes use their separately recorded prerequisites. Native component tests and Metro export cannot replace runtime inspection or TalkBack review; Narrator belongs to separate web qualification.
 
 **Observation:** Windows host has 7.83 GiB usable RAM, eight logical CPUs and about 44.2 GiB free on C:. Preflight measured free RAM between 0.8 and 1.44 GiB; subsequent bounded metadata capture measured 1.37 GiB. Existing emulator33.1.24 has no AVD/system image. Official [emulator guidance](https://developer.android.com/studio/run/emulator) recommends 16 GB for the best Android Studio emulator experience and warns that smaller hosts may run poorly; this is guidance, not a claim that this host cannot run an isolated emulator. After being offered a memory-preparation step, the user explicitly replied “Leave Android runtime verification pending”. No system image download, new AVD, emulator startup or device install was performed.
 
@@ -75,7 +75,7 @@ Amazon's conditions, Flipkart's unknown actual entitlement, unavailable retrieve
 
 **Resolution condition / next action:** When the user is ready for Android runtime verification, recheck free memory/storage/acceleration; provision only the approved task-owned API36 x86_64 emulator under `%LOCALAPPDATA%/PriceTracker/P02/`, with two CPUs and bounded memory, using official compatible tooling and Expo Go. Inspect both themes, live OS changes, chrome, safe areas, scrolling and large text; record actual results before accepting T005. Then create the galleries and supply guided assistive-technology review steps under their owning tasks. Do not alter BIOS/Hyper-V/global tooling or substitute a physical target without confirming it.
 
-**Decision impact:** DEC-029 records deferral only; no acceptance contract or 423-task denominator is changed. No remaining P02 feature task has accepted prerequisites while T005 is open. Preserve its partial checkpoint on the phase branch and do not merge P02 as completed.
+**Decision impact:** DEC-029 records native deferral; DEC-030 and the approved website-first overlay permit independently verified web scopes and implementation milestone merges. No acceptance contract or 423-task denominator is changed. Preserve the native checkpoint and do not merge P02 as completed while its original obligations remain open.
 
 ## 4. Open qualification register
 
@@ -303,8 +303,10 @@ M0–M5 are capability labels, not deadline or percentage commitments. An eviden
 
 The original absence/no-execution notes describe the authoring snapshot only. Current controls, phase template and evidence policy are present. Main contains the preserved legacy foundation snapshot `441e29b` and recovery reconciliation merge `a78c609`. P02 work is on `phase/02-design-system-and-shared-components`; accepted task commits are required. This session performed no remote action.
 
-Next action: resume P02 Android runtime preparation when the user is ready (BLK-007), then finish T005 and its dependent galleries/gates. P00 additionally needs the nonsecret prerequisites in BLK-002–006 and exact-target confirmation before live procedures. No mandatory release gate is passed.
+Next action: continue ready website scopes using the registry and current HANDOFF. Resume native runtime preparation only when the user requests it; no emulator now. P00 needs the nonsecret prerequisites in BLK-002–006 and exact-target confirmation before live procedures. No mandatory release gate is passed.
 
 ## Website-first blocker interpretation — 2026-10-10
 
 BLK-007 still blocks native runtime acceptance; approved web scopes can proceed using documented web/backend prerequisites. BLK-002–006 remain open. Full D23 real browser/version/phone/Safari and manual accessibility coverage is still mandatory for website qualification; no resource is inferred available. See [execution overlay](WEB_FIRST_EXECUTION_PLAN.md).
+
+2026-10-21 web update: available Chromium, WebKit and installed Chrome/Edge primitive automation has passed with enforcing CSP, with exact dates and scope in the coverage record. Firefox engine launch failed locally with `spawn UNKNOWN`; its scenarios remain unrun. This does not close current/previous stable release rows, Firefox/ESR, Safari/macOS, real phones or manual accessibility. The user explicitly left Windows Narrator review pending. [Coverage](Evidence/P02/P02-S02-T008_Browser_Coverage.md) and the [review procedure](Evidence/P02/P02-S02-T008_Manual_Web_Review_Procedure.md) retain exact remaining obligations; continue independent website implementation.

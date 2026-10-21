@@ -376,6 +376,31 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S02-T008",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T007",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "318bc1b9a20e0c5aef97fccbb781770ce93eab8b",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

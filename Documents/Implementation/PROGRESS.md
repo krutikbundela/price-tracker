@@ -1,6 +1,6 @@
 # Implementation Progress
 
-> Snapshot date: 2026-10-11 (Asia/Calcutta)
+> Snapshot date: 2026-10-21 (Asia/Calcutta)
 > Overall execution: IN PROGRESS; P00 BLOCKED; P01 DONE; P02 BLOCKED
 > Accepted tasks: 40/423 (9.5% rounded), across 14 phases and 48 sprints
 > Active task: None; owner Codex
@@ -13,7 +13,7 @@ P02 is assigned. Historical P00 15/22 and P01 21/21 evidence is preserved; main 
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 366 | 0 | 17 | 40 |
+| Atomic tasks | 423 | 365 | 0 | 18 | 40 |
 | Sprints | 48 | 39 | 0 | 4 | 5 |
 | Phases | 14 | 11 | 0 | 2 | 1 |
 
@@ -117,6 +117,8 @@ The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.
 
 
 
+
+
 ## Current website-first scope
 
-P02-S02-T007 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.
+P02-S02-T008 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.
