@@ -224,6 +224,10 @@ The feature adapter maps validated domain outcomes into document 21's status fam
 
 Stable badges are not live regions. Significant changes can be announced by the page/controller once with sufficient context. A “Provider accepted” badge preserves the provider name; it does not become “Delivered/read.” An old price may be visible as historical evidence alongside stale and failed-check labels, without becoming current again.
 
+P02-S03-T001 web implementation: `components/presentation/Status.tsx` provides the noninteractive `StatusBadge`, dimension-typed `DomainStatusBadge`, `ObservationTime` and `ObservationTimes`. Feature adapters validate their own DTOs and map independent dimensions; the local permission/quality/freshness vocabulary is not an endpoint schema. `resolveStatus` fails conservatively on unrecognized state values and inherited properties. Provider acceptance names the supplied bounded provider and explicitly leaves receipt/reading unconfirmed. No stable badge announces itself.
+
+Observation time retains the original validated Instant and an explicit timezone. Missing/invalid timestamps say “Time unknown”; an invalid requested timezone falls back explicitly to UTC. Optional age uses only a controller-injected reference snapshot, with future/unknown-clock labels. These primitives run no timers, fetches or freshness calculations. `ObservationTimes` labels the last priced observation separately from the latest attempt; availability-only evidence must not be passed as a new priced observation. Native counterparts and integrated real-data adapters remain in their owning scopes.
+
 ## 13. Dialogs, sheets and destructive confirmation
 
 | Component | Required props | Contract |

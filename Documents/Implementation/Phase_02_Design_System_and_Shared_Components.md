@@ -362,7 +362,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S03-T001** — Implement typed status and observation-time displays.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T008; P01-S03-T001.  
 **Read:** D22 §§12/17/23; D08 §§11–12; D16 freshness.  
 **Expected files:** web/native status, observation-time and evidence components.
@@ -372,6 +372,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Failed/latest check does not refresh observation age; held/unsupported/stale differ; provider accepted never means user read; unknown timestamps are labeled.
 
 **Verification/evidence:** Fixture-test each state and missing timestamp plus time boundary; assert exhaustive mapping and safe unknown-value handling without invented wire enums. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-21):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md)
 
 ### P02-S03-T002 — Implement exact price and signal presentation
 

@@ -401,6 +401,27 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S03-T001",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T008",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T001",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "7c87c0944a1e0227fa515eaaa7cb3e317d7034e4",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

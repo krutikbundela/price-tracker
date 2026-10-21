@@ -601,13 +601,15 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | P02-S02-T006 | BLOCKED | [P02-S02-T006](Implementation/Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md) |
 | P02-S02-T007 | BLOCKED | [P02-S02-T007](Implementation/Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md) |
 | P02-S02-T008 | BLOCKED | [P02-S02-T008](Implementation/Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md) |
-| P02-S03-T001 | NOT STARTED | NOT RUN |
+| P02-S03-T001 | BLOCKED | [P02-S03-T001](Implementation/Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md) |
 | P02-S03-T002 | NOT STARTED | NOT RUN |
 | P02-S03-T003 | NOT STARTED | NOT RUN |
 | P02-S03-T004 | NOT STARTED | NOT RUN |
 | P02-S03-T005 | NOT STARTED | NOT RUN |
 | P02-S03-T006 | NOT STARTED | NOT RUN |
 | P02-S03-T007 | NOT STARTED | NOT RUN |
+
+
 
 
 
@@ -645,3 +647,4 @@ Implementation contributions only; original acceptance and integrated release qu
 | P02-S02-T006 | web | PASS | [P02-S02-T006](Implementation/Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md) |
 | P02-S02-T007 | web | PASS | [P02-S02-T007](Implementation/Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md) |
 | P02-S02-T008 | web | PASS | [P02-S02-T008](Implementation/Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md) |
+| P02-S03-T001 | web | PASS | [P02-S03-T001](Implementation/Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md) |

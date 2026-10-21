@@ -13,8 +13,8 @@ P02 is assigned. Historical P00 15/22 and P01 21/21 evidence is preserved; main 
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 365 | 0 | 18 | 40 |
-| Sprints | 48 | 39 | 0 | 4 | 5 |
+| Atomic tasks | 423 | 364 | 0 | 19 | 40 |
+| Sprints | 48 | 38 | 0 | 5 | 5 |
 | Phases | 14 | 11 | 0 | 2 | 1 |
 
 ## 3. Phase ledger
@@ -50,7 +50,7 @@ P02 is assigned. Historical P00 15/22 and P01 21/21 evidence is preserved; main 
 | P01-S03 | Contracts, transports and verification | 7/7 | DONE | See owning task evidence |
 | P02-S01 | Tokens and theme adapters | 4/7 | BLOCKED | See owning task evidence |
 | P02-S02 | Controls, forms, layout and feedback | 0/8 | BLOCKED | See owning task evidence |
-| P02-S03 | Domain presentation and history foundations | 0/7 | NOT STARTED | See owning task evidence |
+| P02-S03 | Domain presentation and history foundations | 0/7 | BLOCKED | See owning task evidence |
 | P03-S01 | Registration and email-proof foundations | 0/8 | NOT STARTED | See owning task evidence |
 | P03-S02 | Sessions, transports and owner coordination | 0/8 | NOT STARTED | See owning task evidence |
 | P03-S03 | Recovery, sensitive actions and account shutdown | 0/8 | NOT STARTED | See owning task evidence |
@@ -119,6 +119,8 @@ The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.
 
 
 
+
+
 ## Current website-first scope
 
-P02-S02-T008 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.
+P02-S03-T001 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.

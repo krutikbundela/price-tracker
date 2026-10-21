@@ -5,6 +5,7 @@
 @import "./components/ui/fields.css";
 @import "./components/ui/dialog.css";
 @import "./components/ui/navigation.css";
+@import "./components/presentation/status.css";
 @theme inline {
   --color-*: initial;
   --color-canvas: var(--pt-color-background-page);
