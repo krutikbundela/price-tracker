@@ -523,3 +523,8 @@ The original authoring snapshot established no execution progress. Subsequent ac
 ## Website-first execution notes — 2026-10-10
 
 The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.
+
+
+## Web implementation integration — 2026-10-24
+
+The approved website-only milestone was verified and locally merged with --no-ff as 8b328da77105acfe2c3c26994c64eb01017912d0 from source 5fcc38c7cd115a999fb4a7c4f7cf966bbb3a9d3f into previous main 8bebaaf4d649b56a8682e93a6b531073f6a36d97. The trees match and the phase branch is retained. All16 selected web scopes have committed evidence; original P02 remains BLOCKED4/22 (17 BLOCKED,1 NOT STARTED). Native/full-browser/manual and live obligations remain open. This is an implementation milestone, not phase completion. [Integration evidence](Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md). Next assigned phase: P03-S01-T001 on phase/03-authentication-and-app-shell from updated main.

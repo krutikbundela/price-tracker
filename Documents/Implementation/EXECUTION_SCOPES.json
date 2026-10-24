@@ -565,5 +565,90 @@
       ]
     }
   ],
-  "milestones": []
+  "milestones": [
+    {
+      "id": "P02-web-foundations",
+      "phase": "P02",
+      "kind": "implementation",
+      "sourceRevision": "5fcc38c7cd115a999fb4a7c4f7cf966bbb3a9d3f",
+      "mainParent": "8bebaaf4d649b56a8682e93a6b531073f6a36d97",
+      "mergeRevision": "8b328da77105acfe2c3c26994c64eb01017912d0",
+      "evidence": "Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md",
+      "requiredScopes": [
+        {
+          "task": "P02-S01-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S01-T007",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T002",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T005",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T007",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T008",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T001",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T002",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T007",
+          "scope": "web"
+        }
+      ],
+      "phaseAcceptance": "OPEN",
+      "websiteQualification": "OPEN",
+      "liveReadiness": "OPEN",
+      "pending": [
+        "Native components/chart/runtime and signed-device obligations",
+        "Full D23 current/previous browser versions and real phone/Safari coverage",
+        "Windows Narrator and applicable VoiceOver/manual review",
+        "P00 source/mail/Telegram/independent-backup positive checks and later live qualification"
+      ]
+    }
+  ]
 }
