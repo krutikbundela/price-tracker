@@ -217,9 +217,9 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 | FR-CLIENT-001 | Included-flow parity on web and installed native Android; screen/journey coverage explicit | D23, D24; D26 §11; D31 §2,4.6 | P03–P11, P12 | UJ-022; D28 §14.2/14.3 all included user journeys; G31-06 (device) | [P00 contribution](#13-phase-00-execution-bindings-2026-10-08); integrated acceptance pending |
 | FR-CLIENT-002 | Owner dashboard summarizes real catalog/actionable states with truthful empty/stale/paused/delivery views | D23, D24; D26 §7–9 | P10, P11 | UJ-022; T28-OWN-01; D28 §14.1/14.2/14.3 dashboard state fixtures | TBD / none |
 | FR-CLIENT-003 | Backend-authoritative cross-client refresh; stale edits reject safely with reviewable conflict | D07; D25 §20; D26 §5,11 | P04, P09–P12 | UJ-008/023; T28-API-03; D28 §14 late-response/query/conflict; AS-012 | TBD / none |
-| FR-CLIENT-004 | Failed/unknown writes and cached reads retain truthful outcome, input and freshness; no unsafe replay | D07; D26 §5,11; D23, D24 | P03–P11, P12 | UJ-023; T28-API-03; T28-RENEW-05/06; D28 §14.1 network/lost-response | TBD / none |
+| FR-CLIENT-004 | Failed/unknown writes and cached reads retain truthful outcome, input and freshness; no unsafe replay | D07; D26 §5,11; D23, D24 | P03–P11, P12 | UJ-023; T28-API-03; T28-RENEW-05/06; D28 §14.1 network/lost-response | [P02 presentation contribution](Implementation/Evidence/P02/P02-S03-T007_Web_Component_Handoff.md); full integrated acceptance pending |
 | FR-CLIENT-005 | Owned timezone/notification preferences persist and control backend behavior consistently | D18 §9,18; D25 §5; D26 §6 | P09–P11 | UJ-018/023; T28-ALERT-08; T28-API-03; AS-012 | TBD / none |
-| FR-CLIENT-006 | Loading/empty/success/validation/error states usable with keyboard, assistive tech, scaling and small screens | D08, D21, D22, D23, D24 | P02–P12 | UJ-024; D28 §14.1/14.4 accessibility and actual matrix; G31-06 | TBD / none |
+| FR-CLIENT-006 | Loading/empty/success/validation/error states usable with keyboard, assistive tech, scaling and small screens | D08, D21, D22, D23, D24 | P02–P12 | UJ-024; D28 §14.1/14.4 accessibility and actual matrix; G31-06 | [P02 web contribution](Implementation/Evidence/P02/P02-S03-T006_Web_State_Coverage.md); native/full-browser/manual and feature acceptance pending |
 
 ### 4.10 Operator capabilities — 4 requirements
 
@@ -232,7 +232,7 @@ All 63 rows are Included. Initial task/evidence bindings are pending and all ver
 
 ## 5. Non-functional requirements matrix
 
-All 15 entries are Included with task bindings TBD, implementation NOT STARTED, verification NOT RUN and no evidence. Their checks cut across feature rows; they are not a final-phase substitute for secure/precise implementation.
+Authoring baseline: all15 entries were Included with task bindings TBD and implementation/verification unexecuted. Subsequent executed P00/P01/P02 contributions are bound below; no complete requirement is accepted from a narrower contribution. These checks cut across feature rows and are not a final-phase substitute for secure/precise implementation.
 
 | ID | Required quality outcome | Primary specifications | Planned phases | Planned verification and gate |
 |---|---|---|---|---|
@@ -579,3 +579,68 @@ These are accepted foundation contributions, not full NFR/FR, AS or G31 qualific
 | P01-S03-T007 | NFR-015; protocol/D32 record integrity | [G10 closeout](Implementation/Evidence/P01/P01-S03-T007_Records_Closeout.md): task/dependency/evidence/check/count/link audit and downstream handoff |
 
 P00 remains 15/22 accepted with six positive checks and closeout blocked. Full zero-cost capacity, live access, authentication, product semantics, alerts, signed client parity, production security and recovery are still governed by their owning phases and BLK-002–006. No foundation test changes those dispositions.
+
+## P02 requirement-to-check contributions
+
+Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact display, scope isolation and freshness contributions to FR-CLIENT-001/004, NFR-004/006/007/014, AS-003/006. Integrated feature/release acceptance remains open. Tests and limitations are in each actual evidence record.
+
+| Task | State | Evidence |
+|---|---|---|
+| P02-S01-T001 | DONE | [P02-S01-T001](Implementation/Evidence/P02/P02-S01-T001_Establish_The_Component_Execution_Baseline.md) |
+| P02-S01-T002 | DONE | [P02-S01-T002](Implementation/Evidence/P02/P02-S01-T002_Implement_Canonical_Typed_Token_Records.md) |
+| P02-S01-T003 | DONE | [P02-S01-T003](Implementation/Evidence/P02/P02-S01-T003_Generate_And_Verify_Web_Token_CSS.md) |
+| P02-S01-T004 | DONE | [P02-S01-T004](Implementation/Evidence/P02/P02-S01-T004_Implement_Web_Theme_Resolution_And_Semantic_Styling.md) |
+| P02-S01-T005 | BLOCKED | [P02-S01-T005](Implementation/Evidence/P02/P02-S01-T005_Implement_Native_Token_And_Theme_Adaptation.md) |
+| P02-S01-T006 | BLOCKED | [P02-S01-T006](Implementation/Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md) |
+| P02-S01-T007 | BLOCKED | [P02-S01-T007](Implementation/Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md) |
+| P02-S02-T001 | BLOCKED | [P02-S02-T001](Implementation/Evidence/P02/P02-S02-T001_Implement_Action_Controls_And_Safe_Links.md) |
+| P02-S02-T002 | BLOCKED | [P02-S02-T002](Implementation/Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md) |
+| P02-S02-T003 | BLOCKED | [P02-S02-T003](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md) |
+| P02-S02-T004 | BLOCKED | [P02-S02-T004](Implementation/Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md) |
+| P02-S02-T005 | BLOCKED | [P02-S02-T005](Implementation/Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md) |
+| P02-S02-T006 | BLOCKED | [P02-S02-T006](Implementation/Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md) |
+| P02-S02-T007 | BLOCKED | [P02-S02-T007](Implementation/Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md) |
+| P02-S02-T008 | BLOCKED | [P02-S02-T008](Implementation/Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md) |
+| P02-S03-T001 | BLOCKED | [P02-S03-T001](Implementation/Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md) |
+| P02-S03-T002 | BLOCKED | [P02-S03-T002](Implementation/Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md) |
+| P02-S03-T003 | BLOCKED | [P02-S03-T003](Implementation/Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md) |
+| P02-S03-T004 | BLOCKED | [P02-S03-T004](Implementation/Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md) |
+| P02-S03-T005 | NOT STARTED | NOT RUN |
+| P02-S03-T006 | BLOCKED | [P02-S03-T006](Implementation/Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md) |
+| P02-S03-T007 | BLOCKED | [P02-S03-T007](Implementation/Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md) |
+
+## P02 executed requirement contributions — 2026-10-24
+
+These bindings establish presentation contributions only. No complete product requirement, G31 gate, native parity, live capability or full website qualification is closed by them.
+
+| Requirement/scenario | Implemented task contribution | Actual checks/evidence | Remaining obligation |
+|---|---|---|---|
+| FR-CLIENT-006; NFR-009; UJ-024 | P02 token/theme, S02 controls, S03 exact presentations/history | [Integrated state/test inventory](Implementation/Evidence/P02/P02-S03-T006_Web_State_Coverage.md); [browser coverage](Implementation/Evidence/P02/P02-S03-T006_Browser_Coverage.md) | Full feature processes, native UI, D23 version/device matrix and human accessibility |
+| FR-CLIENT-004; NFR-004 | P02-S02-T007 scope/conflict/uncertain interfaces; S03 scoped history cleanup | [Generation tests](../tests/generation.test.ts), [scope interactions](../tests/e2e/components/scope.spec.ts), [chart races](../tests/e2e/components/history-chart.spec.ts) | Actual authentication, query/cache/transport fencing and complete owner/server isolation |
+| NFR-006; AS-003 | P02-S02-T004 exact INR helper/drafts; S03-T002 price/evidence; S03-T004 exact data alternative | [Portable money tests](../packages/contracts/tests/money.test.ts), [price cases](../tests/price-presentation.test.ts), [history plot cases](../tests/history-plot.test.ts) | Backend normalization, matching/comparison and authoritative history formulas |
+| NFR-007; AS-006 | P02-S03-T001 independent status/time; T002 dated-price meaning | [Status/time](../tests/status-time.test.ts), [price interactions](../tests/e2e/components/prices.spec.ts) | Genuine observations, approved cadence and target-host freshness measurements |
+| FR-CLIENT-001; NFR-014 | Shared token/scalar exports and web component consumers, unchanged compatible native foundation graph | P02 owning task evidence; [integrated gate](Implementation/Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md) | Complete cross-client journeys and supported signed-device/release compatibility |
+| NFR-015 | Original22-task ledger, scoped evidence/commit coverage and integration audit | P02-S03-T007 handoff; EXECUTION_SCOPES and phase-aware records auditor | All423 original tasks/requirements and mandatory release gates retain their evidence obligations |
+
+## Website-first scoped evidence
+
+Implementation contributions only; original acceptance and integrated release qualification remain separate. Scope dependencies are exact in EXECUTION_SCOPES; evidence describes actual checks and missing coverage.
+
+| Task | Scope | Result | Evidence |
+|---|---|---|---|
+| P02-S01-T006 | web | PASS | [P02-S01-T006](Implementation/Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md) |
+| P02-S01-T007 | web | PASS | [P02-S01-T007](Implementation/Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md) |
+| P02-S02-T001 | web | PASS | [P02-S02-T001](Implementation/Evidence/P02/P02-S02-T001_Implement_Action_Controls_And_Safe_Links.md) |
+| P02-S02-T002 | web | PASS | [P02-S02-T002](Implementation/Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md) |
+| P02-S02-T003 | web | PASS | [P02-S02-T003](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md) |
+| P02-S02-T004 | web | PASS | [P02-S02-T004](Implementation/Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md) |
+| P02-S02-T005 | web | PASS | [P02-S02-T005](Implementation/Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md) |
+| P02-S02-T006 | web | PASS | [P02-S02-T006](Implementation/Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md) |
+| P02-S02-T007 | web | PASS | [P02-S02-T007](Implementation/Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md) |
+| P02-S02-T008 | web | PASS | [P02-S02-T008](Implementation/Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md) |
+| P02-S03-T001 | web | PASS | [P02-S03-T001](Implementation/Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md) |
+| P02-S03-T002 | web | PASS | [P02-S03-T002](Implementation/Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md) |
+| P02-S03-T003 | web | PASS | [P02-S03-T003](Implementation/Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md) |
+| P02-S03-T004 | web | PASS | [P02-S03-T004](Implementation/Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md) |
+| P02-S03-T006 | web | PASS | [P02-S03-T006](Implementation/Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md) |
+| P02-S03-T007 | web | PASS | [P02-S03-T007](Implementation/Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md) |

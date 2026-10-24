@@ -69,3 +69,4 @@ traces/
 *.dmp
 *.dump.*
 *.backup.*
+**/dist-gallery/

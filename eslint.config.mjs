@@ -1,7 +1,15 @@
 import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/.expo/**', 'scripts/feasibility/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/dist-gallery/**',
+      '**/node_modules/**',
+      '**/.expo/**',
+      'scripts/feasibility/**',
+    ],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -18,4 +26,8 @@ export default tseslint.config(
     },
   },
   { files: ['**/*.cjs'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
+  {
+    files: ['apps/web/public/*.js'],
+    languageOptions: { globals: { window: 'readonly', document: 'readonly' } },
+  },
 );

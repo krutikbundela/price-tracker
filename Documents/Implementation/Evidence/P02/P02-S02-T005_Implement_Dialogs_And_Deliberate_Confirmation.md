@@ -1,0 +1,16 @@
+# P02-S02-T005 — Implement dialogs and deliberate confirmation
+
+Scope: web implementation; owner/date Codex, 2026-10-11. Reviewed parent: 2f9ed2f44ea39f3c02dc1191a08caaeda46942b7. Task/Scope trailers bind the committed implementation.
+
+Web implementation PASS. Added controlled Radix Dialog 1.2.0 and Alert Dialog 1.1.24 wrappers with explicit title/description, initial heading or least-destructive focus, Tab containment, Escape, and connected/visible fallback restoration when a trigger is removed. The optional generation guard lets the scope controller suppress stale restoration. Dialogs use a compiled scrim and reference-counted owned scroll-lock class; Radix Overlay is deliberately omitted because its RemoveScroll stylesheet violates enforcing CSP. No CSP allowance was broadened.
+
+Confirmation requires explicit activation. Pending and uncertain states block new confirmation while retaining cosmetic dismissal and parent-owned operation state; copy explicitly says dismissal does not cancel submitted work and uncertain outcomes require reconciliation. Confirmation admission/deduplication belongs to the surviving controller, demonstrated with an inert local intent guard. No sensitive authorization or backend cancellation is inferred from a dialog.
+
+Verification: strict root/web TypeScript, focused ESLint/Prettier, actual gallery build (199 modules), production build/exclusion (125 modules) and AST/emitted graph boundaries PASS. Full built-gallery Chromium suite PASS: 17 tests, one worker, run-owned loopback origin and denied API/provider egress. Three dialog scenarios cover focus containment, long scrollable content, Escape/restoration, removed trigger fallback, outside-click refusal for confirmation, one intent, pending/uncertain reopening and dismissal, both themes at 320px, and zero injected style elements/console CSP errors. Initial root-level aria-hidden assertion failed: installed aria-hidden 1.2.6 preserves live-region ancestors. Corrected the assertion to inspect the hidden background trigger using an explicitly hidden locator; all original focus checks remain. No component workaround weakened background hiding.
+
+Actual light/dark screenshots were inspected for wrapping and viewport bounds: [Light](P02-S02-T005_Light_320.png), [Dark](P02-S02-T005_Dark_320.png). Native Back/runtime, actual screen-reader review and the full D23 real-browser matrix remain pending. Chromium automation is not real-browser qualification. Previous unchanged foundation checks are reused; no emulator or live action occurred.
+
+Environment: project Node 24.21.0/pnpm 12.10.1, React 19.2.3, TypeScript 6.0.3, Vite 8.3.4, Playwright 1.64.0. Exact direct dependency additions only, one lockfile, strict peer installation; no forced peers or global tooling replacement. A transient Windows lockfile-open error during formatting was resolved by one bounded retry; the final formatted lockfile and builds passed.
+
+
+Overall task: BLOCKED; native implementation/runtime and/or full browser/manual qualification remain pending. This scoped PASS earns no original task acceptance and enables only the explicitly listed downstream web scope. No live provider, emulator or deployment effect occurred.

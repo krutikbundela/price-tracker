@@ -1,0 +1,12 @@
+.pt-field { display: flex; flex-direction: column; gap: var(--pt-layout-labelGap); min-inline-size: 0; }
+.pt-field > label { font-size: var(--pt-type-label-size); line-height: var(--pt-type-label-lineHeight); font-weight: var(--pt-type-label-weight); }
+.pt-input, .pt-field > select { inline-size: 100%; min-inline-size: 0; min-block-size: var(--pt-size-control-default); padding: var(--pt-space-3) var(--pt-space-4); border: var(--pt-border-width-default) solid var(--pt-color-border-control); border-radius: var(--pt-radius-control); color: var(--pt-color-text-primary); background: var(--pt-color-background-surface); }
+.pt-input[aria-invalid="true"], .pt-field > select[aria-invalid="true"] { border-color: var(--pt-color-status-error-border); border-width: var(--pt-border-width-emphasis); }
+.pt-field-help, .pt-field-error { margin: 0; font-size: var(--pt-type-meta-size); line-height: var(--pt-type-meta-lineHeight); }
+.pt-field-help { color: var(--pt-color-text-secondary); }
+.pt-field-error { color: var(--pt-color-status-error-foreground); }
+.pt-check-target { display: flex; align-items: center; flex-wrap: wrap; gap: var(--pt-layout-inlineGap); min-block-size: var(--pt-size-control-default); min-inline-size: var(--pt-size-target-minimum); cursor: pointer; }
+.pt-check-target > input { flex: 0 0 auto; appearance: auto; inline-size: var(--pt-size-indicator); block-size: var(--pt-size-indicator); accent-color: var(--pt-color-action-background); }
+.pt-check-target > span { flex: 1; min-inline-size: 0; }
+.pt-input:disabled, .pt-field > select:disabled { color: var(--pt-color-disabled-foreground); background: var(--pt-color-disabled-background); border-color: var(--pt-color-disabled-border); }
+@media (forced-colors: active) { .pt-input, .pt-field > select { border-color: ButtonText; } }

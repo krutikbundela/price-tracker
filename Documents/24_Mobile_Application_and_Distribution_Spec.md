@@ -298,6 +298,8 @@ Baseline alerts do not require Android notification permission, APNs credentials
 
 Theme is a separate device-local preference with `system`, `light`, and `dark` choices. Store only this nonsecret enum in a small namespaced preference adapter, separate from web's local theme key and from account settings. Native theme selection does not synchronize to web or imply catalog persistence.
 
+P02 implementation note (2026-10-10): the inert foundation uses AsyncStorage 2.2.0 from Expo 57's bundled dependency map, behind an injected enum-only adapter. Its current key is `pt.mobile.foundation.theme.v1`; development/production namespaces are separate explicit adapter choices, not authentication or database selectors. Writes are serialized; delayed initial reads cannot overwrite a newer local choice. Missing, invalid or failed reads resolve to System, and failed writes leave the in-memory choice usable. Numeric StyleSheet mappings, live OS intent, navigation colors, status-bar icon intent and safe-area-aware scrolling are implemented. Actual Android chrome, large text and TalkBack inspection remain pending at the user's direction; [T005 evidence](Implementation/Evidence/P02/P02-S01-T005_Implement_Native_Token_And_Theme_Adaptation.md) records the partial acceptance boundary. No credential storage or feature setting endpoint is established.
+
 ## 19. Query scheduling, budgets, and offline behavior
 
 Use document 07's query keys containing environment, authenticated owner, and generation where required. Public store-observation sharing on the backend does not make owner catalog responses public on the client. A query result with an older generation is discarded even if cancellation did not stop transmission.

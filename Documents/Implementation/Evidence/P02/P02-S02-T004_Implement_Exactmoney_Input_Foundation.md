@@ -1,0 +1,18 @@
+# P02-S02-T004 — Implement exact-money input foundation
+
+Scope: web implementation; owner/date Codex, 2026-10-11. Reviewed parent: 8698c1ca44812da433349491f3b28d4678add95a. Task/Scope trailers bind the committed implementation.
+
+Web/portable implementation PASS. Added explicit contract exports parseInrDraft, formatInrMinor, InrDraftResult and the single MINOR_MAXIMUM implementation constant used by the unchanged Minor bound (0–1,000,000,000,000). Added a controlled web MoneyInput that retains raw text with type=text/inputMode=decimal and makes no implicit conversion or request. The synthetic owner commits explicitly and holds the validated minor string separately.
+
+Grammar: ASCII ungrouped digits (leading zeros allowed) or strict Indian grouping, optional leading ₹ and boundary whitespace, at most two fractional digits. A single decimal digit pads exactly; more than two fails, including trailing zeros. Blank/currency-only/incomplete grouping or decimals preserve drafts without becoming zero. Signs, exponent notation, ambiguous separators, malformed grouping and overflow fail. Canonical digit length is checked before bounded BigInt validation; exact formatting uses integer quotient/remainder and digit grouping. Null/unknown cannot become zero. Target positivity remains feature-owned; source extraction uses D16's separately approved route grammar.
+
+Verification: three portable unit cases with independently expected tables PASS, including exact maximum/one-over, paise, leading zeros, grouping, partials, signs, exponent, excess precision, Indic digits and 10,000-digit refusal. Entire unit suite PASS: 14 files / 38 tests. Strict contract/web/root TypeScript and focused ESLint/Prettier PASS. Fourteen actual built-gallery Chromium tests PASS, including two new money scenarios proving unchanged raw text, explicit commit, preserved invalid drafts, blank versus zero and exact maximum display at 320px in both themes. Run-owned route guards deny API/provider dispatch under enforcing CSP.
+
+Actual gallery build PASS (142 modules), production build/exclusion PASS (125 modules). Boundary/inert-import checks PASS at 124 web/1359 prior Metro graph sources. Extended the actual emitted Node import guard to call both new helpers while connections/timers/fetch are denied; it passed. A dedicated serial native Jest consumer also passed the shared export with independently expected INR values and no fetch. This is lightweight native compatibility, not a native MoneyInput/device result. No new Metro export or Android runtime was run for this scope; its later shared-consumer gate remains open. No API, persisted type, endpoint, migration or provider behavior changed.
+
+Versions: Node 24.21.0, pnpm 12.10.1, TypeScript 6.0.3, React 19.2.3, Vite 8.3.4, Playwright 1.64.0, retained Expo 57.0.27/Jest 29.7.0. Serial builds and test suites, one browser worker, no emulator. Reused unchanged theme/production behavior evidence; current production artifact graph was rebuilt and checked.
+
+Visual review inspected actual 288px money-surface captures within the 320px page; exact maximum labels and descriptions wrap in both themes. [Light](P02-S02-T004_Light_320.png), [Dark](P02-S02-T004_Dark_320.png). Native field implementation, actual input methods, full D23 real-browser and manual accessibility qualification remain pending. No live price correctness or target-rule readiness is claimed.
+
+
+Overall task: BLOCKED; native implementation/runtime and/or full browser/manual qualification remain pending. This scoped PASS earns no original task acceptance and enables only the explicitly listed downstream web scope. No live provider, emulator or deployment effect occurred.

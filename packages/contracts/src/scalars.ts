@@ -17,11 +17,21 @@ export const text = (characters: number) =>
       'Invalid bounded text',
     );
 export const Id = z.uuid().refine((value) => value === value.toLowerCase());
-export const UInt = z.string().regex(/^(0|[1-9][0-9]*)$/);
+// Absolute end: `$` alone also matches immediately before a trailing newline.
+const uintPattern = /^(0|[1-9][0-9]*)(?![\s\S])/;
+export const UInt = z.string().regex(uintPattern);
 export const Revision = UInt.refine(
-  (value) => BigInt(value) > 0n && BigInt(value) <= 9223372036854775807n,
+  (value) =>
+    value.length <= 19 &&
+    uintPattern.test(value) &&
+    BigInt(value) > 0n &&
+    BigInt(value) <= 9223372036854775807n,
 );
-export const Minor = UInt.refine((value) => BigInt(value) <= 1000000000000n);
+export const MINOR_MAXIMUM = 1000000000000n;
+// Refinements may run after a continuable regex failure. Guard conversion explicitly.
+export const Minor = UInt.refine(
+  (value) => value.length <= 13 && uintPattern.test(value) && BigInt(value) <= MINOR_MAXIMUM,
+);
 export const Quantity = z
   .string()
   .regex(/^(0|[1-9][0-9]{0,17})(\.[0-9]{1,6})?$/)

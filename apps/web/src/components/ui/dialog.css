@@ -1,0 +1,51 @@
+.pt-dialog-scroll-lock {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.pt-dialog-layer {
+  --pt-dialog-inset: var(--pt-layout-pageInset-compact);
+  position: fixed;
+  inset: 0;
+  z-index: var(--pt-layer-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--pt-dialog-inset);
+  pointer-events: none;
+}
+.pt-dialog-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--pt-color-overlay-scrim);
+  pointer-events: auto;
+}
+.pt-dialog-content {
+  position: relative;
+  pointer-events: auto;
+  inline-size: 100%;
+  max-inline-size: var(--pt-layout-dialogMax);
+  max-block-size: calc(100dvh - var(--pt-dialog-inset) * 2);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: var(--pt-layout-cardPadding-default);
+  border: var(--pt-border-width-default) solid var(--pt-color-border-control);
+  border-radius: var(--pt-radius-dialog);
+  background: var(--pt-color-background-surface);
+  color: var(--pt-color-text-primary);
+  box-shadow: var(--pt-elevation-medium);
+}
+@media (min-width: 640px) {
+  .pt-dialog-layer {
+    --pt-dialog-inset: var(--pt-layout-pageInset-medium);
+  }
+}
+@media (min-width: 1024px) {
+  .pt-dialog-layer {
+    --pt-dialog-inset: var(--pt-layout-pageInset-wide);
+  }
+}
+@media (forced-colors: active) {
+  .pt-dialog-content {
+    border-color: CanvasText;
+  }
+}

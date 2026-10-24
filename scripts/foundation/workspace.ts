@@ -1,5 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { assertCssCurrent } from '../../packages/design-tokens/scripts/generate.js';
 
 const projects = ['contracts', 'design-tokens', 'api-client', 'server', 'test-support'];
 export function runNode(file: string, args: string[], cwd = process.cwd()): void {
@@ -9,6 +11,8 @@ export function runNode(file: string, args: string[], cwd = process.cwd()): void
 
 const command = process.argv[2];
 if (command !== 'build' && command !== 'typecheck') throw new Error('Expected build or typecheck');
+// Read-only validation: neither building nor typechecking silently repairs token drift.
+assertCssCurrent(readFileSync('packages/design-tokens/src/web.css', 'utf8'));
 for (const name of projects) {
   runNode('node_modules/typescript/lib/tsc.js', ['-p', 'packages/' + name]);
 }

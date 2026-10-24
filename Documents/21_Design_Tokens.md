@@ -436,6 +436,8 @@ Do not expose token version as an account credential, API permission, or source-
 
 Document-authoring checks: token naming and references inspected; opaque contrast minima calculated locally using the listed values. These checks are separate from implementation acceptance, which is **NOT RUN**.
 
+That table is the authoring baseline. Subsequent canonical-token/web-theme and scoped component checks are recorded in the [P02 phase](Implementation/Phase_02_Design_System_and_Shared_Components.md) and [web state inventory](Implementation/Evidence/P02/P02-S03-T006_Web_State_Coverage.md). Native runtime, full browser/version and manual checks remain open; scoped web results do not qualify the full matrix below.
+
 | Gate | Required evidence | Status |
 |---|---|---|
 | Canonical generation | Re-running generation produces no difference; all aliases resolve, units are correct, both theme key sets match | NOT RUN |

@@ -12,7 +12,7 @@
     "scripts/database/**/*.ts",
     "tests/**/*.ts",
     "vitest*.ts",
-    "playwright.config.ts",
+    "playwright*.config.ts",
     "packages/*/tests/**/*.ts"
   ]
 }

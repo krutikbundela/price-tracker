@@ -127,6 +127,8 @@ Use React Hook Form with Zod and compatible resolvers. Server validation remains
 
 Use Recharts for browser charts. Keep `react-is` aligned with the installed React version as the maintainer recommends. Chart data comes from backend-defined aggregation; tooltips must expose time, currency, source, and gaps. [S13]
 
+P02-S03-T004 installs Recharts **3.10.1** and `react-is` **19.2.3** only in the web package. Its Redux Toolkit **2.13.0** transitive dependency needs the reviewed declaration-only patch in `apps/web/patches/`, recorded by pnpm's `patchedDependencies` and lockfile. Three optional-property declarations in each ESM/CommonJS type entry are corrected for the strict exact-optional compiler; runtime JavaScript is unchanged. Application compiler flags and dependency families are unchanged. Redux is internal to Recharts; it is not an application state store. Remove the patch only after an approved compatible dependency change passes strict compilation and the chart gate. See DEC-031 and the owning task evidence.
+
 ## 5. Native application and distribution
 
 Use Expo SDK 57 with Expo Router and native React Native components. Expo is the development framework; paid Expo Application Services are not a required runtime or build dependency. Local compilation uses installed Android tooling or Xcode. Release signing must be configured separately from a successful debug build. [S05, S14]
@@ -402,3 +404,7 @@ Where a source uses a moving `latest` documentation URL, freeze the actual insta
 The exact selected matrix is recorded in [P01-S01-T002](Implementation/Evidence/P01/P01-S01-T002_Toolchain_Matrix.md); manifests/lockfile own installed resolutions. Node 24.21.0 and pnpm 12.10.1 are project-scoped. TypeScript 6.0.3 matches the lint integration; Expo 57.0.27/RN 0.86.3/React and renderer 19.2.3 remain a unit. Optional server-component tooling is excluded. Installation and consumer builds remain separately accepted tasks.
 
 Execution verification, 2026-10-10: frozen installation, actual emitted Node consumers, Vite production build, Metro Android export and Expo compatibility passed; [integrated evidence](Implementation/Evidence/P01/P01-S03-T006_Foundation_Gate.md) records scope and exact checks. Portable PostgreSQL 18.6 is the verified Windows local test provider. No global tool replacement, signed native distribution or production deployment is established.
+
+## P02 web form dependencies — 2026-10-11
+
+The web package now pins React Hook Form 7.89.0, @hookform/resolvers 5.9.1 and the existing Zod 4.6.5. Strict peer installation and a repeated frozen-lockfile install passed without forced peers. Installed metadata admits React 19 for Hook Form, Hook Form ^7.55.0 and Zod ^4 for the resolver. Controlled field consumers passed the actual gallery build and browser tests; production graphs exclude these synthetic examples. [Task evidence](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md) records exact checks and limits. No native pin or framework family changed.

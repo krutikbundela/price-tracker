@@ -9,9 +9,11 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./web.css": "./src/web.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "src/web.css"
   ]
 }

@@ -6,7 +6,7 @@
 |---|---|
 | Version | 1.0.0 |
 | Date | 2026-10-02 |
-| Status | Proposed component contracts; application, browser and device acceptance NOT RUN |
+| Status | Component contracts; scoped web implementation underway in P02; complete browser/device acceptance remains open |
 | Intended location | `Documents/22_Component_Documentation.md` |
 | Web | React; semantic HTML and approved Radix primitives; Tailwind semantic tokens; Recharts |
 | Mobile | React Native controls and StyleSheet; native navigation/modal behavior; react-native-svg |
@@ -201,6 +201,8 @@ Registration verification completion leads to normal sign-in under document 19; 
 
 `MoneyInput` accepts a raw editing string, the fixed contract currency, label, helper/error, and change callback. It is an input adapter, not a floating-point calculator. Target amounts remain strings until converted by the contract-owned exact minor-unit parser.
 
+The web adapter now names its controlled props `rawText`, `onRawTextChange` and `currency: "INR"`. It uses a text input with a decimal keyboard hint and performs no conversion on change. The owning controller explicitly calls `parseInrDraft` on commit, keeps the validated minor string separate, and uses `formatInrMinor` for exact read-only display. [P02 evidence](Implementation/Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md) covers web/portable checks; the native field/runtime and full browser/manual matrix remain open.
+
 | Case | Required behavior |
 |---|---|
 | Empty or partially entered value | Preserve editing state; validate on commit |
@@ -221,6 +223,10 @@ Formatting runs after valid conversion, not on every keystroke if it disrupts ca
 The feature adapter maps validated domain outcomes into document 21's status families. An unmapped new wire state uses a conservative unavailable label and contract failure handling; it never falls through to green success. Do not create a single local `ProductStatus` that overwrites freshness, availability, matching, collection and alert readiness.
 
 Stable badges are not live regions. Significant changes can be announced by the page/controller once with sufficient context. A “Provider accepted” badge preserves the provider name; it does not become “Delivered/read.” An old price may be visible as historical evidence alongside stale and failed-check labels, without becoming current again.
+
+P02-S03-T001 web implementation: `components/presentation/Status.tsx` provides the noninteractive `StatusBadge`, dimension-typed `DomainStatusBadge`, `ObservationTime` and `ObservationTimes`. Feature adapters validate their own DTOs and map independent dimensions; the local permission/quality/freshness vocabulary is not an endpoint schema. `resolveStatus` fails conservatively on unrecognized state values and inherited properties. Provider acceptance names the supplied bounded provider and explicitly leaves receipt/reading unconfirmed. No stable badge announces itself.
+
+Observation time retains the original validated Instant and an explicit timezone. Missing/invalid timestamps say “Time unknown”; an invalid requested timezone falls back explicitly to UTC. Optional age uses only a controller-injected reference snapshot, with future/unknown-clock labels. These primitives run no timers, fetches or freshness calculations. `ObservationTimes` labels the last priced observation separately from the latest attempt; availability-only evidence must not be passed as a new priced observation. Native counterparts and integrated real-data adapters remain in their owning scopes.
 
 ## 13. Dialogs, sheets and destructive confirmation
 
@@ -309,6 +315,12 @@ Open-store navigation is explicit and separate from attaching/tracking. Candidat
 
 The feature mapper can format trusted UTC times for the user's chosen timezone and provide accessible absolute detail beside optional relative text. Do not make evidence metadata invisible in a tiny tooltip. Source-use revocation or correction can make data unavailable/invalidated; respect the backend result and remove retained UI content when required by policy.
 
+P02-S03-T002 web implementation uses local presentation interfaces in `components/presentation/price-model.ts` and `Price.tsx`. They add no endpoint schemas. Feature adapters map validated D26 results and source-use permission into these bounded models. Current and last-known amounts remain distinct; malformed, revoked or contradictory current snapshots render unavailable. Backend response time is shown separately, with expiry equality refused for a claimed current snapshot. Generic zero formatting does not enable the currently disabled free-product profile.
+
+`PriceEvidence` preserves priced-observation, source-quote, latest-attempt and availability-observation times independently. Known zero fees, unknown fees and not-applicable components differ. Offers show conditions, eligibility, expiry uncertainty and stacking information separately; they never reduce the displayed unconditional amount. Reference MRP supplies no savings/baseline claim. No fee sum, ranking, current-fact selection or freshness-lifetime formula is calculated in these components.
+
+This priced-evidence view refuses revoked, invalidated, availability-only and unknown-quality inputs. Availability-only facts belong in the independent availability/status presentation; they cannot be relabeled as priced observations. Held candidate evidence remains explicitly held and cannot become a current price.
+
 ## 18. Comparison and buying-signal presentation
 
 `ComparisonPanel` receives the backend-qualified ranking and excluded entries with reasons. It renders `ListingCard`, `PriceDisplay` and evidence, including ties and partial coverage. It must not select the cheapest raw numeric amount across incompatible variants, currencies or bases.
@@ -316,6 +328,10 @@ The feature mapper can format trusted UTC times for the user's chosen timezone a
 The dashboard/product summary can use document 17's lowest eligible candidate. Alert activity uses document 18's qualifying-rule candidate and frozen evidence. They can differ; do not replace an alert's recorded candidate with today's dashboard minimum.
 
 `BuyingSignalPanel` receives the server's readiness/result, effective historical window, baseline/statistic, comparison basis and explanation. It renders eligible below-baseline, insufficient history or unavailable states without recalculation. A lack of history is not a neutral score that looks measured. No “Buy now guaranteed,” future-price prediction or universal “lowest ever” label.
+
+The P02 web panel preserves the backend status, baseline readiness, exact current/baseline values, requested/effective windows, support counts, threshold, formula version and authored limitations. A nonready baseline is not displayed as a measured amount; invalid/revoked input is unavailable. Presentation validation refuses missing required ready-result evidence but does not calculate weighted medians, coverage qualification, percentage comparisons or recommendations. Integrated endpoint adapters and native parity remain later scoped work.
+
+Support durations use exact integer display formatting into days/hours/minutes/seconds/milliseconds. This formatting does not determine readiness. Raw counts, statistic and formula version remain available in the keyboard-operable Calculation evidence disclosure; ordinary labels describe the assessment rather than application internals.
 
 Show excluded listings and their exact reasons near the comparison. If nothing qualifies, use “No comparable current price” with relevant correction actions. An attractive green amount cannot suppress a mismatch, unknown mandatory fee or invalid evidence condition.
 
@@ -358,6 +374,20 @@ Render aggregation metadata faithfully: if a bin has minimum/maximum/coverage or
 Web uses the approved Recharts wrapper; native uses its own SVG renderer. UI rendering may use plotting coordinates derived from validated amounts, but comparisons, thresholds and reported statistics continue to use exact backend values. Document 17's series/output bounds apply; do not implement an unbounded table by extracting every historical observation into memory.
 
 Chart selections reset when the underlying item/owner scope changes. Ordinary data refresh preserves a valid selection without swapping series colors. Loading/error layers cannot overlay the next product's chart with the previous product's private tooltip.
+
+P02-S03-T003 web implementation provides local bounded models and selection helpers under `components/charts/`, plus controlled `HistoryControls`. These are not endpoint schemas or an ownership check. Feature adapters must supply authorized D26 results and an active private-generation context. A frame has one basis/currency/purchase context and one selected identity segment per distinct target. Different intended identities, profiles or contexts are refused rather than merged; unavailable source-use permission cannot retain priced facts.
+
+Validation enforces eight series, 366 elapsed days, 500 raw observations per page, 500 gap summaries and 1,000 aggregate bins total. Raw nullable/excluded facts, gap truncation, snapshot-wide summaries, empty bins, canonical UTC bucket boundaries, actual extrema and boundary support remain explicit. Boundary support does not become a new observation. Consistency checks do not compute a baseline, qualification or replacement summary from the current page.
+
+Controls preserve caller-owned drafts, interpret range fields explicitly as UTC, and emit deliberate read intents without fetching. Raw intents use the documented 100-row default; aggregate intents omit raw cursor/limit fields. Explicit intervals exceeding 1,000 bins across all selected targets are refused, while `auto` remains a backend choice. Pagination is bound by the caller to the displayed response scope, independently of dirty draft fields. Stable slot reconciliation preserves remaining target identities across reorder/refresh; selection stores identifiers, resolves against current facts, and resets across item, generation, basis or identity replacement. The synthetic gallery demonstrates epoch/lease-fenced late callbacks; actual auth/query integration remains P03/P08/P10.
+
+P02-S03-T004 web composition accepts a loading/error/ready `HistoryFrame`, an independently supplied expected item/identity/private-generation context, controlled presentation state, timezone and selection/read-retry callbacks. Tag a response with its generation when dispatching the read; never attach the current generation to an old response. An invalid or mismatched frame renders a safe error with no previous table, plot or selected detail. Feature composition must also guard callbacks against its current lease and request epoch.
+
+`PriceHistoryChart` lazy-loads the Recharts-only `HistoryPlot` module when monetary observations exist. Raw lines are linear, split at every reported gap and nonpriced/excluded event, and never animated. Incomplete gap metadata disables every connecting line. Aggregates show only supplied extrema/last observations at their original times, with no bin-midpoint observations or connecting line. Boundary support is disclosed separately. Numeric axis coordinates and abbreviated tick labels are rendering aids; the table and persistent selected-fact region retain exact minor-unit amounts and absolute times. No baseline overlay is invented when a baseline has not been supplied.
+
+The decorative SVG is hidden from assistive technology and its library keyboard layer is disabled deliberately: labelled native legend buttons and bounded HTML inspection buttons expose the same facts through keyboard/touch, without hover or tiny SVG targets. Eight canonical marker shapes and dash patterns retain stable slots. Selecting a coincident source draws it last with the governed emphasis. Data-table scrolling is contained in a labelled focusable region; the rest of the component reflows. A failed lazy renderer leaves the exact data alternative usable. Human assistive-technology and full browser qualification remain separate requirements.
+
+Implementation references: [Recharts Line](https://recharts.github.io/en-US/api/Line/), [ResponsiveContainer](https://recharts.github.io/api/ResponsiveContainer/), and [maintainer accessibility guidance](https://github.com/recharts/recharts/blob/main/storybook/stories/API/Accessibility.mdx). Pinned-package declarations, actual browser rendering and the task evidence establish the tested scope.
 
 ## 22. Alert forms and rule cards
 
@@ -502,6 +532,8 @@ Generate fixture view models through reviewed adapter tests once DTO contracts e
 
 All implementation acceptance below is **NOT RUN**. Authoring checks establish document consistency only.
 
+This is the authoring baseline; current scoped web execution is mapped in the [implemented state inventory](Implementation/Evidence/P02/P02-S03-T006_Web_State_Coverage.md) and owning P02 evidence. Native, full-browser/manual and integrated feature obligations remain open. The table's complete acceptance is not established by those presentation checks.
+
 | Check | Required evidence | Status |
 |---|---|---|
 | Basic control operation | One effect for click/Enter/Space/native activation; duplicate form submission guarded; focus retained appropriately | NOT RUN |
@@ -554,4 +586,16 @@ Checked on 2026-10-02. Sources inform platform behavior and accessibility patter
 | S08 | [WAI switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) | Stable label and binary state |
 | S09 | [W3C accessible authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html) | Assisted credential/code entry |
 | S10 | [React Native TextInput](https://reactnative.dev/docs/textinput) | Native autofill/input properties; verify pinned runtime |
+
+## Website-first implementation coverage — 2026-10-11
+
+The primitive gate scans both themes and open/default/error states without axe exclusions. Notices use a generic wrapper with an appropriate status/alert/complementary role; nonmodal menu portals include a labeled region. Automated scans leave inconclusive findings for manual review. [Browser/accessibility coverage](Implementation/Evidence/P02/P02-S02-T008_Browser_Coverage.md) and the [Narrator procedure](Implementation/Evidence/P02/P02-S02-T008_Manual_Web_Review_Procedure.md) distinguish implementation checks from qualification.
+
+`OwnerGenerationBoundary` consumes an injected coordinator, remounts the entire private subtree on generation replacement, and removes it for signed-out state. Capture a lease before work; apply `lease.guard` to each final state/cache/navigation continuation and use its AbortSignal for cancellable reads. A guard around an asynchronous function's initial call cannot guard later writes inside that function; each continuation must check again. `Dialog.canRestoreFocus` takes `lease.isCurrent`. Controllers own cache disposal, auth transitions and destination focus. Scope utilities do not authenticate identities or prove server cancellation. `SafeFailurePanel` uses authored enum copy; conflict summaries exclude credentials/proofs; uncertain-write feedback exposes reconciliation only. [Scope evidence](Implementation/Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md) records the synthetic races and limitations.
+
+Web `Tabs` takes stable IDs, a controlled selected ID, labeled panel records and selection intents; manual activation is fixed. Inactive panel contents unmount and programmatic panel changes restore focus to the new tab when needed. `ActionMenu` uses controlled nonmodal Radix dismissal, labeled actions and stable-ID intents; destructive intent must enter the owning confirmation/proof controller. `PaginationControls` takes a current-scope label, pending state and opaque next cursor; optional previous navigation must be supplied by an existing controller history, with no invented total/page number. [Navigation evidence](Implementation/Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md) owns actual coverage.
+
+Web dialogs use the pinned Radix Content/Alert Content behavior with compiled application scrim and scroll-lock styling. Controllers supply a valid fallback focus ref and may supply a generation guard for restoration. Pending/uncertain operation state survives presentation dismissal in the owning controller; an uncertain operation cannot be confirmed again. [Dialog evidence](Implementation/Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md) records automated web coverage; native and manual qualification remain open.
+
+Web action controls/safe links, layout/feedback and controlled fields/RHF adapters are implemented under their original P02 tasks. Named props remain presentation contracts. Field adapters forward values, blur and actual focus refs through one useController registration; absent errors remain absent. Form controllers own validation, submission guards, snapshots and dirty-refresh policy. No authentication flow or endpoint is introduced by the synthetic examples. See the [field evidence](Implementation/Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md), owning phase records and approved execution overlay for actual coverage; native, real-browser, manual and integrated acceptance remain separate.
 

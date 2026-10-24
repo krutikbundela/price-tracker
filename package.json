@@ -29,9 +29,18 @@
     "db:test:provision": "tsx scripts/database/commands.ts provision",
     "db:test:cleanup": "tsx scripts/database/commands.ts cleanup",
     "verify:checks": "tsx scripts/foundation/check-integrity.ts",
-    "verify:foundation": "pnpm check:static && pnpm test:unit && pnpm test:integration && pnpm test:mobile && pnpm test:web-e2e && pnpm verify:checks && pnpm verify:records"
+    "verify:foundation": "pnpm check:static && pnpm test:unit && pnpm test:integration && pnpm test:mobile && pnpm test:web-e2e && pnpm verify:checks && pnpm verify:records",
+    "tokens:generate": "tsx scripts/foundation/tokens.ts generate",
+    "tokens:check": "tsx scripts/foundation/tokens.ts check",
+    "dev:gallery:web": "pnpm --filter @price-tracker/web exec vite --config vite.gallery.config.ts --mode gallery --open /gallery.html",
+    "build:gallery:web": "pnpm --filter @price-tracker/web exec vite build --config vite.gallery.config.ts --mode gallery && tsx scripts/foundation/web-artifacts.ts gallery",
+    "build:web": "pnpm tokens:check && pnpm --filter @price-tracker/web exec vite build && tsx scripts/foundation/web-artifacts.ts",
+    "test:components:web": "playwright test --config playwright.gallery.config.ts",
+    "verify:web": "tsx scripts/foundation/web-gate.ts",
+    "verify:design-system": "tsx scripts/foundation/design-system.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
     "typescript": "6.0.3",
     "@types/node": "24.19.1",
     "@types/react": "19.2.18",

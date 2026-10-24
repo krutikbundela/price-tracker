@@ -1,0 +1,62 @@
+diff --git a/dist/index.d.mts b/dist/index.d.mts
+index e65ed1e5ff70a7ff64cec2576e370737b3b629f2..dedc1d9ad92c3164385e4ba126e46ac49047c66f 100644
+--- a/dist/index.d.mts
++++ b/dist/index.d.mts
+@@ -794,7 +794,7 @@ interface SerializedError {
+   name?: string;
+   message?: string;
+   stack?: string;
+-  code?: string;
++  code?: string | undefined;
+ }
+ declare class RejectWithValue<Payload, RejectedMeta> {
+   readonly payload: Payload;
+@@ -817,7 +817,7 @@ declare class FulfillWithMeta<Payload, FulfilledMeta> {
+ declare const miniSerializeError: (value: any) => SerializedError;
+ type AsyncThunkConfig = {
+   state?: unknown;
+-  dispatch?: ThunkDispatch$1<unknown, unknown, UnknownAction>;
++  dispatch?: ThunkDispatch$1<unknown, unknown, UnknownAction> | undefined;
+   extra?: unknown;
+   rejectValue?: unknown;
+   serializedErrorType?: unknown;
+@@ -1683,7 +1683,7 @@ type AsyncThunkSliceReducerDefinition<State, ThunkArg extends any, Returned = un
+ /**
+  * Providing these as part of the config would cause circular types, so we disallow passing them
+  */
+-type PreventCircular<ThunkApiConfig> = { [K in keyof ThunkApiConfig]: K extends 'state' | 'dispatch' ? never : ThunkApiConfig[K]; };
++type PreventCircular<ThunkApiConfig> = { [K in keyof ThunkApiConfig]: K extends 'state' | 'dispatch' ? undefined : ThunkApiConfig[K]; };
+ interface AsyncThunkCreator<State, CurriedThunkApiConfig extends PreventCircular<AsyncThunkConfig> = PreventCircular<AsyncThunkConfig>> {
+   <Returned, ThunkArg = void>(payloadCreator: AsyncThunkPayloadCreator<Returned, ThunkArg, CurriedThunkApiConfig>, config?: AsyncThunkSliceReducerConfig<State, ThunkArg, Returned, CurriedThunkApiConfig>): AsyncThunkSliceReducerDefinition<State, ThunkArg, Returned, CurriedThunkApiConfig>;
+   <Returned, ThunkArg, ThunkApiConfig extends PreventCircular<AsyncThunkConfig> = {}>(payloadCreator: AsyncThunkPayloadCreator<Returned, ThunkArg, ThunkApiConfig>, config?: AsyncThunkSliceReducerConfig<State, ThunkArg, Returned, ThunkApiConfig>): AsyncThunkSliceReducerDefinition<State, ThunkArg, Returned, ThunkApiConfig>;
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index e65ed1e5ff70a7ff64cec2576e370737b3b629f2..dedc1d9ad92c3164385e4ba126e46ac49047c66f 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -794,7 +794,7 @@ interface SerializedError {
+   name?: string;
+   message?: string;
+   stack?: string;
+-  code?: string;
++  code?: string | undefined;
+ }
+ declare class RejectWithValue<Payload, RejectedMeta> {
+   readonly payload: Payload;
+@@ -817,7 +817,7 @@ declare class FulfillWithMeta<Payload, FulfilledMeta> {
+ declare const miniSerializeError: (value: any) => SerializedError;
+ type AsyncThunkConfig = {
+   state?: unknown;
+-  dispatch?: ThunkDispatch$1<unknown, unknown, UnknownAction>;
++  dispatch?: ThunkDispatch$1<unknown, unknown, UnknownAction> | undefined;
+   extra?: unknown;
+   rejectValue?: unknown;
+   serializedErrorType?: unknown;
+@@ -1683,7 +1683,7 @@ type AsyncThunkSliceReducerDefinition<State, ThunkArg extends any, Returned = un
+ /**
+  * Providing these as part of the config would cause circular types, so we disallow passing them
+  */
+-type PreventCircular<ThunkApiConfig> = { [K in keyof ThunkApiConfig]: K extends 'state' | 'dispatch' ? never : ThunkApiConfig[K]; };
++type PreventCircular<ThunkApiConfig> = { [K in keyof ThunkApiConfig]: K extends 'state' | 'dispatch' ? undefined : ThunkApiConfig[K]; };
+ interface AsyncThunkCreator<State, CurriedThunkApiConfig extends PreventCircular<AsyncThunkConfig> = PreventCircular<AsyncThunkConfig>> {
+   <Returned, ThunkArg = void>(payloadCreator: AsyncThunkPayloadCreator<Returned, ThunkArg, CurriedThunkApiConfig>, config?: AsyncThunkSliceReducerConfig<State, ThunkArg, Returned, CurriedThunkApiConfig>): AsyncThunkSliceReducerDefinition<State, ThunkArg, Returned, CurriedThunkApiConfig>;
+   <Returned, ThunkArg, ThunkApiConfig extends PreventCircular<AsyncThunkConfig> = {}>(payloadCreator: AsyncThunkPayloadCreator<Returned, ThunkArg, ThunkApiConfig>, config?: AsyncThunkSliceReducerConfig<State, ThunkArg, Returned, ThunkApiConfig>): AsyncThunkSliceReducerDefinition<State, ThunkArg, Returned, ThunkApiConfig>;

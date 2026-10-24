@@ -1,0 +1,42 @@
+@import "tailwindcss" source(".");
+@import "@price-tracker/design-tokens/web.css";
+@import "./components/ui/controls.css";
+@import "./components/layout/layout.css";
+@import "./components/ui/fields.css";
+@import "./components/ui/dialog.css";
+@import "./components/ui/navigation.css";
+@import "./components/presentation/status.css";
+@import "./components/charts/history.css";
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--pt-color-background-page);
+  --color-surface: var(--pt-color-background-surface);
+  --color-raised: var(--pt-color-background-raised);
+  --color-content: var(--pt-color-text-primary);
+  --color-secondary: var(--pt-color-text-secondary);
+  --color-tertiary: var(--pt-color-text-tertiary);
+  --color-action: var(--pt-color-action-background);
+  --color-on-action: var(--pt-color-action-foreground);
+  --color-link: var(--pt-color-link);
+  --color-focus: var(--pt-color-focus);
+  --color-control: var(--pt-color-border-control);
+  --color-selected: var(--pt-color-selection-background);
+  --color-on-selected: var(--pt-color-selection-foreground);
+  --font-sans: var(--pt-font-sans);
+  --font-mono: var(--pt-font-code);
+}
+:root { font-family: var(--pt-font-sans); color: var(--pt-color-text-primary); background: var(--pt-color-background-page); }
+body { margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+main { max-width: var(--pt-layout-readingMax); margin-inline: auto; padding: var(--pt-layout-pageInset-compact); overflow-wrap: anywhere; }
+h1 { font-size: var(--pt-type-page-size); line-height: var(--pt-type-page-lineHeight); font-weight: var(--pt-type-page-weight); }
+p { font-size: var(--pt-type-body-size); line-height: var(--pt-type-body-lineHeight); margin-block: var(--pt-space-4); }
+select, button, input, textarea { font: inherit; color: inherit; }
+select { min-block-size: var(--pt-size-control-default); border: var(--pt-border-width-default) solid var(--pt-color-border-control); border-radius: var(--pt-radius-control); background: var(--pt-color-background-surface); padding: var(--pt-space-2) var(--pt-space-4); max-inline-size: 100%; }
+.theme-preference { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pt-layout-inlineGap); margin-block: var(--pt-space-6); }
+:focus-visible { outline: var(--pt-focus-width) solid var(--pt-focus-color); outline-offset: var(--pt-focus-offset); }
+a { color: var(--pt-color-link); text-decoration: underline; }
+@media (min-width: 640px) { main { padding: var(--pt-layout-pageInset-medium); } }
+@media (min-width: 1024px) { main { padding: var(--pt-layout-pageInset-wide); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { :focus-visible { outline-color: Highlight; } select { border-color: ButtonText; } }

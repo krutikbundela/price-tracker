@@ -17,6 +17,16 @@ import { parseJson } from '../src/json.js';
 import { openapi } from '../src/openapi.js';
 
 describe('D25/D26 portable foundation', () => {
+  it('rejects malformed and oversized numeric strings without throwing during refinements', () => {
+    for (const value of ['1.00', '1e3', '+1', '-1', '', '01', '1\n', '0\r\n', '9'.repeat(10000)]) {
+      for (const scalar of [Minor, Revision]) {
+        expect(() => scalar.safeParse(value)).not.toThrow();
+        expect(scalar.safeParse(value).success).toBe(false);
+      }
+    }
+    expect(UInt.safeParse('1\n').success).toBe(false);
+    expect(UInt.safeParse('0\r\n').success).toBe(false);
+  });
   it.each(['01', '-1', '1e3', '1.0', '+1', ''])('rejects noncanonical integer %s', (value) =>
     expect(UInt.safeParse(value).success).toBe(false),
   );

@@ -1,0 +1,34 @@
+.pt-action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pt-layout-inlineGap);
+  min-block-size: var(--pt-size-control-default);
+  min-inline-size: var(--pt-size-target-minimum);
+  max-inline-size: 100%;
+  padding: var(--pt-layout-controlPaddingBlock) var(--pt-layout-controlPaddingInline);
+  border: var(--pt-border-width-default) solid var(--pt-color-border-control);
+  border-radius: var(--pt-radius-control);
+  font-weight: var(--pt-font-weight-semibold);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.pt-action[data-variant="primary"] { color: var(--pt-color-action-foreground); background: var(--pt-color-action-background); border-color: var(--pt-color-action-background); }
+.pt-action[data-variant="primary"]:hover { background: var(--pt-color-action-hover); }
+.pt-action[data-variant="primary"]:active { background: var(--pt-color-action-pressed); }
+.pt-action[data-variant="destructive"] { color: var(--pt-color-destructive-foreground); background: var(--pt-color-destructive-background); border-color: var(--pt-color-destructive-background); }
+.pt-action[data-variant="destructive"]:hover { background: var(--pt-color-destructive-hover); }
+.pt-action[data-variant="destructive"]:active { background: var(--pt-color-destructive-pressed); }
+.pt-action[data-variant="secondary"] { color: var(--pt-color-text-primary); background: var(--pt-color-background-surface); }
+.pt-action[data-variant="subtle"] { color: var(--pt-color-link); background: transparent; border-color: transparent; }
+.pt-action[data-variant="secondary"]:hover, .pt-action[data-variant="subtle"]:hover { background: var(--pt-color-background-raised); }
+.pt-action[data-size="compact"] { min-block-size: var(--pt-size-target-minimum); padding-block: var(--pt-space-2); }
+.pt-action:disabled, .pt-action[aria-disabled="true"] { color: var(--pt-color-disabled-foreground); background: var(--pt-color-disabled-background); border-color: var(--pt-color-disabled-border); cursor: default; }
+.pt-action-progress { font-weight: var(--pt-font-weight-regular); }
+.pt-icon-action { min-inline-size: var(--pt-size-control-default); padding: var(--pt-space-3); }
+@media (pointer: coarse) { .pt-action { min-block-size: var(--pt-size-control-default); min-inline-size: var(--pt-size-control-default); } }
+@media (forced-colors: active) {
+  .pt-action { border-color: ButtonText; }
+  .pt-action:disabled, .pt-action[aria-disabled="true"] { color: GrayText; border-color: GrayText; }
+}

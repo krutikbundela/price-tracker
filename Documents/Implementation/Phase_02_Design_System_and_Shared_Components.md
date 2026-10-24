@@ -5,15 +5,17 @@
 > Date: 2026-10-05  
 > Intended location: `Documents/Implementation/Phase_02_Design_System_and_Shared_Components.md`  
 > Phase: P02  
-> Status: NOT STARTED  
-> Plan: three sprints, 22 atomic tasks; accepted tasks 0/22.  
-> Implementation, browser and device verification: NOT RUN.
+> Status: BLOCKED
+> Plan: three sprints, 22 atomic tasks; accepted tasks 4/22.
+> Implementation and built-browser verification: see accepted task evidence; Android runtime and manual accessibility verification remain NOT RUN.
 
 ## 1. Goal and authority
 
 Implement the documented visual values and reusable presentation foundations for web and Android. Shared components means shared meaning, states and interaction contracts with separate platform implementations. Tokens are portable; DOM, Radix, Recharts and native controls remain in their respective applications.
 
-This request authors only this plan. It creates no application code, task completion, build, device evidence or live integration. The attached Saar design-system phase is not this project's execution plan.
+Authoring snapshot (2026-10-05): this document initially authored only a plan and established no implementation evidence. Execution was subsequently authorized on 2026-10-10; current task states and linked evidence below govern progress. The attached Saar design-system phase is not this project's execution plan.
+
+Execution notes (2026-10-10): retain the existing 22 tasks and their acceptance contracts. Legacy source preservation was verified and recovery reconciliation merged locally as `a78c609`; the P02 branch starts at that fixed revision. Execute serially with one task active, and commit each acceptance with its task trailer. P02-S01-T001–T004 have their own accepted task commits. The user explicitly chose to leave Android runtime verification pending after the low-memory preflight. Native automated checks can establish partial T005 implementation, but its required runtime inspection remains open; T006/T007 and dependent control/domain tasks cannot be accepted without their documented prerequisites. No P02 completion merge is permitted while these obligations remain open.
 
 | Read first | Responsibility |
 |---|---|
@@ -57,9 +59,9 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 ### P02-S01-T001 — Establish the component execution baseline
 
-- [ ] **P02-S01-T001** — Establish the component execution baseline.
+- [x] **P02-S01-T001** — Establish the component execution baseline.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** phase entry; P01-S01-T004, P01-S01-T005, P01-S01-T006.  
 **Read:** D04; D21 §§1–3; D22 §§1–6; D28 §14.  
 **Expected files:** Evidence/P02 baseline and a component/state inventory.
@@ -70,11 +72,14 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Review paths, prerequisite evidence, relevant source and resource inventory; record the next ready task. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** DONE; owner Codex.
+[Evidence](Evidence/P02/P02-S01-T001_Establish_The_Component_Execution_Baseline.md)
+
 ### P02-S01-T002 — Implement canonical typed token records
 
-- [ ] **P02-S01-T002** — Implement canonical typed token records.
+- [x] **P02-S01-T002** — Implement canonical typed token records.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P02-S01-T001.  
 **Read:** D21 §§3–16/18–19.  
 **Expected files:** packages/design-tokens/src/{colors,typography,spacing,themes,index}.ts.
@@ -85,11 +90,14 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Unit-check alias resolution, documented contrast pairs and export integrity; run package typecheck and import-boundary checks. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** DONE; owner Codex.
+[Evidence](Evidence/P02/P02-S01-T002_Implement_Canonical_Typed_Token_Records.md)
+
 ### P02-S01-T003 — Generate and verify web token CSS
 
-- [ ] **P02-S01-T003** — Generate and verify web token CSS.
+- [x] **P02-S01-T003** — Generate and verify web token CSS.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P02-S01-T002.  
 **Read:** D21 §18; D27 script standards.  
 **Expected files:** packages/design-tokens/src/web.css; scripts/ generator/check; package exports.
@@ -100,11 +108,14 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Run generation twice and compare bytes; inject a token drift in an isolated test; check CSS exports in the web build. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** DONE; owner Codex.
+[Evidence](Evidence/P02/P02-S01-T003_Generate_And_Verify_Web_Token_CSS.md)
+
 ### P02-S01-T004 — Implement web theme resolution and semantic styling
 
-- [ ] **P02-S01-T004** — Implement web theme resolution and semantic styling.
+- [x] **P02-S01-T004** — Implement web theme resolution and semantic styling.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P02-S01-T003.  
 **Read:** D21 §§17–18; D23 theme policy; D08 §§4–5.  
 **Expected files:** apps/web/src/theme.css; web theme provider/entry.
@@ -115,11 +126,14 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Build web; exercise explicit/system modes, OS changes, reload and portal colors; verify no API dispatch from theme changes. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** DONE; owner Codex.
+[Evidence](Evidence/P02/P02-S01-T004_Implement_Web_Theme_Resolution_And_Semantic_Styling.md)
+
 ### P02-S01-T005 — Implement native token and theme adaptation
 
 - [ ] **P02-S01-T005** — Implement native token and theme adaptation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S01-T002.  
 **Read:** D21 §§17/19; D24 theme/lifecycle policy.  
 **Expected files:** apps/mobile/src/ theme context and style factories.
@@ -130,11 +144,14 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Run native typecheck/bundle and rendered theme interaction tests; inspect available Android runtime in both themes and record exact coverage. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+[Evidence](Evidence/P02/P02-S01-T005_Implement_Native_Token_And_Theme_Adaptation.md)
+
 ### P02-S01-T006 — Create safe development galleries
 
 - [ ] **P02-S01-T006** — Create safe development galleries.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S01-T004, P02-S01-T005; P01-S03-T003, P01-S03-T004.  
 **Read:** D22 §28; D28 §§5/14; D20.  
 **Expected files:** apps/web/src/dev/ComponentGallery.tsx; native development gallery; guarded presentation fixtures.
@@ -145,11 +162,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Run fixture guards; inspect production build import graph/assets and route availability; show that gallery interaction causes no external dispatch. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md)
+
 ### P02-S01-T007 — Verify token and theme gate
 
 - [ ] **P02-S01-T007** — Verify token and theme gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S01-T006.  
 **Read:** D21 §21; D28 §14.4.  
 **Expected files:** Evidence/P02 token/theme gate; affected token/theme fixes.
@@ -160,13 +181,17 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Run token drift/static/build checks and focused both-theme visual review; record screenshots and runtime versions without claiming full release accessibility. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md)
+
 ## 5. Sprint P02-S02 — Controls, forms, layout and feedback
 
 ### P02-S02-T001 — Implement action controls and safe links
 
 - [ ] **P02-S02-T001** — Implement action controls and safe links.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S01-T007.  
 **Read:** D22 §§4–7; D08 §15.  
 **Expected files:** web/native components/ui/ action/link controls.
@@ -177,11 +202,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Interaction-test activation, long labels, focus and disabled/busy behavior on both platforms; inspect keyboard and screen-reader naming. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T001_Implement_Action_Controls_And_Safe_Links.md)
+
 ### P02-S02-T002 — Implement responsive layout and loading primitives
 
 - [ ] **P02-S02-T002** — Implement responsive layout and loading primitives.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T001.  
 **Read:** D22 §§8/16; D21 §§8–15.  
 **Expected files:** web components/layout/ and feedback/; native components/ui/ and feedback/.
@@ -192,11 +221,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Render long content and all feedback states in gallery; verify reflow, keyboard visibility, scaling and reduced motion. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-10):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md)
+
 ### P02-S02-T003 — Implement accessible field and selection composition
 
 - [ ] **P02-S02-T003** — Implement accessible field and selection composition.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T001.  
 **Read:** D22 §§9–10/14; D08 §§14–16.  
 **Expected files:** web/native components/ui/ fields and selection controls.
@@ -207,11 +240,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Interaction-test IME/paste, error focus, invalid/server-error states, long labels and native keyboard behavior; no real credentials in fixtures. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md)
+
 ### P02-S02-T004 — Implement exact-money input foundation
 
 - [ ] **P02-S02-T004** — Implement exact-money input foundation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T003; P01-S03-T001.  
 **Read:** D22 §11; D16 money parsing; D26 scalar contracts.  
 **Expected files:** web/native money field and client-safe local draft helper.
@@ -222,11 +259,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Unit-check independent money boundary examples and input interactions including paste, partial decimal drafts and correction; run shared scalar consumer checks. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md)
+
 ### P02-S02-T005 — Implement dialogs and deliberate confirmation
 
 - [ ] **P02-S02-T005** — Implement dialogs and deliberate confirmation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T001, P02-S02-T003.  
 **Read:** D22 §13; D08 §15; D24 native Back.  
 **Expected files:** web/native components/ui/ dialogs, sheets and confirmations.
@@ -237,11 +278,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Keyboard/native interaction tests plus manual overlay checks; exercise Escape/Back, removed trigger, pending action and uncertain result. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md)
+
 ### P02-S02-T006 — Implement navigation primitives and accessible collections
 
 - [ ] **P02-S02-T006** — Implement navigation primitives and accessible collections.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T005.  
 **Read:** D22 §14; D23/D24 navigation contracts.  
 **Expected files:** web/native tabs, menu and pagination primitives.
@@ -252,11 +297,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Test arrows/activation/dismissal and page intents; native touch/read-order review; verify callbacks carry stable IDs rather than array positions. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md)
+
 ### P02-S02-T007 — Implement feedback, draft/conflict and scope-reset interfaces
 
 - [ ] **P02-S02-T007** — Implement feedback, draft/conflict and scope-reset interfaces.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T002, P02-S02-T003, P02-S02-T005; P01-S03-T001.  
 **Read:** D07 §§9–12/15; D22 §§3/8/26.  
 **Expected files:** feedback components; injected owner-generation boundary; synthetic form controller.
@@ -267,11 +316,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Race-test delayed callback after owner change, pending modal and toast cleanup, refetch/conflict preservation and lost-response presentation; actual auth integration remains P03. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-11):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md)
+
 ### P02-S02-T008 — Verify primitive accessibility and interaction gate
 
 - [ ] **P02-S02-T008** — Verify primitive accessibility and interaction gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T004, P02-S02-T006, P02-S02-T007.  
 **Read:** D22 §29; D28 §14.4.  
 **Expected files:** Evidence/P02 primitive gate; affected component fixes.
@@ -282,13 +335,17 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Run focused web/native interaction tests, axe where configured, keyboard and available TalkBack/screen-reader review; identify uncovered platforms explicitly. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-21):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md)
+
 ## 6. Sprint P02-S03 — Domain presentation and history foundations
 
 ### P02-S03-T001 — Implement typed status and observation-time displays
 
 - [ ] **P02-S03-T001** — Implement typed status and observation-time displays.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S02-T008; P01-S03-T001.  
 **Read:** D22 §§12/17/23; D08 §§11–12; D16 freshness.  
 **Expected files:** web/native status, observation-time and evidence components.
@@ -299,11 +356,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Fixture-test each state and missing timestamp plus time boundary; assert exhaustive mapping and safe unknown-value handling without invented wire enums. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-21):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md)
+
 ### P02-S03-T002 — Implement exact price and signal presentation
 
 - [ ] **P02-S03-T002** — Implement exact price and signal presentation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T001.  
 **Read:** D22 §§17–18; D16; D17; D26 price/history DTOs.  
 **Expected files:** web/native PriceDisplay, PriceEvidence and BuyingSignalPanel; pure adapters.
@@ -314,11 +375,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Unit/component checks for null/zero/large money, fee/basis combinations, older quote with later failed/stock check and insufficient history; compare displayed facts across platforms. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md)
+
 ### P02-S03-T003 — Implement bounded history controls and renderer models
 
 - [ ] **P02-S03-T003** — Implement bounded history controls and renderer models.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T002.  
 **Read:** D22 §21; D17 history bounds; D21 §16; D26 history.  
 **Expected files:** web/native components/charts/ contracts and controls.
@@ -329,11 +394,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Test bounded fixtures, excessive/invalid series rejection, same-price series, range changes and scope reset; no domain calculations or provider requests occur. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md)
+
 ### P02-S03-T004 — Implement web chart and accessible data alternative
 
 - [ ] **P02-S03-T004** — Implement web chart and accessible data alternative.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T003.  
 **Read:** D22 §21; D17 chart semantics; D28 §14.  
 **Expected files:** apps/web/src/components/charts/ Recharts wrapper and HistoryDataView.
@@ -343,6 +412,10 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** No smoothing/backfill or gap bridging; hover is optional; coincident prices are distinguishable; loading/error never shows another item's tooltip.
 
 **Verification/evidence:** Interaction and visual checks with no data, gaps, aggregation, eight series, coincident values and keyboard-only use; verify bounded data alternative and production web build. Record task evidence and execution records under section 3.
+
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md)
 
 ### P02-S03-T005 — Implement native chart and accessible data alternative
 
@@ -363,7 +436,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S03-T006** — Verify integrated component and production-boundary gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T004, P02-S03-T005.  
 **Read:** D21 §21; D22 §§28–29; D28 §14; D20.  
 **Expected files:** Evidence/P02 integrated gate; gallery state coverage and defect fixes.
@@ -374,11 +447,15 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 **Verification/evidence:** Run applicable scripts from section 7; record exact versions, test paths, outcomes and redacted screenshots; required missing browser/native evidence leaves task open. Record task evidence and execution records under section 3.
 
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md)
+
 ### P02-S03-T007 — Reconcile traceability and hand off design foundations
 
 - [ ] **P02-S03-T007** — Reconcile traceability and hand off design foundations.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T006 and all other 20 P02 tasks accepted.  
 **Read:** protocol; D32; master §6.3; D22 §30.  
 **Expected files:** phase records; PROGRESS/HANDOFF; D32 bindings; Evidence/P02 closeout.
@@ -388,6 +465,10 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Counts agree; no mandatory check is failed/NOT RUN; P03/P04/P08/P10/P11 receive usable interfaces and explicit integration obligations; no full product requirement is closed solely from presentation fixtures.
 
 **Verification/evidence:** Audit 22 task statuses, evidence paths and D32 mappings; confirm 22/22 only if accepted; otherwise keep closeout and phase open with named blockers. Record task evidence and execution records under section 3.
+
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md)
 
 ## 7. Required verification interfaces
 
@@ -427,7 +508,7 @@ The phase is DONE only after all 22 tasks and applicable mandatory checks pass, 
 | Initial record | Value |
 |---|---|
 | P02 status | NOT STARTED |
-| P02-S01 | 0/7 accepted |
+| P02-S01 | 0/7 accepted (authoring snapshot only) |
 | P02-S02 | 0/8 accepted |
 | P02-S03 | 0/7 accepted |
 | Total | 0/22 accepted |
@@ -437,7 +518,7 @@ The phase is DONE only after all 22 tasks and applicable mandatory checks pass, 
 
 Handoff supplies token exports/generation instructions, platform component paths and usage, controlled-state/callback contracts, documented state matrix, theme persistence boundaries, actual evidence and open platform coverage. P03 wires real account generation and auth fields; P04 composes catalog/link flows; P08 connects history/signals; P09 composes rule/delivery/destination flows; P10/P11 complete routes and platform journeys. Implement those features in their owning phases rather than stretching a synthetic gallery into a product.
 
-This phase document changes no execution progress and authors no other control or phase file.
+The original authoring snapshot established no execution progress. Subsequent accepted task evidence and synchronized execution records above describe actual implementation; remaining tasks and runtime gates retain their stated prerequisites.
 
 ## Website-first execution notes — 2026-10-10
 

@@ -1,4 +1,4 @@
-// Read-only P00 record/skeleton audit; no provider, device or service effects.
+// Read-only phase/scoped record audit; immutable P00 guards remain protected.
 import assert from 'node:assert/strict';
 import { validateScopes, type ScopeRegistry } from './scopes.mts';
 import { access, readFile, readdir } from 'node:fs/promises';
@@ -106,6 +106,8 @@ const progress = await read(implementation + 'PROGRESS.md');
 assert.ok(progress.includes('> Accepted tasks: ' + accepted + '/423'), 'accepted aggregate must agree');
 assert.ok(progress.includes('| **Total** | **48 sprints** | **' + accepted + '/423** |'), 'sprint ledger total must agree');
 assert.ok(progress.includes('| **Total** | **48** | **423** | **' + accepted + '/423** |'), 'phase ledger total must agree');
+assert.ok((await read('README.md')).split('## Current readiness')[1]?.split('\n## ')[0]?.includes(accepted+'/423'),'current root readiness count');
+assert.ok((await read(implementation+'HANDOFF.md')).split('\n## ')[0]?.includes('overall '+accepted+'/423'),'current handoff count');
 const states = { 'NOT STARTED': 0, 'IN PROGRESS': 0, BLOCKED: 0, DONE: 0 };
 const taskStates = new Map<string, string>();
 let p01Done = 0;
@@ -211,6 +213,23 @@ for(const record of scopeRegistry.records) {
  assert.ok(committed||provisional,'scope requires committed or reviewed staged implementation');
  evidence.push(implementation+record.evidence);
 }
+for(const milestone of scopeRegistry.milestones) {
+ const parents=git('rev-list','--parents','-n','1',milestone.mergeRevision).trim().split(' ');
+ assert.deepEqual(parents,[milestone.mergeRevision,milestone.mainParent,milestone.sourceRevision],'actual no-ff milestone merge parents');
+ assert.equal(git('merge-base',milestone.mainParent,milestone.sourceRevision).trim(),milestone.mainParent,'source reconciles target main');
+ assert.equal(git('rev-parse',milestone.mergeRevision+'^{tree}').trim(),git('rev-parse',milestone.sourceRevision+'^{tree}').trim(),'merged implementation tree must match reviewed source');
+ git('merge-base','--is-ancestor',milestone.mergeRevision,'HEAD');
+ const atSource=JSON.parse(git('show',milestone.sourceRevision+':'+implementation+'EXECUTION_SCOPES.json')) as ScopeRegistry;
+ const sourceHistory=git('log',milestone.sourceRevision,'--format=%H%n%B');
+ for(const required of milestone.requiredScopes) {
+  const record=atSource.records.find(r=>r.task===required.task&&r.scope===required.scope);
+  assert.ok(record&&record.result==='PASS','scope evidence must exist at integrated source');
+  assert.ok(sourceHistory.split(/(?=^[a-f0-9]{40}$)/m).some(entry=>entry.includes('Task: '+required.task+'\n')&&entry.includes('Scope: '+required.scope+'\n')),'integrated scope commit coverage');
+ }
+ const record=await read(implementation+milestone.evidence);
+ for(const value of [milestone.id,milestone.mergeRevision,milestone.sourceRevision,milestone.mainParent]) assert.ok(record.includes(value),'integration evidence binds actual identities');
+ assert.ok(record.includes('implementation milestone')&&record.includes('OPEN'),'integration is distinct from qualification');
+}
 
 const protectedSamples = [
   '.env', '.env.production', 'infra/env/api.env', 'infra/env/worker.env.local',
@@ -253,14 +272,14 @@ for (const path of git('diff', context.base, '--name-only', '--diff-filter=D').t
   assert.ok(/^(?:apps\/(?:web|mobile)|packages\/design-tokens)\/.*\/\.gitkeep$/.test(path), 'only populated P02 directory markers may be removed: ' + path);
   assert.ok((await readdir(resolve(root, dirname(path)))).some(name => name !== '.gitkeep'), 'deleted marker directory must remain populated');
 }
-const policyPaths = new Set(['AGENTS.md','Documents/README.md','Documents/27_Development_and_Agent_Coding_Standards.md','scripts/foundation/phase-context.json','scripts/feasibility/verify-repository.mts','scripts/feasibility/scopes.mts','scripts/feasibility/scopes.test.mts','Documents/Implementation/Evidence/WEB_FIRST/Workflow_Alignment.md']);
+const policyPaths = new Set(['.gitignore','.dockerignore','AGENTS.md','Documents/README.md','Documents/27_Development_and_Agent_Coding_Standards.md','scripts/foundation/phase-context.json','scripts/feasibility/verify-repository.mts','scripts/feasibility/scopes.mts','scripts/feasibility/scopes.test.mts','Documents/Implementation/Evidence/WEB_FIRST/Workflow_Alignment.md']);
 const phaseCode: Record<string,RegExp>={P02:/^(apps\/(web|mobile)\/|packages\/(design-tokens|contracts)\/)/,P03:/^(apps\/(web|api|worker|mobile)\/|packages\/(contracts|api-client|server|test-support)\/)/};
 for(const path of allChanged) {
  const phaseDoc=path.match(/^Documents\/Implementation\/Phase_(\d{2})_/);
  if(phaseDoc) {assert.ok(context.phase==='policy'||'P'+phaseDoc[1]===context.phase,'unassigned phase edit: '+path);continue;}
  if(policyPaths.has(path)||path.startsWith(implementation)&&!path.startsWith(implementation+'Evidence/'))continue;
  if(path.startsWith(implementation+'Evidence/'+context.phase+'/'))continue;
- assert.ok(context.phase!=='policy'&&((phaseCode[context.phase]??/^(apps\/(web|api|worker)\/|packages\/(contracts|api-client|server|test-support)\/)/).test(path)||/^(scripts\/(foundation|database|operations)\/|tests\/|infra\/|Documents\/\d{2}_|(?:package\.json|pnpm-lock\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md|\.gitattributes)$)/.test(path)),'unrelated tracked file changed: '+path);
+ assert.ok(context.phase!=='policy'&&((phaseCode[context.phase]??/^(apps\/(web|api|worker)\/|packages\/(contracts|api-client|server|test-support)\/)/).test(path)||/^(scripts\/(foundation|database|operations)\/|tests\/|infra\/|Documents\/\d{2}_|(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md|\.gitattributes)$)/.test(path)),'unrelated tracked file changed: '+path);
 }
 git('diff', '--check');
 git('diff', '--cached', '--check');

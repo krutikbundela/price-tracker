@@ -18,3 +18,20 @@ test('reject cycles, duplicate records, missing provenance and false not-started
  const z=registry();z.records[0]!.dependencies=z.approvedDependencies['P02-S01-T006@web']=[{task:'P02-S01-T006',scope:'web'}];assert.throws(()=>validateScopes(z,states),/cycle/);
  assert.throws(()=>validateScopes(registry(),new Map([...states,['P02-S01-T006','NOT STARTED']])),/overall state/);
 });
+
+test('implementation milestone preserves qualification boundaries and exact scope evidence',()=>{
+ const make=():ScopeRegistry=>{const r=registry();r.milestones.push({id:'P02-web-foundations',phase:'P02',kind:'implementation',sourceRevision:'a'.repeat(40),mainParent:'b'.repeat(40),mergeRevision:'c'.repeat(40),evidence:'Evidence/P02/P02-S03-T007_Handoff.md',requiredScopes:[{task:'P02-S01-T006',scope:'web'}],phaseAcceptance:'OPEN',websiteQualification:'OPEN',liveReadiness:'OPEN',pending:['manual/native']});return r;};
+ validateScopes(make(),states);
+ for(const change of [
+  (r:ScopeRegistry)=>{r.milestones[0]!.requiredScopes=[];},
+  (r:ScopeRegistry)=>{r.milestones[0]!.requiredScopes=[{task:'P02-S01-T005',scope:'native'}];},
+  (r:ScopeRegistry)=>{r.milestones[0]!.mergeRevision='HEAD';},
+  (r:ScopeRegistry)=>{r.milestones[0]!.mainParent=r.milestones[0]!.sourceRevision;},
+  (r:ScopeRegistry)=>{Object.assign(r.milestones[0]!,{websiteQualification:'PASS'});},
+  (r:ScopeRegistry)=>{Object.assign(r.milestones[0]!,{phaseAcceptance:'DONE'});},
+  (r:ScopeRegistry)=>{Object.assign(r.milestones[0]!,{liveReadiness:'READY'});},
+  (r:ScopeRegistry)=>{Object.assign(r.milestones[0]!,{unsupportedClaim:true});},
+  (r:ScopeRegistry)=>{r.milestones[0]!.pending=[];},
+  (r:ScopeRegistry)=>{r.milestones.push({...r.milestones[0]!});},
+ ]) {const r=make();change(r);assert.throws(()=>validateScopes(r,states));}
+});

@@ -195,6 +195,375 @@
       }
     ]
   },
-  "records": [],
+  "records": [
+    {
+      "task": "P02-S01-T006",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S01-T006_Create_Safe_Development_Galleries.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T003",
+          "scope": "task"
+        },
+        {
+          "task": "P01-S03-T004",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "ad9f13d23888016530b37c39a13100063125a69e",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S01-T007",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S01-T007_Verify_Token_And_Theme_Gate.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T006",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "624b23f0939734dd876d34d3af330113688aa591",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T001",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T001_Implement_Action_Controls_And_Safe_Links.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T007",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "8c7180ea8795bfdfd546ab3a3d85161f78b2f5c4",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T002",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T002_Implement_Responsive_Layout_And_Loading_Primitives.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "8b6a7c40bbaa4a3f711c36cc12b24d715a830a96",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T003",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T003_Implement_Accessible_Field_And_Selection_Composition.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "84ac66133146e17ed91c8e285506b6a0d517ad2d",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T004",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T004_Implement_Exactmoney_Input_Foundation.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T001",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "8698c1ca44812da433349491f3b28d4678add95a",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T005",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T005_Implement_Dialogs_And_Deliberate_Confirmation.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "2f9ed2f44ea39f3c02dc1191a08caaeda46942b7",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T006",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T006_Implement_Navigation_Primitives_And_Accessible_Collections.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T005",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "733f76cc6907301e11119238e477f6c62ce171f0",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T007",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T007_Implement_Feedback_Draftconflict_And_Scopereset_Interfaces.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T002",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T005",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T001",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "2df22a824cee08c73079cfc9614e0ae3ee128172",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S02-T008",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S02-T008_Verify_Primitive_Accessibility_And_Interaction_Gate.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T007",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "318bc1b9a20e0c5aef97fccbb781770ce93eab8b",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S03-T001",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md",
+      "dependencies": [
+        {
+          "task": "P02-S02-T008",
+          "scope": "web"
+        },
+        {
+          "task": "P01-S03-T001",
+          "scope": "task"
+        }
+      ],
+      "reviewParent": "7c87c0944a1e0227fa515eaaa7cb3e317d7034e4",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S03-T002",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T001",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "a8d5a3065789e64773700be15b3d9a318af302fe",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S03-T003",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T002",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "b764b2d24d69ede3e640634fd560b086304c70b3",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S03-T004",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T003",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "18ee044a04dd5e6b137ea4876ff250608c5c27de",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S03-T006",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T004",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "379999dd7a5767b27dbf9ff563cba032b67950ae",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    },
+    {
+      "task": "P02-S03-T007",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md",
+      "dependencies": [
+        {
+          "task": "P02-S01-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S01-T007",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T001",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T002",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T005",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T006",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T007",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S02-T008",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T001",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T002",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T003",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T004",
+          "scope": "web"
+        },
+        {
+          "task": "P02-S03-T006",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "53f51d50ccfd0da792db61d3dfedd043610fb709",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
+    }
+  ],
   "milestones": []
 }

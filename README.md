@@ -4,7 +4,7 @@ A private shopping catalog planned for React web and React Native Android client
 
 ## Current readiness
 
-Phase 00 has 15 of 22 tasks accepted; six positive checks and closeout remain blocked. Phase 01 is DONE: 21/21 tasks and ten foundation gates passed on Windows. Overall accepted work is 36/423 tasks. Web/native shells are inert, API/worker processes are separate, and durable database/queue/outbox primitives have real isolated PostgreSQL evidence. Management readiness remains false until future core control validators and schemas exist.
+Phase 00 has 15 of 22 tasks accepted; six positive checks and closeout remain blocked. Phase 01 is DONE: 21/21 tasks and ten foundation gates passed on Windows. Phase 02 has 4/22 original tasks accepted, for 40/423 overall. Its reusable web controls, exact price/status views and bounded history chart are implemented in a synthetic development gallery; native/full-browser/manual acceptance remains open. Production shells remain inert. API/worker processes are separate, and durable database/queue/outbox primitives have real isolated PostgreSQL evidence. Management readiness remains false until future core control validators and schemas exist.
 
 No retailer, authentication-mail route, Telegram destination, signed product application, deployment, or independent recovery route is approved by creating these folders. Read [progress](Documents/Implementation/PROGRESS.md), [handoff](Documents/Implementation/HANDOFF.md), and [blockers](Documents/Implementation/BLOCKERS_AND_OPEN_QUESTIONS.md) for current execution evidence.
 
@@ -98,4 +98,29 @@ After stopping those owned processes, `./scripts/pnpm.ps1 run db:test:cleanup <r
 
 ## Foundation limits
 
-The browser uses `/api/v1`; the native inert configuration uses `https://api.price-tracker.invalid`. Startup sends no request. Metro Android export and native render tests do not establish signing, installation or distribution. Existing Java 8/API 32–34 tools are not a verified SDK 57 native build environment. Authentication, catalogs, source access, product alerts, UI tokens/components, integrated recovery and production deployment remain their owning phases. Preserve P00 blockers and exact-target confirmation for live actions.
+The browser uses `/api/v1`; the native inert configuration uses `https://api.price-tracker.invalid`. Startup sends no request. Metro Android export and native render tests do not establish signing, installation or distribution. Existing Java 8/API 32–34 tools are not a verified SDK 57 native build environment. Authentication, catalogs, source access, product alerts, integrated recovery and production deployment remain their owning phases. Preserve P00 blockers and exact-target confirmation for live actions.
+
+## Design-system execution
+
+Canonical typed tokens and deterministic CSS generation are implemented. The web foundation exposes device-local System/Light/Dark preferences under enforcing-CSP browser checks. Native styles and its separate enum preference adapter have partial implementation; actual Android runtime verification is pending at the user's direction. Reusable controls, galleries and domain/chart components remain gated by the owning [P02 task dependencies](Documents/Implementation/Phase_02_Design_System_and_Shared_Components.md). Current accepted counts and next action are in [PROGRESS](Documents/Implementation/PROGRESS.md).
+
+```powershell
+./scripts/pnpm.ps1 tokens:generate  # explicit update after canonical token changes
+./scripts/pnpm.ps1 tokens:check     # read-only drift verification
+./scripts/pnpm.ps1 --filter @price-tracker/web exec vite build
+./scripts/pnpm.ps1 test:web-e2e     # built assets, test-owned loopback origin, enforcing CSP
+./scripts/pnpm.ps1 test:mobile     # rendered native tests; does not establish device coverage
+```
+
+Do not hand-edit generated `packages/design-tokens/src/web.css`. Feature UI must use the governed tokens rather than introducing private palettes. Production and synthetic gallery entries remain separate, with production graph/artifact exclusion checks.
+## Website-first development gallery
+
+The approved [execution overlay](Documents/Implementation/WEB_FIRST_EXECUTION_PLAN.md) prioritizes web/backend implementation while native/live/full browser qualification stays open. Run `scripts/pnpm.ps1 dev:gallery:web` for the isolated synthetic gallery; `build:gallery:web` writes ignored `apps/web/dist-gallery`. `test:components:web` exercises that built gallery on a run-owned loopback origin with enforcing CSP and denied API/provider dispatch. Build it explicitly before the tests.
+
+`build:web` checks generated token drift, builds the production entry and verifies its actual graph/assets contain no development gallery or fixtures. `test:web-e2e` remains the separate production-built suite. Neither build runs migrations, seeds, providers or services. Gallery passes establish only their recorded engine/implementation coverage; the full D23 browser/manual matrix remains required.
+
+`verify:web --milestone P02-theme` runs the implemented token/theme web gate serially, including strict checks, unit tests, actual builds, component tests and production tests. Unknown milestones fail. This implementation result leaves native, full real-browser and manual qualification open.
+
+`verify:web --milestone P02-primitives` additionally requires every implemented web primitive scope and proves a deliberate component-runner failure propagates. `FOUNDATION_WEB_BROWSER` selects one explicit automation target: `chromium` (default), `firefox`, `webkit`, `chrome`, or `msedge`; unsupported or unavailable targets fail. Run engines serially. Chrome/Edge channels use isolated contexts, not your existing browser profile. Install only needed pinned engines explicitly with `scripts/pnpm.ps1 exec playwright install firefox webkit`. Installation alone establishes no runtime coverage. See the [browser coverage](Documents/Implementation/Evidence/P02/P02-S02-T008_Browser_Coverage.md) and [manual review procedure](Documents/Implementation/Evidence/P02/P02-S02-T008_Manual_Web_Review_Procedure.md); neither an engine pass nor axe scan closes manual, stable-version or real-device obligations.
+
+`verify:web --milestone P02-components` (also `verify:design-system --scope web`) requires the committed primitive/domain/history web prerequisites and runs the complete implemented web gate, including the deliberate failing-runner probe. `verify:design-system` without an explicit supported scope returns non-success because native/runtime/full-browser/manual acceptance remains open. These commands qualify only their stated implementation scope. The [integrated state inventory](Documents/Implementation/Evidence/P02/P02-S03-T006_Web_State_Coverage.md) maps concrete checks to reusable components; feature journeys and authenticated query coordination remain in later phases.

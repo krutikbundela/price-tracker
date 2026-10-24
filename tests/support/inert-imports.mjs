@@ -21,7 +21,18 @@ for (const packageName of ['contracts', 'api-client', 'server', 'design-tokens',
     { with: { type: 'json' } }
   ).then((x) => x.default);
   for (const entry of Object.values(exports))
-    await import(pathToFileURL(resolve('packages', packageName, entry.import)).href);
+    if (typeof entry !== 'string') {
+      const emitted = await import(
+        pathToFileURL(resolve('packages', packageName, entry.import)).href
+      );
+      if (packageName === 'contracts') {
+        assert.deepEqual(emitted.parseInrDraft('₹1,23,456.78'), {
+          kind: 'valid',
+          minor: '12345678',
+        });
+        assert.equal(emitted.formatInrMinor('1000000000000'), '₹10,00,00,00,000.00');
+      }
+    }
 }
 for (const role of ['api', 'worker']) {
   const exported = await import(pathToFileURL(resolve('apps', role, 'dist/index.js')).href);

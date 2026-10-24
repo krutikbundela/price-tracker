@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 
 export type Dependency = { task: string; scope: string };
 export type ScopeRecord = { task: string; scope: string; result: 'PASS'; evidence: string; dependencies: Dependency[]; reviewParent: string; pending: string[] };
-export type ScopeRegistry = { version: number; authority: string; approvedDependencies: Record<string, Dependency[]>; records: ScopeRecord[]; milestones: unknown[] };
+export type MilestoneRecord = { id: string; phase: string; kind: 'implementation'; sourceRevision: string; mainParent: string; mergeRevision: string; evidence: string; requiredScopes: Dependency[]; phaseAcceptance: 'OPEN'; websiteQualification: 'OPEN'; liveReadiness: 'OPEN'; pending: string[] };
+export type ScopeRegistry = { version: number; authority: string; approvedDependencies: Record<string, Dependency[]>; records: ScopeRecord[]; milestones: MilestoneRecord[] };
 const scopes = new Set(['web', 'backend', 'native', 'live', 'operations', 'closeout']);
 export function validateScopes(registry: ScopeRegistry, states: Map<string, string>): void {
   assert.equal(registry.version, 1);
@@ -42,4 +43,23 @@ export function validateScopes(registry: ScopeRegistry, states: Map<string, stri
     visiting.delete(key); complete.add(key);
   };
   for (const key of records.keys()) visit(key);
+  const milestones = new Set<string>();
+  for (const milestone of registry.milestones) {
+    assert.deepEqual(Object.keys(milestone).sort(), ['id','phase','kind','sourceRevision','mainParent','mergeRevision','evidence','requiredScopes','phaseAcceptance','websiteQualification','liveReadiness','pending'].sort(), 'exact milestone fields');
+    assert.match(milestone.phase, /^P\d{2}$/);
+    assert.match(milestone.id, new RegExp('^'+milestone.phase+'-[a-z][a-z0-9-]{0,64}$'));
+    assert.ok(!milestones.has(milestone.id), 'duplicate milestone'); milestones.add(milestone.id);
+    assert.equal(milestone.kind, 'implementation');
+    for (const revision of [milestone.sourceRevision,milestone.mainParent,milestone.mergeRevision]) assert.match(revision,/^[a-f0-9]{40}$/,'immutable integration revision');
+    assert.equal(new Set([milestone.sourceRevision,milestone.mainParent,milestone.mergeRevision]).size,3,'distinct merge identities');
+    for (const disposition of [milestone.phaseAcceptance,milestone.websiteQualification,milestone.liveReadiness]) assert.equal(disposition,'OPEN','implementation integration cannot claim complete qualification');
+    assert.match(milestone.evidence,new RegExp('^Evidence/'+milestone.phase+'/'+milestone.phase+'-S\\d{2}-T\\d{3}_[A-Za-z0-9_]+\\.md$'));
+    assert.ok(milestone.requiredScopes.length>0,'nonempty implemented milestone scope');
+    assert.equal(new Set(milestone.requiredScopes.map(d=>d.task+'@'+d.scope)).size,milestone.requiredScopes.length,'unique milestone scopes');
+    for (const dependency of milestone.requiredScopes) {
+      assert.ok(dependency.task.startsWith(milestone.phase+'-')&&scopes.has(dependency.scope),'owned milestone scope');
+      assert.ok(records.has(dependency.task+'@'+dependency.scope),'milestone requires accepted scoped evidence');
+    }
+    assert.ok(Array.isArray(milestone.pending)&&milestone.pending.length>0&&milestone.pending.every(p=>typeof p==='string'&&p.length>0&&p.length<=500),'explicit remaining acceptance');
+  }
 }
