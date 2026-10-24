@@ -633,7 +633,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | Task | State | Evidence |
 |---|---|---|
 | P03-S01-T001 | DONE | [P03-S01-T001](Implementation/Evidence/P03/P03-S01-T001_Account_Invariants_And_Execution_Baseline.md) |
-| P03-S01-T002 | NOT STARTED | NOT RUN |
+| P03-S01-T002 | DONE | [P03-S01-T002](Implementation/Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md) |
 | P03-S01-T003 | NOT STARTED | NOT RUN |
 | P03-S01-T004 | NOT STARTED | NOT RUN |
 | P03-S01-T005 | NOT STARTED | NOT RUN |
@@ -664,6 +664,8 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S04-T006 | NOT STARTED | NOT RUN |
 
 P03-S01-T001 contributes a reconciled FR-AUTH/session and NFR-004/015 contract baseline through DEC-032 and its [primary evidence](Implementation/Evidence/P03/P03-S01-T001_Account_Invariants_And_Execution_Baseline.md). Authentication behavior, server ownership and release acceptance remain open until implemented and exercised.
+
+P03-S01-T002 contributes account/auth ownership and persistence controls to FR-AUTH and NFR-004/015 through its [real-PG evidence](Implementation/Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md). It establishes schema/repository constraints only; authentication, encryption, delivery and release readiness remain their owning tasks.
 
 ## Website-first scoped evidence
 

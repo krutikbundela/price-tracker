@@ -15,6 +15,13 @@
       "when": 1791555192074,
       "tag": "0001_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792839262584,
+      "tag": "0002_auth_persistence",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { Client } from 'pg';
 import { readMigrationFiles } from 'drizzle-orm/migrator';
 import type { DeploymentConfig, Credentials } from '../../configuration.js';
 import { verifyTarget, validateTarget } from '../target.js';
+import { grantAuthRuntime } from './auth-grants.js';
 
 export async function migrate(
   config: DeploymentConfig,
@@ -88,6 +89,7 @@ export async function migrate(
           `GRANT SELECT,INSERT${role === 'worker' ? ',UPDATE' : ''} ON app.outbox_events TO "${prefix + role}"`,
         );
     }
+    await grantAuthRuntime(c, prefix);
     return count;
   } finally {
     if (locked) await c.query('SELECT pg_advisory_unlock(71001)').catch(() => undefined);

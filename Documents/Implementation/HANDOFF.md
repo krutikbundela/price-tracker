@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-10-24 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S01-T001 passed, commit pending; P03-S01-T002 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 1/30; overall 41/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; entry 1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S01-T002 passed, task commit pending; T003 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 2/30; overall 42/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 7fb8fdbfcca4992a7fe93f1d7a3807c323d992e9; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 account-invariant/baseline task passed; contract reconciliation establishes no working authentication. P03 1/30 and project41/423; P02 web milestone remains integrated while native/full-browser/manual/live qualifications stay open. See the current execution section; dated historical snapshots remain preserved.
+Current: P03 baseline and auth persistence pass (2/30; overall42/423). Authentication services/routes remain pending. P02 web implementation is integrated; native/full-browser/manual/live/operations qualification stays open. See current execution notes; dated historical snapshots remain preserved.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -97,8 +97,10 @@ Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; tw
 
 
 
+
+
 ## Current website-first execution — 2026-10-24
 
-P03-S01-T001 DONE on phase/03-authentication-and-app-shell; reviewed parent/entry1f7690c75e3f0cc1d66ac447a366872758a40d08. DEC-032 resolves cap/lock contracts; D19/D25/D26 version1.1.0 agree,32 future auth operations are inventoried,11 focused contract tests and baseline/schema/records checks pass. Shared scalar runtime is unchanged; one inaccurate comment was corrected. No authentication capability is claimed.
+P03-S01-T002 DONE on phase/03-authentication-and-app-shell, reviewed parent7fb8fdbfcca4992a7fe93f1d7a3807c323d992e9; commit pending. Fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08. P03 2/30, project42/423. New forward auth migration/schema, least-privilege grants, safe metadata and context-first/sorted-account CAS repository pass final strict static,139 unit and17 real integration checks; all original SQL retained. [Evidence](Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md).
 
-Next: commit the reviewed baseline paths with Task trailer, then start P03-S01-T002, read D25 sections5–8/17–23 and D30 retention, inspect existing schema/migrator/protected run helpers, implement auth persistence in one new reviewed history and prove real PG18 constraints/concurrency/wrong-target cleanup. Portable PG18.6 tools and a transient free-port bind were verified; actual provisioning must revalidate cluster/role/run markers. Preserve P00 live blockers and deferred Narrator/native/full-browser gates. No provider effect, deployment, push or emulator. [Baseline](Evidence/P03/P03-S01-T001_Account_Invariants_And_Execution_Baseline.md).
+Next: commit explicit reviewed paths with Task trailer, then start P03-S01-T003. Read D19 sections3/5/7/19, D20 key policy, D25 section18 and D26 scalars; implement canonical email/NFC password policy, exact pinned node-argon2, licensed blocklist, bounded hashing, purpose-separated keyed verification and authenticated encryption with independent durable nonce allocation. Registry/control metadata is runtime-read-only now; any key-selection lock facility must add narrowly guarded authority and real tests. Startup/private effects remain disabled until actual controls exist. No actual key material, mail, provider access, emulator or manual review was used. Preserve deferred Narrator/native/full-browser/live acceptance.

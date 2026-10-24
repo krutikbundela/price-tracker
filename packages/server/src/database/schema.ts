@@ -1,7 +1,5 @@
 import {
-  pgSchema,
   uuid,
-  timestamp,
   bigint,
   text,
   jsonb,
@@ -14,9 +12,9 @@ import {
 import { sql } from 'drizzle-orm';
 import type { OutboxV1 } from '../jobs/outbox-payload.js';
 
-const app = pgSchema('app');
-const instant = (name: string) =>
-  timestamp(name, { withTimezone: true, precision: 3, mode: 'date' });
+import { app, instant } from './schema-base.js';
+export * from './auth-schema.js';
+
 export const outboxEvents = app.table(
   'outbox_events',
   {
@@ -54,6 +52,7 @@ export const outboxEvents = app.table(
     index('ix_outbox_events_due')
       .on(t.notBefore, t.id)
       .where(sql`${t.state}='pending'`),
+    check('ck_outbox_events_row', sql`(${t.claimOwner} IS NULL)=(${t.leaseExpiresAt} IS NULL)`),
     check('ck_outbox_events_revision', sql`${t.revision}>=1`),
     check('ck_outbox_events_claim_generation', sql`${t.claimGeneration}>=0`),
     check('ck_outbox_events_dispatch_count', sql`${t.dispatchCount}>=0`),

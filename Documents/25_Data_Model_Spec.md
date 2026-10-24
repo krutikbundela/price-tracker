@@ -1,7 +1,7 @@
 # 25 — Data Model Specification
 
 > Project: Personal Price Tracker — working title  
-> Version: 1.1.0
+> Version: 1.1.1
 > Date: 2026-10-24
 > Status: authoritative persistence contract; P01 foundation/outbox implemented, P03 auth admission/locking reconciled, remaining models require owning implementation evidence
 > Database: PostgreSQL 18, application schema `app`, Drizzle with node-postgres  
@@ -809,6 +809,20 @@ Before purging referenced input, downgrade/erase dependent evidence and pointers
 After restore, keep private access/outbound effects paused. Reconcile independent deletion/revocation instructions, invalidate restored sessions, browser/preauth contexts, email/link/action proofs and replay payloads, require fresh sign-in/codes, and use new write keys/nonce namespaces. A restored old database must not recreate an erased account or revive an expired authorization. Restore evidence and encryption keys are separate required recovery inputs.
 
 ## 23. API mapping and migration rules
+
+### P03 auth persistence implementation notes — 2026-10-24
+
+`packages/server/src/database/auth-schema.ts` implements sections 5–8, 17.3–17.5 and 18 through the forward `0002_auth_persistence.sql` migration. It adds no catalog, collection, alert or fan-out tables. Applied foundation SQL remains unchanged. SQL artifacts use explicit LF checkout attributes so platform newline conversion cannot alter applied-artifact hashes. The application schema and queue schema retain separate owners; runtime processes do not migrate.
+
+Fixed auth lifetimes mean elapsed seconds: 30 days = 2,592,000 seconds, 30 minutes = 1,800 seconds, ten minutes = 600 seconds and five minutes = 300 seconds. Row checks compare timestamp differences, so a session timezone or daylight-saving transition cannot turn the documented lifetime into a different elapsed duration. Idle remains seven elapsed days after accepted foreground use; effective credential validity independently checks the immutable absolute deadline. Current validity, trusted-time admission and retention cleanup still require their owning services.
+
+Auth key-ID columns reference the key registry; envelope key/nonce tuples reference the allocation ledger. Key purpose/environment/algorithm compatibility, challenge/mail expiry equality, token kind/rotation compatibility and live-payload authorization remain locked service checks. Nullable encrypted fields may all be absent after erasure; a partial envelope is rejected, including a null crypto version. These constraints do not establish encryption or delivery capability.
+
+In addition to stated workload indexes, `browser_auth_contexts.expiry`, `session_rotation_replays.expiry` and `account_message_deliveries.expiry` support bounded retention scans. The deterministic leading-FK index rule in section 21 applies to every new reference. The forward migration also supplies the previously missing outbox owner/lease pair check from section 20.
+
+Runtime grants are explicit: API auth-state reads/inserts/updates; worker mail/attempt/deletion work and necessary control reads; audit insertion only; registry/control reads only; nonce allocation insertion/read only. Workers cannot read password PHCs or provisional challenge PHCs. No runtime DDL, key administration, nonce deletion or audit editing is granted. Later retention/rotation tasks must implement and verify their specific guarded authority rather than assume broad cleanup rights.
+
+The auth repository acquires a participating browser context first, derives its stable prior owner, then locks at most two distinct accounts in sorted UUID order. Account-only calls acquire no browser context. Conditional control advancement checks both captured revision and security epoch inside that transaction; it is infrastructure, not proof of authentication or authorization. Hashing, encryption allocation and provider work remain outside these domain locks.
 
 Database rows are not directly serialized as API responses. Documents 25/26 share exact safe validation types, but repositories map allowlisted owner-safe DTOs. Never expose verifier/key-digest material, encrypted payloads, nonce ledger, shared follower data, internal abuse buckets, raw destination IDs, or unrestricted diagnostics.
 

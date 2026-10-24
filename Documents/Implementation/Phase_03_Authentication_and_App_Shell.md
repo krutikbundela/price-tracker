@@ -6,8 +6,8 @@
 > Intended location: `Documents/Implementation/Phase_03_Authentication_and_App_Shell.md`  
 > Phase: P03  
 > Status: IN PROGRESS
-> Plan: four sprints, 30 atomic tasks; accepted tasks 1/30.
-> Implementation, security, live-mail and device verification: NOT RUN.
+> Plan: four sprints, 30 atomic tasks; accepted tasks 2/30.
+> Auth persistence: locally verified; authentication flows, live-mail and device acceptance remain open.
 
 ## 1. Goal and authority
 
@@ -89,9 +89,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T002 — Implement account and auth persistence migrations
 
-- [ ] **P03-S01-T002** — Implement account and auth persistence migrations.
+- [x] **P03-S01-T002** — Implement account and auth persistence migrations.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T001; P01-S02-T003, P01-S02-T004.  
 **Read:** D25 §§5–8/17–23; D30 retention.  
 **Expected files:** packages/server/src/database/ auth schemas; reviewed migrations and repositories.
@@ -101,6 +101,10 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** Concurrent canonical identities cannot create duplicates; constraints reject cross-owner references and invalid states; migrations preserve P01 infrastructure and need no production reset.
 
 **Verification/evidence:** Apply migrations to fresh and existing isolated test schemas; constraint/index/transaction checks and bounded rollback compatibility review; no live target. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-24):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md)
 
 ### P03-S01-T003 — Implement crypto and password-policy services
 
@@ -610,3 +614,6 @@ Assigned website-first execution resumes from verified main 1f7690c75e3f0cc1d66a
 
 
 Execution baseline acceptance (2026-10-24): P03-S01-T001 DONE1/30 after DEC-032 and D19/D25/D26 synchronization,32-operation inventory, source/prerequisite review and focused contracts/records checks. No authentication capability or live delivery is established. Next ready task P03-S01-T002 after this task commit; use actual guarded PG18 resources and retain all original acceptance.
+
+
+Current persistence acceptance (2026-10-24): P03-S01-T002 DONE; 22 auth/core tables, ordered scope/CAS primitives and explicit runtime grants verified by real PG18 fresh/upgrade/rollback and constraint tests. Final check:static,139 unit tests and17 integration tests pass; pinned generation reports no drift. P03 2/30; project42/423. Commit this task before P03-S01-T003. Authentication routes/crypto/proof/session/mail flows and all live/native/full-browser/manual obligations remain open. [Persistence evidence](Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md).
