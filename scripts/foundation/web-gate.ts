@@ -4,17 +4,24 @@ const args = process.argv.slice(2);
 if (
   args.length !== 2 ||
   args[0] !== '--milestone' ||
-  !['P02-theme', 'P02-primitives'].includes(args[1] ?? '')
+  !['P02-theme', 'P02-primitives', 'P02-components'].includes(args[1] ?? '')
 ) {
-  throw Error('Implemented milestone required: --milestone P02-theme or P02-primitives');
+  throw Error('Implemented milestone required: P02-theme, P02-primitives or P02-components');
 }
 const registry: { records: { task: string; scope: string; result: string }[] } = JSON.parse(
   readFileSync('Documents/Implementation/EXECUTION_SCOPES.json', 'utf8'),
 );
 const prerequisites = [
   'P02-S01-T006',
-  ...(args[1] === 'P02-primitives'
+  ...(args[1] !== 'P02-theme'
     ? Array.from({ length: 7 }, (_, index) => 'P02-S02-T00' + (index + 1))
+    : []),
+  ...(args[1] === 'P02-components'
+    ? [
+        'P02-S01-T007',
+        'P02-S02-T008',
+        ...Array.from({ length: 4 }, (_, index) => 'P02-S03-T00' + (index + 1)),
+      ]
     : []),
 ];
 for (const task of prerequisites) {
@@ -37,7 +44,7 @@ for (const command of [
   });
   if (run.error || run.status !== 0) throw Error('Required web gate command failed: ' + command);
 }
-if (args[1] === 'P02-primitives') {
+if (args[1] !== 'P02-theme') {
   const negative = spawnSync(
     'pnpm',
     [

@@ -99,8 +99,8 @@ test('coincident identities keep slots and valid selection through refresh/aggre
     exact: true,
   });
   const slots = gallery.getByRole('list', { name: 'Synthetic stable history slots' }).locator('li');
-  const before = (await slots.allTextContents()).sort();
   await expect(slots).toHaveCount(8);
+  const before = (await slots.allTextContents()).sort();
   await gallery
     .getByRole('button', { name: 'Inspect Synthetic source 1 observation', exact: true })
     .click();

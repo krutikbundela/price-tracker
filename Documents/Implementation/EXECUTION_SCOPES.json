@@ -473,6 +473,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S03-T006",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T004",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "379999dd7a5767b27dbf9ff563cba032b67950ae",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

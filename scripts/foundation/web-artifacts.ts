@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { posix, resolve } from 'node:path';
+
+function clientSource(value: unknown): string {
+  assert.equal(typeof value, 'string', 'actual client module identity required');
+  const source = posix.normalize((value as string).replaceAll('\\', '/'));
+  assert.ok(
+    !/(?:^|\/)(?:packages\/(?:server|test-support)|apps\/(?:api|worker)|scripts\/(?:feasibility|database|operations)|\.private|private-ledgers|credentials|backups)(?:\/|$)/.test(
+      source,
+    ) && !/(?:node:|__vite-browser-external)/.test(source),
+    'server, secret or test-control exposure in client graph',
+  );
+  return source;
+}
 export async function verifyWebArtifacts(): Promise<void> {
   const graph: unknown = JSON.parse(await readFile('.local/web-build-graph.json', 'utf8'));
   checkProductionSources(graph);
@@ -22,12 +34,33 @@ export async function verifyWebArtifacts(): Promise<void> {
 export function checkProductionSources(graph: unknown): void {
   assert.ok(Array.isArray(graph) && graph.length > 0, 'actual production graph required');
   for (const source of graph) {
-    assert.equal(typeof source, 'string');
+    clientSource(source);
     assert.ok(
       !/(?:src[\\/]dev[\\/]|fixtures|test-support|gallery-main|ComponentGallery)/.test(source),
       'production gallery/fixture exposure',
     );
   }
 }
-if (process.argv[1]?.replaceAll('\\', '/').endsWith('/web-artifacts.ts'))
-  await verifyWebArtifacts();
+export function checkGallerySources(graph: unknown): void {
+  assert.ok(Array.isArray(graph) && graph.length > 0, 'actual gallery graph required');
+  for (const value of graph) {
+    const source = clientSource(value);
+    if (/fixtures/.test(source))
+      assert.ok(
+        source.startsWith('apps/web/src/dev/'),
+        'gallery fixtures must be owned development data',
+      );
+  }
+}
+if (process.argv[1]?.replaceAll('\\', '/').endsWith('/web-artifacts.ts')) {
+  if (process.argv[2] === 'gallery') {
+    const graph: unknown = JSON.parse(
+      await readFile('.local/web-gallery-build-graph.json', 'utf8'),
+    );
+    checkGallerySources(graph);
+    console.log(
+      'PASS: actual synthetic gallery graph excludes server, secret and test-control modules',
+    );
+  } else if (process.argv.length === 2) await verifyWebArtifacts();
+  else throw Error('Unsupported web artifact check');
+}

@@ -532,6 +532,8 @@ Generate fixture view models through reviewed adapter tests once DTO contracts e
 
 All implementation acceptance below is **NOT RUN**. Authoring checks establish document consistency only.
 
+This is the authoring baseline; current scoped web execution is mapped in the [implemented state inventory](Implementation/Evidence/P02/P02-S03-T006_Web_State_Coverage.md) and owning P02 evidence. Native, full-browser/manual and integrated feature obligations remain open. The table's complete acceptance is not established by those presentation checks.
+
 | Check | Required evidence | Status |
 |---|---|---|
 | Basic control operation | One effect for click/Enter/Space/native activation; duplicate form submission guarded; focus retained appropriately | NOT RUN |

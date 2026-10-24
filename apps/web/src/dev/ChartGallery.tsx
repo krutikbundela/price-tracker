@@ -25,12 +25,26 @@ import {
   syntheticPlotHistory,
 } from './history-fixtures.js';
 
-type FixtureKind = 'raw' | 'aggregated' | 'empty' | 'carried' | 'truncated' | 'invalid';
+type FixtureKind =
+  'raw' | 'aggregated' | 'empty' | 'carried' | 'truncated' | 'invalid' | 'untrusted';
 function fixture(kind: FixtureKind, item: number): unknown {
   if (kind === 'aggregated') return syntheticPlotAggregate(item);
   if (kind === 'empty') return syntheticEmptyHistory(item);
   if (kind === 'carried') return syntheticCarriedHistory(item);
   const model = syntheticPlotHistory(item);
+  if (kind === 'untrusted')
+    return {
+      ...model,
+      series: model.series.map((series, index) =>
+        index === 0
+          ? {
+              ...series,
+              label: '<img src="https://untrusted.invalid/" onerror="alert(1)">',
+              variant: '<svg onload="alert(1)">synthetic</svg>',
+            }
+          : series,
+      ),
+    };
   if (kind === 'truncated') return { ...model, gapsTruncated: true };
   if (kind === 'invalid') return { ...model, currency: 'USD' };
   return model;
@@ -141,6 +155,11 @@ function PrivateChart({ queue }: { queue: (callback: () => boolean) => void }) {
           label="Load truncated-gap chart"
           variant="secondary"
           onActivate={() => load('truncated')}
+        />
+        <ActionButton
+          label="Load untrusted chart labels"
+          variant="secondary"
+          onActivate={() => load('untrusted')}
         />
         <ActionButton
           label="Load invalid chart fixture"

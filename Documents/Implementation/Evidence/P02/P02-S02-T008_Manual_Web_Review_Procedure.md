@@ -18,3 +18,13 @@ Record date, reviewer, Windows version, browser exact version, Narrator version/
 Return PASS/FAIL/NOT RUN for each step and describe observed defects. Automated axe/keyboard checks cannot supply these observations. Apple Safari/VoiceOver and actual phone-browser rows remain separate. Android app/TalkBack review is deferred; do not start an emulator.
 
 History/chart alternatives are added and reviewed under their owning later P02 tasks; this procedure currently covers implemented primitives only.
+
+## Added domain/chart steps — 2026-10-24
+
+Still NOT RUN; the user has left manual review pending. These steps extend the procedure and do not supply observed results.
+
+9. Read the status/time and price/signal examples. Confirm source, amount basis, unknown fees, dated observations and backend insufficient-history explanations are understandable. A later failed check must not sound like a new price observation. Provider acceptance must not sound like receipt.
+10. Open the synthetic chart preview. Navigate the eight source legend buttons and use Enter/Space to select a source; then inspect an actual row in the data table. Confirm source, exact amount, original variant and absolute time are readable without hover. Scroll only the labelled table region where needed. Load aggregate data and confirm original extrema times, empty bins, gaps, barriers and separate boundary support remain understandable.
+11. Select a historical fact and queue its delayed callback. Replace the owner or its generation, then deliver the callback. Confirm the prior selected fact is absent. Switch item, error, invalid or old-response examples and confirm no previous chart/table/detail is announced. Repeat the narrow-screen, enlarged-text and high-contrast checks with the chart open.
+
+Report exact browser/assistive-technology versions and PASS/FAIL/NOT RUN per step only when actually reviewed. No review is requested again by this addendum.

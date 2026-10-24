@@ -9,6 +9,10 @@ const open = async (page: Page) => {
   await expect(chart(page).locator('.pt-history-plot svg.recharts-surface')).toBeVisible();
 };
 
+test.beforeAll(async ({ browser }) => {
+  console.log('History chart browser: ' + browser.browserType().name() + ' ' + browser.version());
+});
+
 test.beforeEach(async ({ page, context, baseURL }) => {
   if (!baseURL) throw Error('Run-owned origin required');
   await context.route('**/*', async (route) => {
@@ -183,6 +187,30 @@ test('incomplete gap metadata removes all continuous lines', async ({ page }) =>
   await expect(chart(page).getByText(/Only separate observed markers are drawn/)).toBeVisible();
 });
 
+test('source and variant markup remain inert escaped text', async ({ page }) => {
+  await open(page);
+  await chart(page)
+    .getByRole('button', { name: 'Load untrusted chart labels', exact: true })
+    .click();
+  const root = chart(page);
+  await expect(root.getByRole('table')).toContainText('<svg onload="alert(1)">synthetic</svg>');
+  const label = root
+    .getByRole('list', { name: 'History series legend' })
+    .getByRole('button')
+    .first();
+  await expect(label).toContainText('<img src="https://untrusted.invalid/" onerror="alert(1)">');
+  await label.click();
+  await expect(detail(page)).toContainText('<svg onload="alert(1)">synthetic</svg>');
+  await expect(
+    root.locator('img, script, iframe, foreignObject, svg[onload], [onerror]'),
+  ).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { chartCspViolations: string[] }).chartCspViolations,
+    ),
+  ).toEqual([]);
+});
+
 test('failed lazy renderer retains exact data and inspection controls', async ({ page }) => {
   await page.route('**/HistoryPlot-*.js', (route) => route.abort());
   await page.getByRole('button', { name: 'Open synthetic chart preview', exact: true }).click();
@@ -235,9 +263,17 @@ for (const theme of ['light', 'dark']) {
         chart(page).getByRole('region', { name: 'History data; scroll horizontally if needed' }),
       ).toBeFocused();
       await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+      const canvasText = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'CanvasText';
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      });
       await expect(chart(page).locator('.recharts-line-curve').first()).toHaveCSS(
         'stroke',
-        'rgb(0, 0, 0)',
+        canvasText,
       );
       await page.evaluate(() => {
         document.documentElement.style.fontSize = '200%';

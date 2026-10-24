@@ -458,7 +458,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S03-T006** — Verify integrated component and production-boundary gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T004, P02-S03-T005.  
 **Read:** D21 §21; D22 §§28–29; D28 §14; D20.  
 **Expected files:** Evidence/P02 integrated gate; gallery state coverage and defect fixes.
@@ -468,6 +468,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** All phase-required checks pass and limitations are explicit; build success is not signed device acceptance, live tracking or full WCAG certification.
 
 **Verification/evidence:** Run applicable scripts from section 7; record exact versions, test paths, outcomes and redacted screenshots; required missing browser/native evidence leaves task open. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T006_Verify_Integrated_Component_And_Productionboundary_Gate.md)
 
 ### P02-S03-T007 — Reconcile traceability and hand off design foundations
 
