@@ -403,7 +403,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S03-T003** — Implement bounded history controls and renderer models.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T002.  
 **Read:** D22 §21; D17 history bounds; D21 §16; D26 history.  
 **Expected files:** web/native components/charts/ contracts and controls.
@@ -413,6 +413,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Different variants/bases/currencies never merge; no hidden series slicing; item/owner switch clears selection; ordinary refresh retains still-valid selection.
 
 **Verification/evidence:** Test bounded fixtures, excessive/invalid series rejection, same-price series, range changes and scope reset; no domain calculations or provider requests occur. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md)
 
 ### P02-S03-T004 — Implement web chart and accessible data alternative
 

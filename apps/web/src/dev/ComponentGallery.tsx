@@ -13,6 +13,7 @@ import { NavigationGallery } from './NavigationGallery.js';
 import { ScopeGallery } from './ScopeGallery.js';
 import { StatusGallery } from './StatusGallery.js';
 import { PriceGallery } from './PriceGallery.js';
+import { HistoryGallery } from './HistoryGallery.js';
 export function ComponentGallery() {
   const [intents, setIntents] = useState(0);
   return (
@@ -41,6 +42,7 @@ export function ComponentGallery() {
       <ScopeGallery />
       <StatusGallery />
       <PriceGallery />
+      <HistoryGallery />
     </ScreenFrame>
   );
 }

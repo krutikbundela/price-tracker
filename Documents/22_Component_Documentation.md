@@ -375,6 +375,12 @@ Web uses the approved Recharts wrapper; native uses its own SVG renderer. UI ren
 
 Chart selections reset when the underlying item/owner scope changes. Ordinary data refresh preserves a valid selection without swapping series colors. Loading/error layers cannot overlay the next product's chart with the previous product's private tooltip.
 
+P02-S03-T003 web implementation provides local bounded models and selection helpers under `components/charts/`, plus controlled `HistoryControls`. These are not endpoint schemas or an ownership check. Feature adapters must supply authorized D26 results and an active private-generation context. A frame has one basis/currency/purchase context and one selected identity segment per distinct target. Different intended identities, profiles or contexts are refused rather than merged; unavailable source-use permission cannot retain priced facts.
+
+Validation enforces eight series, 366 elapsed days, 500 raw observations per page, 500 gap summaries and 1,000 aggregate bins total. Raw nullable/excluded facts, gap truncation, snapshot-wide summaries, empty bins, canonical UTC bucket boundaries, actual extrema and boundary support remain explicit. Boundary support does not become a new observation. Consistency checks do not compute a baseline, qualification or replacement summary from the current page.
+
+Controls preserve caller-owned drafts, interpret range fields explicitly as UTC, and emit deliberate read intents without fetching. Raw intents use the documented 100-row default; aggregate intents omit raw cursor/limit fields. Explicit intervals exceeding 1,000 bins across all selected targets are refused, while `auto` remains a backend choice. Pagination is bound by the caller to the displayed response scope, independently of dirty draft fields. Stable slot reconciliation preserves remaining target identities across reorder/refresh; selection stores identifiers, resolves against current facts, and resets across item, generation, basis or identity replacement. The synthetic gallery demonstrates epoch/lease-fenced late callbacks; actual auth/query integration remains P03/P08/P10.
+
 ## 22. Alert forms and rule cards
 
 `AlertRuleEditor` receives the owned product/scope, canonical existing rule/revision or new draft, permitted condition choices, target-money draft, eligible/selectable associations, readiness reasons, cooldown choices, destination state and submit intent. It is a form, not an evaluator.
