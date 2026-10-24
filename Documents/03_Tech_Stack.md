@@ -127,6 +127,8 @@ Use React Hook Form with Zod and compatible resolvers. Server validation remains
 
 Use Recharts for browser charts. Keep `react-is` aligned with the installed React version as the maintainer recommends. Chart data comes from backend-defined aggregation; tooltips must expose time, currency, source, and gaps. [S13]
 
+P02-S03-T004 installs Recharts **3.10.1** and `react-is` **19.2.3** only in the web package. Its Redux Toolkit **2.13.0** transitive dependency needs the reviewed declaration-only patch in `apps/web/patches/`, recorded by pnpm's `patchedDependencies` and lockfile. Three optional-property declarations in each ESM/CommonJS type entry are corrected for the strict exact-optional compiler; runtime JavaScript is unchanged. Application compiler flags and dependency families are unchanged. Redux is internal to Recharts; it is not an application state store. Remove the patch only after an approved compatible dependency change passes strict compilation and the chart gate. See DEC-031 and the owning task evidence.
+
 ## 5. Native application and distribution
 
 Use Expo SDK 57 with Expo Router and native React Native components. Expo is the development framework; paid Expo Application Services are not a required runtime or build dependency. Local compilation uses installed Android tooling or Xcode. Release signing must be configured separately from a successful debug build. [S05, S14]

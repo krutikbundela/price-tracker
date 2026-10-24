@@ -604,10 +604,12 @@ Presentation contribution only: FR-CLIENT-006, NFR-009/015; applicable exact dis
 | P02-S03-T001 | BLOCKED | [P02-S03-T001](Implementation/Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md) |
 | P02-S03-T002 | BLOCKED | [P02-S03-T002](Implementation/Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md) |
 | P02-S03-T003 | BLOCKED | [P02-S03-T003](Implementation/Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md) |
-| P02-S03-T004 | NOT STARTED | NOT RUN |
+| P02-S03-T004 | BLOCKED | [P02-S03-T004](Implementation/Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md) |
 | P02-S03-T005 | NOT STARTED | NOT RUN |
 | P02-S03-T006 | NOT STARTED | NOT RUN |
 | P02-S03-T007 | NOT STARTED | NOT RUN |
+
+
 
 
 
@@ -655,3 +657,4 @@ Implementation contributions only; original acceptance and integrated release qu
 | P02-S03-T001 | web | PASS | [P02-S03-T001](Implementation/Evidence/P02/P02-S03-T001_Implement_Typed_Status_And_Observationtime_Displays.md) |
 | P02-S03-T002 | web | PASS | [P02-S03-T002](Implementation/Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md) |
 | P02-S03-T003 | web | PASS | [P02-S03-T003](Implementation/Evidence/P02/P02-S03-T003_Implement_Bounded_History_Controls_And_Renderer_Models.md) |
+| P02-S03-T004 | web | PASS | [P02-S03-T004](Implementation/Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md) |

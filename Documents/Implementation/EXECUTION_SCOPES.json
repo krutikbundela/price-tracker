@@ -456,6 +456,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S03-T004",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T003",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "18ee044a04dd5e6b137ea4876ff250608c5c27de",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

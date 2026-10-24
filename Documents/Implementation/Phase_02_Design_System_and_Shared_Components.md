@@ -423,7 +423,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S03-T004** — Implement web chart and accessible data alternative.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T003.  
 **Read:** D22 §21; D17 chart semantics; D28 §14.  
 **Expected files:** apps/web/src/components/charts/ Recharts wrapper and HistoryDataView.
@@ -433,6 +433,11 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** No smoothing/backfill or gap bridging; hover is optional; coincident prices are distinguishable; loading/error never shows another item's tooltip.
 
 **Verification/evidence:** Interaction and visual checks with no data, gaps, aggregation, eight series, coincident values and keyboard-only use; verify bounded data alternative and production web build. Record task evidence and execution records under section 3.
+
+
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T004_Implement_Web_Chart_And_Accessible_Data_Alternative.md)
 
 ### P02-S03-T005 — Implement native chart and accessible data alternative
 

@@ -1,4 +1,6 @@
 import type {
+  HistoryFact,
+  HistoryExtremum,
   AggregateHistoryModel,
   HistoryContext,
   RawHistoryModel,
@@ -174,5 +176,114 @@ export function syntheticCarriedHistory(item = 100): RawHistoryModel {
     uncoveredMs: '84600000',
   }));
   model.gaps = model.gaps.map((value) => ({ ...value, start: '2026-01-01T00:30:00.000Z' }));
+  return model;
+}
+
+function plottedExtremum(point: HistoryFact | undefined): HistoryExtremum {
+  if (!point || point.amountMinor === null) throw Error('Missing synthetic plotted observation');
+  return {
+    amountMinor: point.amountMinor,
+    observationId: point.observationId,
+    observedAt: point.observedAt,
+  };
+}
+export function syntheticPlotHistory(item = 100): RawHistoryModel {
+  const model = syntheticRawHistory(item);
+  const observations = [
+    ['2026-01-01T01:00:00.000Z', '162000'],
+    ['2026-01-01T01:30:00.000Z', '170000'],
+    ['2026-01-01T04:00:00.000Z', '150000'],
+    ['2026-01-01T05:00:00.000Z', '160000'],
+  ] as const;
+  model.points = model.series.flatMap((series, index) =>
+    observations.map(([observedAt, amountMinor], position) => ({
+      associationId: series.associationId,
+      observationId: syntheticHistoryId(
+        position === 0 ? item * 100 + 5000 + index : item * 100 + 50000 + index * 10 + position,
+      ),
+      observedAt,
+      amountMinor,
+      availability: 'available' as const,
+      interpretation: 'eligible' as const,
+      reasonCodes: [],
+    })),
+  );
+  model.series = model.series.map((series, index) => ({
+    ...series,
+    retiredAt: index === 2 ? '2026-01-01T18:00:00.000Z' : null,
+  }));
+  model.summaries = model.series.map((series) => {
+    const facts = model.points.filter((point) => point.associationId === series.associationId);
+    return {
+      associationId: series.associationId,
+      eligibleObservedCount: 4,
+      minimum: plottedExtremum(facts[2]),
+      maximum: plottedExtremum(facts[1]),
+      firstActualObservationAt: '2026-01-01T01:00:00.000Z',
+      lastActualObservationAt: '2026-01-01T05:00:00.000Z',
+      supportedMs: '10800000',
+      uncoveredMs: '75600000',
+      reasonCodes: [],
+    };
+  });
+  model.gaps = model.series.flatMap((series, index) => [
+    {
+      associationId: series.associationId,
+      start: model.start,
+      end: '2026-01-01T01:00:00.000Z',
+      kind: 'unsupported_time' as const,
+    },
+    {
+      associationId: series.associationId,
+      start: '2026-01-01T02:00:00.000Z',
+      end: '2026-01-01T04:00:00.000Z',
+      kind:
+        index === 1
+          ? ('quality_hold' as const)
+          : index === 2
+            ? ('availability_barrier' as const)
+            : ('unsupported_time' as const),
+    },
+    {
+      associationId: series.associationId,
+      start: '2026-01-01T06:00:00.000Z',
+      end: index === 2 ? '2026-01-01T18:00:00.000Z' : model.end,
+      kind: 'unsupported_time' as const,
+    },
+    ...(index === 2
+      ? [
+          {
+            associationId: series.associationId,
+            start: '2026-01-01T18:00:00.000Z',
+            end: model.end,
+            kind: 'identity_change' as const,
+          },
+        ]
+      : []),
+  ]);
+  return model;
+}
+export function syntheticPlotAggregate(item = 100): AggregateHistoryModel {
+  const model = syntheticAggregateHistory(item),
+    raw = syntheticPlotHistory(item);
+  model.series = raw.series;
+  model.summaries = raw.summaries;
+  model.bins = model.bins.map((bin) => {
+    const index = model.series.findIndex((series) => series.associationId === bin.associationId);
+    const first = bin.start === model.start;
+    const facts = raw.points.filter((point) => point.associationId === bin.associationId);
+    return {
+      ...bin,
+      observedCount: first ? 4 : 0,
+      minimum: first ? plottedExtremum(facts[2]) : null,
+      maximum: first ? plottedExtremum(facts[1]) : null,
+      last: first ? plottedExtremum(facts[3]) : null,
+      supportedMs: first ? '10800000' : '0',
+      uncoveredMs: first ? '10800000' : '21600000',
+      hasAvailabilityBarrier: first && index === 2,
+      hasQualityHold: first && index === 1,
+      hasIdentityChange: bin.start === '2026-01-01T18:00:00.000Z' && index === 2,
+    };
+  });
   return model;
 }

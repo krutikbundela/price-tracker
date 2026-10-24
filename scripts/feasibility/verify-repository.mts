@@ -260,7 +260,7 @@ for(const path of allChanged) {
  if(phaseDoc) {assert.ok(context.phase==='policy'||'P'+phaseDoc[1]===context.phase,'unassigned phase edit: '+path);continue;}
  if(policyPaths.has(path)||path.startsWith(implementation)&&!path.startsWith(implementation+'Evidence/'))continue;
  if(path.startsWith(implementation+'Evidence/'+context.phase+'/'))continue;
- assert.ok(context.phase!=='policy'&&((phaseCode[context.phase]??/^(apps\/(web|api|worker)\/|packages\/(contracts|api-client|server|test-support)\/)/).test(path)||/^(scripts\/(foundation|database|operations)\/|tests\/|infra\/|Documents\/\d{2}_|(?:package\.json|pnpm-lock\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md|\.gitattributes)$)/.test(path)),'unrelated tracked file changed: '+path);
+ assert.ok(context.phase!=='policy'&&((phaseCode[context.phase]??/^(apps\/(web|api|worker)\/|packages\/(contracts|api-client|server|test-support)\/)/).test(path)||/^(scripts\/(foundation|database|operations)\/|tests\/|infra\/|Documents\/\d{2}_|(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.json|eslint\.config\.mjs|playwright.*\.ts|vitest.*\.ts|README\.md|\.gitattributes)$)/.test(path)),'unrelated tracked file changed: '+path);
 }
 git('diff', '--check');
 git('diff', '--cached', '--check');
