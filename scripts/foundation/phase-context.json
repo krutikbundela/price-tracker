@@ -1,10 +1,11 @@
 {
-  "phase": "P02",
-  "base": "a78c609aa320282b795c80c1e110d661661e293c",
-  "ownershipBase": "8bebaaf4d649b56a8682e93a6b531073f6a36d97",
+  "phase": "P03",
+  "base": "1f7690c75e3f0cc1d66ac447a366872758a40d08",
+  "ownershipBase": "1f7690c75e3f0cc1d66ac447a366872758a40d08",
   "contractBaseline": "2e29fa43240f07377939d8507a70f1739a693bce",
-  "branch": "phase/02-design-system-and-shared-components",
+  "branch": "phase/03-authentication-and-app-shell",
   "phaseEntries": {
-    "P02": "a78c609aa320282b795c80c1e110d661661e293c"
+    "P02": "a78c609aa320282b795c80c1e110d661661e293c",
+    "P03": "1f7690c75e3f0cc1d66ac447a366872758a40d08"
   }
 }

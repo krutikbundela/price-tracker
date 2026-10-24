@@ -1,9 +1,9 @@
 # 25 — Data Model Specification
 
 > Project: Personal Price Tracker — working title  
-> Version: 1.0.0  
-> Date: 2026-10-02  
-> Status: authoritative persistence contract for implementation; migrations and database tests not run  
+> Version: 1.1.0
+> Date: 2026-10-24
+> Status: authoritative persistence contract; P01 foundation/outbox implemented, P03 auth admission/locking reconciled, remaining models require owning implementation evidence
 > Database: PostgreSQL 18, application schema `app`, Drizzle with node-postgres  
 > Placement: `Documents/25_Data_Model_Spec.md`
 
@@ -173,7 +173,9 @@ Columns: `ID`, `M`, `O`.
 
 Additional columns: `transport text R` (`web/native`), `state text R DEFAULT 'active'` (`active/revoked/expired`), `security_epoch V R`, `issued_at, absolute_expires_at, idle_expires_at, last_used_at T R`, `revoked_at T N`, `revocation_reason ASCII(80) N`, `rotation_version V R DEFAULT 1`, `settling_until T N`, `csrf_revision V R DEFAULT 1`, `client_label TXT(80) N`, `browser_context_id uuid N`.
 
-`absolute_expires_at = issued_at + interval '30 days'`; initial idle deadline is last accepted use +7 days. Validate expiry before updating idle time. Access deadline is bounded by token/family validity. Web may bind to a browser coordination context; native requires null. Session count ≤10 valid families per account is enforced under the account lock, not by counting an unlocked query. New issuance must not silently revoke an arbitrary unrelated family to make room.
+`absolute_expires_at = issued_at + interval '30 days'`; initial idle deadline is last accepted use +7 days. Validate expiry before updating idle time. Access deadline is bounded by token/family validity. Web may bind to a browser coordination context; native requires null. Session count ≤10 valid families across both transports is enforced under the account lock, not by counting an unlocked query. Valid means active, current security epoch, and idle/absolute deadlines strictly after the transaction's database time. Recheck account/credential revisions before any revocation/issuance.
+
+Apply mandatory same-browser-context replacement first. If admitting the new family would then exceed ten, revoke exactly the oldest remaining valid family by `issued_at ASC, id ASC` and its current credentials, using `revocation_reason='session_limit'`, before inserting the new family in the same transaction. Preserve consumed-token/attempt evidence; revoked-family replay cannot return credentials. No additional eviction occurs when browser replacement already freed a slot. Failed/rolled-back admission revokes nothing. An unexpected preexisting valid count above ten fails admission unavailable for explicit reconciliation; do not silently bulk-evict arbitrary families. D19 requires user-facing disclosure before sign-in and in session management; D26's DTO shape is unchanged.
 
 Indexes: `owner_state(user_id,state,last_used_at DESC,id)`, `expiry(state,absolute_expires_at,id)`, `idle(state,idle_expires_at,id)`.
 
@@ -199,7 +201,9 @@ Columns: `ID`, `M`, `SECRET(digest_key_id,context_digest)`.
 
 Additional columns: `expires_at T R` (creation +30 days), `operation_revision V R DEFAULT 1`, `current_session_id uuid N`, `current_user_id uuid N`, `last_operation text R DEFAULT 'none'` (`none/login/logout`), `last_operation_at T N`.
 
-Unique `digest(digest_key_id,context_digest)`; current user/session both null or both present, composite FK to sessions. This anonymous context grants no private access. Login admission increments operation revision; stale hash completion cannot issue. Successful newer login revokes the context's previous family, including lost-response issuance. Logout fences pending issuance. Lock context before account locks sorted by ID, then session rows; no account operation may acquire context after holding those account locks.
+Unique `digest(digest_key_id,context_digest)`; current user/session both null or both present, composite FK to sessions. This anonymous context grants no private access. Login admission increments operation revision; stale hash completion cannot issue. Successful newer login revokes the context's previous family, including lost-response issuance. Logout fences pending issuance. Lock all required contexts in sorted ID order before account locks sorted by ID, then session rows; no account operation may acquire context after holding those account locks. At login completion, read the stable previous binding while holding its context lock, then lock the deduplicated previous/new accounts in sorted order. Context-only login admission commits before hashing; completion is a new ordered transaction. Renewal validates the bound family without advancing login/logout operation revision.
+
+Logical family revocation can leave an inert current-session pointer until a later ordered replacement/repair; it never makes that family valid. Account-only security/deletion transitions and cap eviction do not lock/rewrite another browser context after account locks. Cleanup of physical family/context references is a separate context-first unit; do not introduce a reverse-locking FK cascade. Family/account validity is rechecked at bootstrap/renewal/access, independently of the pointer.
 
 ### 6.5 `preauth_contexts`
 
@@ -742,7 +746,7 @@ Use Read Committed for short ordinary transactions, explicit row locks/condition
 
 Cryptographic nonce reservation is an independent short transaction; it never holds a later domain lock while asking for an earlier one. Key-selection/rotation transactions similarly avoid reversed account/control lock acquisition. Outbox-only claim loops do not acquire domain locks in reverse; consumers release claim transactions then follow domain order for authorization.
 
-Read hints first, acquire all relevant earlier locks, then revalidate scope. If discovered scope requires an earlier lock, roll back and retry. Account deletion's immediate shutdown locks account/control first because it does not change shared source rows in that transaction; asynchronous cleanup processes shared-demand/reference changes in separate correctly ordered transactions. Do not take a target/source lock after holding the account deletion lock.
+Read hints first, acquire all relevant earlier locks, then revalidate scope. If discovered scope requires an earlier lock, roll back and retry. Browser participation is determined before account acquisition: login completion, context-bound web renewal and web logout take context first; native/account-only transitions do not acquire it later. Cross-account replacement holds the context while determining the stable previous/new account lock set. Account deletion's immediate shutdown locks account/control first because it changes neither shared source rows nor browser-context bindings in that transaction; asynchronous cleanup processes context references and shared-demand/reference changes in separate correctly ordered units. Do not take a context/target/source lock after holding the account deletion lock.
 
 Mandatory transaction recipes:
 

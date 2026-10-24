@@ -1,9 +1,9 @@
 # 26 — API Contract Specification
 
 > Project: Personal Price Tracker — working title  
-> Version: 1.0.0  
-> Date: 2026-10-02  
-> Status: authoritative API specification; endpoints, generated OpenAPI, and contract tests not implemented or run  
+> Version: 1.1.0
+> Date: 2026-10-24
+> Status: authoritative consumer API contract; common scalars/envelopes implemented, P03 admission/locking reconciled, auth/domain endpoints and their qualification pending
 > Placement: `Documents/26_API_Contract_Spec.md`  
 > API root: `/api/v1`  
 > Consumers: React web and React Native mobile, using the same backend services
@@ -147,6 +147,8 @@ Exact cookies: `__Host-pt-access`, `__Host-pt-renewal`, `__Host-pt-preauth`, `__
 Unsafe web auth and ordinary private requests include `X-CSRF-Token: <Secret>`. They require exact same-origin Origin, or same-origin Referer only when Origin is absent, plus rejection of cross-site Fetch Metadata; the bootstrap GET exception is not an unsafe-request exception. Server derives/verifies the token with the separate CSRF key and appropriate context/session revision. Missing, stale, or wrong token returns `403 CSRF_FAILED`; foreign/absent required origin evidence returns `403 ORIGIN_REJECTED`. Renewal after access expiry can use current preauth CSRF with the coordination context, only when the presented renewal family is that context's current bound family; otherwise the existing family's current CSRF is required. Neither anonymous context nor CSRF grants access without the valid renewal credential. CORS never enables arbitrary credentialed origins. Session invalidity remains `401 AUTH_REQUIRED`, rather than claiming password failure.
 
 Web login/logout include `expectedContextRevision` obtained from bootstrap. Server admits the context operation by incrementing its monotonic revision before expensive work, fences stale completion, and applies the account/control locking protocol in documents 19/25. A stale expected revision returns `409 AUTH_COORDINATION_CONFLICT`. Successful new login revokes this coordination context's previous family even if its response was lost. Response loss requires fresh bootstrap and deliberate new login; never automatic password replay. Logout fences pending issuance as well as revoking the bound family. An old response can install cookies, but those cookies cannot revive a revoked family.
+
+Context participation uses D25's context-before-account order. Login's context-only admission commits before hashing; completion locks the context and then the sorted previous/new account set. Web renewal that validates this binding uses the same order without incrementing login/logout revision. Account-only security revocation does not acquire or clear another browser context after locking accounts; stale bound pointers grant no authorization. No public request can select a different lock/admission policy.
 
 ### 3.3 Grants and secret handling
 
@@ -309,6 +311,8 @@ Every row with `{t}` defines **two routes only**, substituting `web` and `native
 | POST `/me/operation-status` | `getOperationStatus` | `OperationStatusInput` | 200 `MutationReceipt` | Scoped read; no business mutation |
 
 Auth transport-specific endpoints use the exact actual transport; web/native sessions are not exchanged. Shared `/me` mutations apply current web CSRF or native bearer requirements. Sensitive proof actions return a safe outcome only; they do not create a new session. Password reset/change revokes every family including current, clears web credentials where applicable, and requires ordinary login. Recovery request alone revokes nothing. The current session is ended using logout, not the other-session-revoke route. Owned already-revoked other sessions can report current terminal state through status/read without consuming another grant; a new mutation still follows its revision/grant check.
+
+Successful login applies the ten-valid-family policy in D19/D25 across transports. First replace any family already bound to this browser context; only if the new issuance would exceed ten, atomically revoke the oldest remaining valid family by issuance time and stable ID before issuing. Credential/account revalidation precedes any eviction. The website discloses this behavior before sign-in and in session management; responses remain the existing WebSession/NativeSession schemas, with no invented eviction DTO or new normal-cap error. An unexpected over-cap invariant fails unavailable rather than silently evicting arbitrary families. Failed login cannot revoke another session.
 
 ### 4.3 Renewal and logout recovery
 

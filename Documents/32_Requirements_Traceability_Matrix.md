@@ -626,6 +626,45 @@ These bindings establish presentation contributions only. No complete product re
 
 P02-web-foundations integrated locally as 8b328da77105acfe2c3c26994c64eb01017912d0 from 5fcc38c7cd115a999fb4a7c4f7cf966bbb3a9d3f into 8bebaaf4d649b56a8682e93a6b531073f6a36d97. [Actual integration evidence](Implementation/Evidence/P02/P02-S03-T007_Reconcile_Traceability_And_Hand_Off_Design_Foundations.md) binds16 committed web scopes and the reviewed matching tree. Full phase acceptance, website qualification and live readiness remain OPEN; original counts40/423 are unchanged.
 
+## P03 execution bindings — 2026-10-24
+
+Implementation is active; no account/mail/session capability has been accepted. Owning task evidence and future concrete checks determine acceptance.
+
+| Task | State | Evidence |
+|---|---|---|
+| P03-S01-T001 | DONE | [P03-S01-T001](Implementation/Evidence/P03/P03-S01-T001_Account_Invariants_And_Execution_Baseline.md) |
+| P03-S01-T002 | NOT STARTED | NOT RUN |
+| P03-S01-T003 | NOT STARTED | NOT RUN |
+| P03-S01-T004 | NOT STARTED | NOT RUN |
+| P03-S01-T005 | NOT STARTED | NOT RUN |
+| P03-S01-T006 | NOT STARTED | NOT RUN |
+| P03-S01-T007 | NOT STARTED | NOT RUN |
+| P03-S01-T008 | NOT STARTED | NOT RUN |
+| P03-S02-T001 | NOT STARTED | NOT RUN |
+| P03-S02-T002 | NOT STARTED | NOT RUN |
+| P03-S02-T003 | NOT STARTED | NOT RUN |
+| P03-S02-T004 | NOT STARTED | NOT RUN |
+| P03-S02-T005 | NOT STARTED | NOT RUN |
+| P03-S02-T006 | NOT STARTED | NOT RUN |
+| P03-S02-T007 | NOT STARTED | NOT RUN |
+| P03-S02-T008 | NOT STARTED | NOT RUN |
+| P03-S03-T001 | NOT STARTED | NOT RUN |
+| P03-S03-T002 | NOT STARTED | NOT RUN |
+| P03-S03-T003 | NOT STARTED | NOT RUN |
+| P03-S03-T004 | NOT STARTED | NOT RUN |
+| P03-S03-T005 | NOT STARTED | NOT RUN |
+| P03-S03-T006 | NOT STARTED | NOT RUN |
+| P03-S03-T007 | NOT STARTED | NOT RUN |
+| P03-S03-T008 | NOT STARTED | NOT RUN |
+| P03-S04-T001 | NOT STARTED | NOT RUN |
+| P03-S04-T002 | NOT STARTED | NOT RUN |
+| P03-S04-T003 | NOT STARTED | NOT RUN |
+| P03-S04-T004 | NOT STARTED | NOT RUN |
+| P03-S04-T005 | NOT STARTED | NOT RUN |
+| P03-S04-T006 | NOT STARTED | NOT RUN |
+
+P03-S01-T001 contributes a reconciled FR-AUTH/session and NFR-004/015 contract baseline through DEC-032 and its [primary evidence](Implementation/Evidence/P03/P03-S01-T001_Account_Invariants_And_Execution_Baseline.md). Authentication behavior, server ownership and release acceptance remain open until implemented and exercised.
+
 ## Website-first scoped evidence
 
 Implementation contributions only; original acceptance and integrated release qualification remain separate. Scope dependencies are exact in EXECUTION_SCOPES; evidence describes actual checks and missing coverage.

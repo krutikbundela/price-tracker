@@ -2,11 +2,11 @@
 
 > Project: Personal Price Tracker — working title  
 > Document version: 1.0.0  
-> Date: 2026-10-05  
+> Date: 2026-10-05
 > Intended location: `Documents/Implementation/Phase_03_Authentication_and_App_Shell.md`  
 > Phase: P03  
-> Status: NOT STARTED  
-> Plan: four sprints, 30 atomic tasks; accepted tasks 0/30.  
+> Status: IN PROGRESS
+> Plan: four sprints, 30 atomic tasks; accepted tasks 1/30.
 > Implementation, security, live-mail and device verification: NOT RUN.
 
 ## 1. Goal and authority
@@ -39,14 +39,14 @@ Implementation requires an assigned phase/task and available execution records: 
 
 Review actual P01 configuration, isolated PostgreSQL, migration, transaction, queue/outbox, API, contracts, transport and test evidence. These bind individual tasks below. Reuse P02 inputs, dialogs, navigation and private-subtree cleanup interfaces. P03 does not require all of P00/P02 to be closed before independent backend work starts.
 
-Two known baseline conflicts need P03-S01-T001 reconciliation:
+The authoring baseline recorded two conflicts for P03-S01-T001 reconciliation:
 
 | Conflict | D19 policy | D25 exact model | Required outcome before affected code |
 |---|---|---|---|
 | Eleventh live session family | §9 says revoke the oldest live family before issuing another | §6.1 says issuance must not silently revoke an arbitrary unrelated family | Freeze one explicit cap/admission policy and matching UI/errors, synchronized in D19/D25/D26; do not invent an eviction or rejection policy here |
 | Browser/account lock ordering | §19 describes account-first locking and context-only admission followed by stable account locks | §§6.4/20 require browser-context locking before account locks when needed | Freeze one global order covering cross-account login replacement, logout, deletion and renewal; test controlled interleavings after synchronization |
 
-This plan records conflicts; it does not change those specifications or claim the decisions are resolved. Independent tasks may continue only where they do not rely on an unresolved invariant. Other discovered contradictions use the same protocol.
+Execution resolution (2026-10-24): DEC-032 synchronizes D19/D25/D26 version1.1.0 around deterministic oldest-family admission after mandatory browser replacement and context-before-account locking. The table preserves the historical conflict, rather than asserting it remains current. The baseline verifies the synchronized contract; actual cap/race/transport behavior remains in the owning implementation tests. Any newly discovered material contradiction follows the same protocol before dependent code.
 
 Ordinary tests use synthetic addresses/codes and fake SMTP with isolated PostgreSQL. Production mail stays disabled until an existing authorized no-new-charge route passes Q-002 and the integrated live task. No activation bypass, printed production code, paid service, default account, social/phone sign-in or Telegram recovery is introduced. Live mail requires explicit recipient/action authorization under the implementation task; documentation authoring supplies none.
 
@@ -70,9 +70,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T001 — Reconcile account invariants and establish execution baseline
 
-- [ ] **P03-S01-T001** — Reconcile account invariants and establish execution baseline.
+- [x] **P03-S01-T001** — Reconcile account invariants and establish execution baseline.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** phase entry; P01-S01-T004, P01-S03-T001.  
 **Read:** D19 §§9/19; D25 §§6/20; D26 §§3–5; protocol.  
 **Expected files:** Evidence/P03 baseline; reviewed decision and synchronized owning specifications.
@@ -82,6 +82,10 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** Affected session/browser work has one documented policy and global lock order; no hidden framework substitution or unresolved conflicting invariant is coded.
 
 **Verification/evidence:** Audit synchronized contract text, dependency inventory, real prerequisite evidence and next ready task; unresolved conflicts leave this task open. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-24):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T001_Account_Invariants_And_Execution_Baseline.md)
 
 ### P03-S01-T002 — Implement account and auth persistence migrations
 
@@ -546,7 +550,7 @@ Use actual P01 command interfaces and package selectors after source inspection:
 
 | Gate | Owner | Required environment | Initial status |
 |---|---|---|---|
-| Reconciled session cap and lock order | P03-S01-T001 | Specification/decision review | NOT RUN |
+| Reconciled session cap and lock order | P03-S01-T001 | Specification/decision review | PASS |
 | Auth constraints/migrations and crypto policy | P03-S01-T002–T003 | Run-owned PostgreSQL and synthetic keys | NOT RUN |
 | Registration/proof/mail intent | P03-S01-T008 | Real PostgreSQL, fake SMTP | NOT RUN |
 | Session/transport/rotation/isolation | P03-S02-T008 | Real API/PG, built browser, native controller harness | NOT RUN |
@@ -598,3 +602,11 @@ Handoff must identify the synchronized invariant decisions, implemented route/sc
 ## Website-first execution notes — 2026-10-10
 
 The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation.
+
+
+## Execution entry — 2026-10-24
+
+Assigned website-first execution resumes from verified main 1f7690c75e3f0cc1d66ac447a366872758a40d08 after P02 web implementation merge8b328da77105acfe2c3c26994c64eb01017912d0. Branch phase/03-authentication-and-app-shell; fixed phase-entry/ownership revision 1f7690c75e3f0cc1d66ac447a366872758a40d08. P03-S01-T001 is active. Resolve the two known invariant conflicts using the approved deterministic oldest-family cap and context-before-account policy before dependent implementation. Full P02/native/browser/manual and P00 live obligations remain open; they do not block independent auth foundations. Real mail/provider effects, deployment, push and emulator remain disabled. No P03 acceptance is claimed by branch creation.
+
+
+Execution baseline acceptance (2026-10-24): P03-S01-T001 DONE1/30 after DEC-032 and D19/D25/D26 synchronization,32-operation inventory, source/prerequisite review and focused contracts/records checks. No authentication capability or live delivery is established. Next ready task P03-S01-T002 after this task commit; use actual guarded PG18 resources and retain all original acceptance.

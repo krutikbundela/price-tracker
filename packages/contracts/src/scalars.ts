@@ -17,7 +17,7 @@ export const text = (characters: number) =>
       'Invalid bounded text',
     );
 export const Id = z.uuid().refine((value) => value === value.toLowerCase());
-// Absolute end: `$` alone also matches immediately before a trailing newline.
+// Explicit absolute end of input; canonical numeric parsing never trims line breaks.
 const uintPattern = /^(0|[1-9][0-9]*)(?![\s\S])/;
 export const UInt = z.string().regex(uintPattern);
 export const Revision = UInt.refine(
