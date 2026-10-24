@@ -382,7 +382,7 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 
 - [ ] **P02-S03-T002** — Implement exact price and signal presentation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** BLOCKED; owner Codex.
 **Depends on:** P02-S03-T001.  
 **Read:** D22 §§17–18; D16; D17; D26 price/history DTOs.  
 **Expected files:** web/native PriceDisplay, PriceEvidence and BuyingSignalPanel; pure adapters.
@@ -392,6 +392,12 @@ All tasks also record actual changed files, runtime/check commands, outcomes and
 **Acceptance:** Unknown fee is not zero; public price is not checkout guarantee; held/stale values cannot appear current; insufficient evidence does not become a buying recommendation.
 
 **Verification/evidence:** Unit/component checks for null/zero/large money, fee/basis combinations, older quote with later failed/stock check and insufficient history; compare displayed facts across platforms. Record task evidence and execution records under section 3.
+
+
+
+**Execution state (2026-10-24):** BLOCKED; owner Codex.
+**Scope web:** PASS; implementation only, outstanding native/manual/browser qualification retained.
+[Evidence](Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md)
 
 ### P02-S03-T003 — Implement bounded history controls and renderer models
 

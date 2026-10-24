@@ -422,6 +422,23 @@
         "native where required",
         "full real-browser/manual qualification"
       ]
+    },
+    {
+      "task": "P02-S03-T002",
+      "scope": "web",
+      "result": "PASS",
+      "evidence": "Evidence/P02/P02-S03-T002_Implement_Exact_Price_And_Signal_Presentation.md",
+      "dependencies": [
+        {
+          "task": "P02-S03-T001",
+          "scope": "web"
+        }
+      ],
+      "reviewParent": "a8d5a3065789e64773700be15b3d9a318af302fe",
+      "pending": [
+        "native where required",
+        "full real-browser/manual qualification"
+      ]
     }
   ],
   "milestones": []

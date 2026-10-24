@@ -315,6 +315,12 @@ Open-store navigation is explicit and separate from attaching/tracking. Candidat
 
 The feature mapper can format trusted UTC times for the user's chosen timezone and provide accessible absolute detail beside optional relative text. Do not make evidence metadata invisible in a tiny tooltip. Source-use revocation or correction can make data unavailable/invalidated; respect the backend result and remove retained UI content when required by policy.
 
+P02-S03-T002 web implementation uses local presentation interfaces in `components/presentation/price-model.ts` and `Price.tsx`. They add no endpoint schemas. Feature adapters map validated D26 results and source-use permission into these bounded models. Current and last-known amounts remain distinct; malformed, revoked or contradictory current snapshots render unavailable. Backend response time is shown separately, with expiry equality refused for a claimed current snapshot. Generic zero formatting does not enable the currently disabled free-product profile.
+
+`PriceEvidence` preserves priced-observation, source-quote, latest-attempt and availability-observation times independently. Known zero fees, unknown fees and not-applicable components differ. Offers show conditions, eligibility, expiry uncertainty and stacking information separately; they never reduce the displayed unconditional amount. Reference MRP supplies no savings/baseline claim. No fee sum, ranking, current-fact selection or freshness-lifetime formula is calculated in these components.
+
+This priced-evidence view refuses revoked, invalidated, availability-only and unknown-quality inputs. Availability-only facts belong in the independent availability/status presentation; they cannot be relabeled as priced observations. Held candidate evidence remains explicitly held and cannot become a current price.
+
 ## 18. Comparison and buying-signal presentation
 
 `ComparisonPanel` receives the backend-qualified ranking and excluded entries with reasons. It renders `ListingCard`, `PriceDisplay` and evidence, including ties and partial coverage. It must not select the cheapest raw numeric amount across incompatible variants, currencies or bases.
@@ -322,6 +328,10 @@ The feature mapper can format trusted UTC times for the user's chosen timezone a
 The dashboard/product summary can use document 17's lowest eligible candidate. Alert activity uses document 18's qualifying-rule candidate and frozen evidence. They can differ; do not replace an alert's recorded candidate with today's dashboard minimum.
 
 `BuyingSignalPanel` receives the server's readiness/result, effective historical window, baseline/statistic, comparison basis and explanation. It renders eligible below-baseline, insufficient history or unavailable states without recalculation. A lack of history is not a neutral score that looks measured. No “Buy now guaranteed,” future-price prediction or universal “lowest ever” label.
+
+The P02 web panel preserves the backend status, baseline readiness, exact current/baseline values, requested/effective windows, support counts, threshold, formula version and authored limitations. A nonready baseline is not displayed as a measured amount; invalid/revoked input is unavailable. Presentation validation refuses missing required ready-result evidence but does not calculate weighted medians, coverage qualification, percentage comparisons or recommendations. Integrated endpoint adapters and native parity remain later scoped work.
+
+Support durations use exact integer display formatting into days/hours/minutes/seconds/milliseconds. This formatting does not determine readiness. Raw counts, statistic and formula version remain available in the keyboard-operable Calculation evidence disclosure; ordinary labels describe the assessment rather than application internals.
 
 Show excluded listings and their exact reasons near the comparison. If nothing qualifies, use “No comparable current price” with relevant correction actions. An attractive green amount cannot suppress a mismatch, unknown mandatory fee or invalid evidence condition.
 

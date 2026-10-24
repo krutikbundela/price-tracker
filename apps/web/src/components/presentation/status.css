@@ -5,4 +5,5 @@
 .pt-status-badge[data-tone="warning"] { color: var(--pt-color-status-warning-foreground); background: var(--pt-color-status-warning-background); border-color: var(--pt-color-status-warning-border); }
 .pt-status-badge[data-tone="error"] { color: var(--pt-color-status-error-foreground); background: var(--pt-color-status-error-background); border-color: var(--pt-color-status-error-border); }
 .pt-observation-time { gap: var(--pt-space-1); }
+.pt-price-amount { font-size: var(--pt-type-price-size); line-height: var(--pt-type-price-lineHeight); font-weight: var(--pt-type-price-weight); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 @media (forced-colors: active) { .pt-status-badge { color: CanvasText; background: Canvas; border-color: CanvasText; } }
