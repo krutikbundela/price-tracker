@@ -7,13 +7,13 @@
 
 ## 1. Current scope
 
-P02 is assigned. Historical P00 15/22 and P01 21/21 evidence is preserved; main contains the recovered foundation in 441e29b. Recovery reconciliation merged as a78c609. P02 base: a78c609aa320282b795c80c1e110d661661e293c; branch: phase/02-design-system-and-shared-components. Each newly accepted task requires its own commit. P00 live checks, physical signed Android, Apple coverage and integrated release gates remain open.
+Website-first P02–P10 and applicable P12/P13 preparation are assigned; P11 native work is deferred. Historical P00 15/22 and P01 21/21 evidence is preserved; main contains the recovered foundation in441e29b, reconciled througha78c609. P02 entry remainsa78c609aa320282b795c80c1e110d661661e293c on phase/02-design-system-and-shared-components. Its reusable web implementation gate passed in53f51d5; handoff/local implementation integration is pending. Original counts remain P02 4/22 and40/423. P00 live checks, native/manual/full-browser and integrated release gates remain open. Each passing task/scope requires its own commit.
 
 ## 2. Aggregate counts
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 360 | 0 | 23 | 40 |
+| Atomic tasks | 423 | 359 | 0 | 24 | 40 |
 | Sprints | 48 | 38 | 0 | 5 | 5 |
 | Phases | 14 | 11 | 0 | 2 | 1 |
 
@@ -99,37 +99,6 @@ Active: none. Exact next action is to resume P02-S01-T005 runtime verification w
 
 The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation. Existing P02 4/22 accepted work is preserved on its phase branch and has not yet merged into this main snapshot; its original 40/423 branch count is restored when that branch resumes. No count changes in this policy-only commit.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Current website-first scope
 
-P02-S03-T006 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.
+P02-S03-T007 @web PASS; original task BLOCKED. Original accepted counts unchanged. Use the approved overlay, scope registry and committed primary evidence for next-ready selection; native/live/ops/full browser gates remain open.
