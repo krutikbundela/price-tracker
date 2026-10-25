@@ -1,7 +1,7 @@
 # 25 — Data Model Specification
 
 > Project: Personal Price Tracker — working title  
-> Version: 1.1.1
+> Version: 1.1.2
 > Date: 2026-10-24
 > Status: authoritative persistence contract; P01 foundation/outbox implemented, P03 auth admission/locking reconciled, remaining models require owning implementation evidence
 > Database: PostgreSQL 18, application schema `app`, Drizzle with node-postgres  
@@ -702,6 +702,12 @@ AES-256-GCM uses a 256-bit key. Associated data is a versioned unambiguous encod
 
 Bounds: 8 KiB for mail/renewal replay; 2 KiB for Telegram address/link/inbox proof. Passwords are Argon2id PHC, not encrypted passwords. Token/code fingerprints are purpose-bound keyed verifiers, not encrypted bearer tokens. The renewal replay body is document 19's narrow, temporary exception.
 
+P03 crypto implementation notes (2026-10-24): the forward custom0003 migration adds `app.auth_crypto_selection(text,text)` as a narrow security-definer metadata reader. It fixes search_path to pg_catalog/pg_temp, schema-qualifies relations, revokes PUBLIC execution, locks the purpose control first and then selected keys in sorted ID order, and grants only API/worker execution. Workers can select only account_mail. Runtime registry/control UPDATE remains denied. The service verifies exact purpose, algorithm, environment, active control/current/previous IDs, key state and protected-material fingerprints; this function does not return secret bytes.
+
+New AES writes use versioned JSON-array AAD: `['pt.aes.v1',environment,deploymentId,purpose,tablePrefix,recordId,ownerId,envelopeRevision]`, with tablePrefix `account_message_deliveries.payload` or `session_rotation_replays.payload`. The nonce ledger binding_reference is `aad-v1:` plus the SHA-256 hex of these encoded bytes. HMAC input uses `['pt.hmac.v1',environment,deploymentId,purpose,ownerId,recordId,securityEpoch,revision,transport,context,input]`; nullable fields remain explicit null. These encodings are internal versioned cryptographic contracts, not endpoint DTOs.
+
+Allocation commits independently before sealing, attempts at most three fresh proposals for definite nonce-PK collisions and never refunds an allocation. An uncertain allocation acknowledgement returns no ciphertext; any committed reservation remains burned, and a later attempt must propose fresh randomness. Encryption/decryption and native password computation refuse an ambient SQL transaction. A prepared envelope is single-use even across overlapping publication calls. Publication rechecks current selection and the exact reservation binding under the caller's live owned transaction before account locks; rotation or closure invalidates that write. The normal account/proof/lifecycle transaction still owns authorization and domain insertion. These primitives do not qualify independent backup/restore or live delivery.
+
 ## 19. Complete foreign-key and circular-reference rules
 
 All references named in sections 5–18 must be implemented as actual foreign keys where the parent identity is fixed, with the owner/segment composite keys stated. References described as polymorphic operation/audit IDs are typed internal metadata and are not claimed as SQL referential integrity.
@@ -736,6 +742,7 @@ Use Read Committed for short ordinary transactions, explicit row locks/condition
 | Lock tier | Actual rows | Mode and purpose |
 |---|---|---|
 | Browser coordination, only when needed | `browser_auth_contexts` | `FOR UPDATE` before account locks to fence login/logout issuance; never acquired later |
+| Crypto publication, when needed | `key_rotation_controls`, selected `crypto_key_versions` | After any required browser context and before later domain locks: purpose controls then key IDs in stable order; compatible shared selection versus exclusive rotation. Independent allocation has no ambient domain transaction. |
 | Shared policy/channel | `stores`, current integration/control records, `notification_bots`, backlog singleton when required | Dispatch/acquisition use `FOR SHARE`; revision/lifecycle changes and backlog count transitions use `FOR UPDATE` |
 | Target authority | `collection_targets`, schedules; affected current quality authority | `FOR UPDATE` for admission/finalization/review/knowledge publication; sorted target IDs |
 | Account/preferences | `users`, `user_preferences`; affected credentials | `FOR SHARE` for compatible effect authorization, `FOR UPDATE` for lifecycle/proof/security mutation |

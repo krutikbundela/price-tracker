@@ -1,11 +1,18 @@
 import { Pool, type PoolClient } from 'pg';
 import { DeploymentConfig, Credentials } from '../configuration.js';
 import { verifyTarget, validateTarget } from './target.js';
+import { AsyncLocalStorage } from 'node:async_hooks';
+
+const transactionContext = new AsyncLocalStorage<boolean>();
+export function assertOutsideTransaction(): void {
+  if (transactionContext.getStore()) throw new Error('Independent operation required');
+}
 
 export interface Transaction {
   readonly client: PoolClient;
 }
 export class Database {
+  private readonly transactions = new WeakSet<Transaction>();
   private readonly pool: Pool;
   private readonly leased = new Set<PoolClient>();
   private draining = false;
@@ -64,17 +71,26 @@ export class Database {
     }
   }
   async transaction<T>(operation: (transaction: Transaction) => Promise<T>): Promise<T> {
-    return this.connection(async (client) => {
-      await client.query('BEGIN');
-      try {
-        const value = await operation({ client });
-        await client.query('COMMIT');
-        return value;
-      } catch (error) {
-        await client.query('ROLLBACK').catch(() => undefined);
-        throw error;
-      }
-    });
+    return this.connection(async (client) =>
+      transactionContext.run(true, async () => {
+        await client.query('BEGIN');
+        const transaction = Object.freeze({ client });
+        this.transactions.add(transaction);
+        try {
+          const value = await operation(transaction);
+          await client.query('COMMIT');
+          return value;
+        } catch (error) {
+          await client.query('ROLLBACK').catch(() => undefined);
+          throw error;
+        } finally {
+          this.transactions.delete(transaction);
+        }
+      }),
+    );
+  }
+  assertTransaction(transaction: Transaction): void {
+    if (!this.transactions.has(transaction)) throw new Error('Unowned or closed transaction');
   }
   async verify(): Promise<void> {
     await this.connection(async () => undefined);

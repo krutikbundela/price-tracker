@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "version": "seclists-10k-c5a0b8c79469",
+  "source": "https://raw.githubusercontent.com/danielmiessler/SecLists/c5a0b8c794699aa351e1425be4a33b2b88a20d1b/Passwords/Common-Credentials/10k-most-common.txt",
+  "revision": "c5a0b8c794699aa351e1425be4a33b2b88a20d1b",
+  "sha256": "68782d6a4a19a4768d5f15dd66bd534e7a33055cc755411e33f16d18c50fdcce",
+  "bytes": 73026,
+  "entries": 10001,
+  "license": "MIT",
+  "licenseSource": "https://raw.githubusercontent.com/danielmiessler/SecLists/c5a0b8c794699aa351e1425be4a33b2b88a20d1b/LICENSE",
+  "licenseSha256": "3dbdc93d5f8829de0941744841730a09c106d0732e5ae0e98ca1d77be7ded66c",
+  "reviewedAt": "2026-10-24"
+}

@@ -14,6 +14,7 @@ import {
 import { migrate } from '../src/database/migrations/migrate.js';
 import { Database } from '../src/database/connection.js';
 import { withAuthScope, type AuthScope } from '../src/modules/auth/persistence.js';
+import { readMigrationFiles } from 'drizzle-orm/migrator';
 
 const tables = [
   'users',
@@ -157,7 +158,9 @@ beforeAll(async () => {
   expect(
     (await owner.query('SELECT count(*)::int AS n FROM app.__drizzle_migrations')).rows[0].n,
   ).toBe(2);
-  expect(await migrate(loaded.config, loaded.credentials, folder)).toBe(1);
+  expect(await migrate(loaded.config, loaded.credentials, folder)).toBe(
+    readMigrationFiles({ migrationsFolder: folder }).length - 2,
+  );
   expect(await migrate(loaded.config, loaded.credentials, folder)).toBe(0);
   const cfg = await runConfiguration(run, 'api');
   db = new Database(cfg.config, cfg.credentials);
@@ -741,6 +744,7 @@ test('ordered auth scope enforces revision/epoch CAS, rollback and lifecycle bou
   await withAuthScope(db, { browserContextId: null, accountIds: [accountId] }, async (scope) => {
     saved = scope;
     expect(scope.browser).toBeNull();
+    await expect(scope.advanceControl(accountId, 'not_a_revision', '1')).rejects.toThrow();
     expect(await scope.advanceControl(accountId, '1', '2')).toBeNull();
     expect(await scope.advanceControl(accountId, '1', '1')).toMatchObject({
       revision: '2',

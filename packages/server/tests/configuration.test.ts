@@ -31,7 +31,7 @@ describe('D29 foundation configuration', () => {
       { PT_ENVIRONMENT: undefined },
       { PT_CONFIG_FILE: 'relative.json' },
       { PT_CONFIG_FILE: '\\\\server\\share\\credentials.json' },
-      { PT_KEYRING_FILE: 'C:/protected/key.json' },
+      { PT_PROCESS_ROLE: 'application_migrator', PT_KEYRING_FILE: 'C:/protected/key.json' },
     ])
       expect(() => validateEnvironment({ ...input, ...patch })).toThrow();
     expect(validateEnvironment({ ...input, NODE_ENV: 'production' }).PT_ENVIRONMENT).toBe('test');
@@ -122,6 +122,17 @@ describe('D29 foundation configuration', () => {
       };
       DeploymentConfig.parse(await readProtectedJson(configFile, process.cwd()));
       expect((await loadConfiguration(env, process.cwd())).config.role).toBe('api');
+      await expect(
+        loadConfiguration(
+          { ...env, PT_KEYRING_FILE: join(dir, 'unused-keyring.json') },
+          process.cwd(),
+        ),
+      ).rejects.toThrow(/^Invalid foundation configuration$/);
+      await write(configFile, { ...config, cryptoPurposes: ['account_mail'] });
+      await expect(loadConfiguration(env, process.cwd())).rejects.toThrow(
+        /^Invalid foundation configuration$/,
+      );
+      await write(configFile, config);
       for (const patch of [{ PT_PROCESS_ROLE: 'worker' }, { PT_RELEASE_ID: 'wrong' }])
         await expect(loadConfiguration({ ...env, ...patch }, process.cwd())).rejects.toThrow(
           /^Invalid foundation configuration$/,

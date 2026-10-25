@@ -1,4 +1,4 @@
-import { Id, VersionKey } from '@price-tracker/contracts';
+import { Id, Revision } from '@price-tracker/contracts';
 import type { Database, Transaction } from '../../database/connection.js';
 
 export interface AccountControl {
@@ -31,7 +31,12 @@ export interface AuthScope {
 // transport authority. No hash/network work belongs in this short transaction.
 export async function withAuthScope<T>(
   db: Database,
-  requested: { browserContextId: string | null; accountIds: readonly string[] },
+  requested: {
+    browserContextId: string | null;
+    accountIds: readonly string[];
+    /** Trusted crypto publication guard: after context, before account locks. */
+    lockCrypto?: (transaction: Transaction) => Promise<void>;
+  },
   operation: (scope: AuthScope) => Promise<T>,
 ): Promise<T> {
   if (requested.accountIds.length > 2) throw new Error('Unbounded auth lock scope');
@@ -53,6 +58,7 @@ export async function withAuthScope<T>(
       if (browser.currentUserId !== null) ids.add(browser.currentUserId);
     }
     if (ids.size > 2) throw new Error('Unbounded auth lock scope');
+    if (requested.lockCrypto) await requested.lockCrypto(transaction);
     const accounts: AccountControl[] = [];
     for (const id of [...ids].sort()) {
       const result = await client.query<AccountControl>(
@@ -71,8 +77,8 @@ export async function withAuthScope<T>(
       async advanceControl(id: string, revision: string, securityEpoch: string) {
         if (!active) throw new Error('Auth scope closed');
         Id.parse(id);
-        VersionKey.parse(revision);
-        VersionKey.parse(securityEpoch);
+        Revision.parse(revision);
+        Revision.parse(securityEpoch);
         if (!ids.has(id)) throw new Error('Account outside locked scope');
         const result = await client.query<AccountControl>(
           `UPDATE app.users SET control_revision=control_revision+1,revision=revision+1,

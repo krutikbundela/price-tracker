@@ -4,9 +4,9 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.0.0 |
-| Date | 2026-10-02 |
-| Status | Proposed security specification; not implemented, audited or live-validated |
+| Version | 1.1.0 |
+| Date | 2026-10-24 |
+| Status | Authoritative security contract; isolated P01/P03 controls have scoped evidence, complete security and live qualification remain open |
 | Applies to | Web/native/API/worker boundaries, private data, shared observations, external access and operations |
 | Intended location | `Documents/20_Security_Privacy_and_User_Isolation.md` |
 | Budget | Existing server/domain, PostgreSQL and locally operated controls; no required paid security service |
@@ -231,6 +231,10 @@ Use independent keys for encryption purposes and HMAC domains: session/token dig
 Startup checks validate required key length/format, selected write key and supported read/verification keys without printing their values. Missing/invalid key material blocks affected capabilities. Document 29 owns loading/permissions; document 30 owns secure backup/recovery of keys. A database backup without required keys cannot establish recovery of encrypted destinations.
 
 ## 15. Key rotation and compromise boundaries
+
+P03 primitive profile: protected keyrings use exact role/environment/deployment/configuration-revision identity, independent32-byte canonical base64url material per purpose and unique key IDs/material fingerprints, with obvious repeated-byte placeholders rejected. Material is held in private KeyObjects; serialization is refused, and errors do not echo key input. D29 owns the file schema and role/purpose set; D25 owns versioned authenticated framing, allocation and publication locking. HMAC accepts only configured current plus at most one previous verifier, never arbitrary key trials. AES historical reads select an explicitly authorized key ID. Registry fingerprint/state/environment and current/previous controls are checked against protected configuration; missing or contradictory material fails closed.
+
+Nonce allocation, native password computation and authenticated encryption reject ambient SQL transactions. Independent reservation precedes encryption; uncertainty burns the possible reservation without returning ciphertext. Final publication rechecks selection before domain locks and consumes a prepared result once. These are primitive controls; account/session ownership, provider authorization, rotation rollout, retention, independent key recovery and restored-write namespaces retain their owning gates. See [P03-S01-T003](Implementation/Evidence/P03/P03-S01-T003_Crypto_And_Password_Policy.md) for actual acceptance state.
 
 Rotate through an explicit key version transition: install a new write key, retain authorized old read/verification keys, migrate permitted long-lived envelopes with conditional revision checks, then retire keys only when no required live/backup data depends on them. Crypto-only re-encryption must not retarget a destination or create a price episode; keep business routing revision distinct from envelope revision.
 

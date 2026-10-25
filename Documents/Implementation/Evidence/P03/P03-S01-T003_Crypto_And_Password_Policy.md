@@ -1,0 +1,58 @@
+# P03-S01-T003 — Crypto and password policy
+
+Owner: Codex. Work/checks: 2026-10-24; acceptance review: 2026-10-25. Result: PASS for the complete primitive task, subject to the reviewed task commit succeeding. Authentication/live readiness is not claimed. Branch `phase/03-authentication-and-app-shell`, reviewed parent `33b2d731f908684217230546b092af03c87d9f02`; fixed P03 entry `1f7690c75e3f0cc1d66ac447a366872758a40d08`. Project remains 42/423 accepted, P03 2/30.
+
+## Established work and actual checks
+
+Read D19 sections 3/5/7/19, D20 key/rotation policy, D25 section 18 and D26 input scalars; inspected D29 protected configuration and the existing verified PG provider. The preceding [persistence task](P03-S01-T002_Account_And_Auth_Persistence.md) is committed and accepted. The owned local PostgreSQL cluster was verified and stopped after those tests, before this implementation; no emulator, provider effect or live mail is used.
+
+Installed exact `argon2` 0.45.1 from the selected node-argon2 family. Its pinned maintainer metadata declares Node >=16.17.0/MIT and ships an N-API prebuild; the actual Windows installation script passed under project Node24.21.0/pnpm12.10.1. Allowed only this package's native build in the existing workspace policy. After formatting generated YAML, the lockfile has six required additions; semantic comparison preserves all 1,141 existing workspace package artifacts, 15 package-manager artifacts and every previous direct/importer pin. Frozen-lockfile installation passed. No forced peers, Node upgrade or algorithm-family substitution occurred.
+
+The approved local public corpus is SecLists `Passwords/Common-Credentials/10k-most-common.txt`, pinned at `c5a0b8c794699aa351e1425be4a33b2b88a20d1b`. Its actual content is 73,026 bytes and **10,001** nonempty unique lines despite the filename. SHA-256 `68782d6a4a19a4768d5f15dd66bd534e7a33055cc755411e33f16d18c50fdcce`; the corresponding MIT license and complete provenance are included under server resources, with LF attributes and package inclusion. The loader bounds bytes and verifies exact content before use. This is a public weak-password corpus, not user passwords or private incident data. No password is sent to a third party.
+
+Implemented conservative ASCII email identity with local/domain/label bounds, IDNA validation, IP-literal rejection and complete-address lowercase canonicalization without plus/dot folding. New/current password modes normalize NFC, preserve spaces/case and reject invalid Unicode/control/format input; current verification does not impose a new minimum or blocklist. Weak comparisons cover complete values only, case-insensitively without modifying the hashed password: pinned corpus and explicit full service/account variants. Hashing uses Argon2id v19,65,536KiB,3 iterations,parallelism1,32-byte output and independent16-byte salts. Admission is two running/20 waiting with a strict two-second queued deadline. Actual pinned native hashing and old permitted-cost verification passed in the five password-policy tests.
+
+Those tests exposed serializer parameter ordering (`m,p,t`, not an assumed `m,t,p`), now parsed by exact named keys with duplicate/unknown/cost refusal. An invalid IDNA-label case was tightened. Initial crypto tests also caught confusing the existing safe-reason `Code` scalar with an email OTP; an explicit server `EmailProofCode` now preserves exactly eight decimal digits without changing global Code. The auth CAS precheck now uses numeric Revision rather than printable VersionKey, with an in-transaction validation regression case. These corrections are included in this reviewed task; existing public scalar contracts remain unchanged.
+
+## Implemented crypto controls and verified scope
+
+Typed protected keyring loading/configuration, independent purpose/algorithm keys and bounded current/previous HMAC selection are implemented. Key objects remain private and serialization is refused. Opaque secret/code generation has explicit random-source bounds; HMAC uses versioned environment/deployment/purpose/owner/record/revision/transport framing. A public test vector was independently calculated with Python3.12.2 standard-library HMAC. AES-GCM primitives have a fixed zero-key reference, tag/AAD failure tests and bounded authenticated output; that public vector is rejected as a production keyring placeholder.
+
+The forward custom `0003_auth_crypto_selection.sql` and narrow runtime execute grant implement shared selection locking without granting key UPDATE. Search path is fixed, objects are schema-qualified, PUBLIC execution is revoked, controls lock before sorted key rows, and workers are restricted to account-mail selection. Actual PG18 tests pass for this reader, its locks/privileges and fresh/upgrade history. Applied migrations0000–0002 remain byte-identical; the first three journal entries are preserved.
+
+The implemented crypto service independently commits nonce reservations before sealing, burns uncertain/colliding reservations, binds record/owner/environment/purpose/revision as AAD, rejects moved/tampered envelopes and rechecks current selection before one-shot publication. Database transactions now expose owned/active guards and an async-context barrier against hashing or allocation/encryption inside SQL work. Auth composition can lock crypto after context and before accounts. Actual PG collision/concurrency/rollback/uncertainty, protected key-file, rotation fencing and complete18-purpose API-material checks pass. Typed emitted exports, strict static checks and existing foundation behavior pass. Only final staged records verification and the Task commit remain before durable acceptance.
+
+Core readiness remains false. No signup/session/mail route or production keyring is enabled by these primitives. Actual target-host capacity and native/browser/manual/live/operations qualification retain their own evidence. Narrator review remains deferred by the user.
+
+Sources checked 2026-10-24: [node-argon2 pinned package metadata](https://raw.githubusercontent.com/ranisalt/node-argon2/v0.45.1/package.json), [pinned corpus](https://raw.githubusercontent.com/danielmiessler/SecLists/c5a0b8c794699aa351e1425be4a33b2b88a20d1b/Passwords/Common-Credentials/10k-most-common.txt), [its MIT license](https://raw.githubusercontent.com/danielmiessler/SecLists/c5a0b8c794699aa351e1425be4a33b2b88a20d1b/LICENSE), [PostgreSQL18 function/security-definer documentation](https://www.postgresql.org/docs/18/sql-createfunction.html), [Node24 crypto](https://nodejs.org/docs/latest-v24.x/api/crypto.html). Current online Node24 docs identify24.22.1; actual project execution remains24.21.0 and no newer-only API is adopted.
+
+
+## Final attributable verification
+
+All execution below occurred on2026-10-24; unchanged code/evidence was reviewed for acceptance on2026-10-25. Node24.21.0/pnpm12.10.1/TypeScript6.0.3/Zod4.6.5 and PostgreSQL18.6/Drizzle0.45.4/Kit0.31.11 remain pinned. The current records do not backdate tests or manufacture past task commits.
+
+| Check | Actual result |
+|---|---|
+| check:static | PASS: formatting, lint, strict workspace/declaration compilation, AST/manifest/export boundaries; actual web/native graphs125/1,359 |
+| test:unit | PASS:22 files,150 tests; source adapters use strict scalar/crypto boundaries |
+| test:integration | PASS:9 files,25 tests in94.10seconds, serial files/one worker; includes8 new crypto cases and retained migration/outbox/queue/API/worker/ownership cases |
+| Pinned generation | PASS: no schema changes, no extra migration generated |
+| Frozen installation/semantic lock audit | PASS:6 required packages added,1,141 workspace plus15 manager artifacts unchanged; prior direct/importer pins unchanged |
+| Local server pack | PASS:58 files, compiled primitives plus intact73,026-byte corpus/license/provenance; no test/fixture/private runtime files. Archive SHA256a26e55e1fe7aebd37a433afb7e12f946b0ab2948af36cfb8d429c9da4e2fdfeb. This is not a deployment/migration bundle |
+| Active/staged records and diff review | PASS:423 tasks/43 accepted,66 primary evidence records,16 scoped passes,298 local links; applied SQL preservation and staged whitespace checks pass |
+
+The complete API-material test loads real ACL-protected role/release/keyring files outside the checkout, advances configuration revisions, verifies all18 registered independent keys and refuses missing/partial purposes or a missing blocklist. It hashes/verifies a synthetic password without enabling any route/effect. The worker cannot select session keys or update key metadata. The hardened SQL function has a fixed search path and no PUBLIC execution. Tests prove selection locks block an operator control change, and a committed control change prevents an already sealed publication.
+
+Nonce tests use actual PG18: independent allocation remains after a business rollback; definite PK collisions make at most three fresh proposals; concurrent allocations differ; duplicate publication of one prepared object admits only one attempt; wrong owner/record/revision/purpose/key, tampered tag/ciphertext and invalid body sizes fail closed. A test-only Database subclass loses the acknowledgement after a real COMMIT: prepare returns no ciphertext, the ledger row remains and a later collision cannot reuse it. Fresh connections reopen valid ciphertext using the durable ledger. Guarded SQL transactions reject native hashing/allocation, and closed/foreign transaction objects cannot authorize publication. No production test work kind, queue hook or fake provider is registered.
+
+Readiness remains false because complete account/session/domain authorization is not implemented. A comment was clarified after the functional checks; runtime readiness behavior is unchanged. The explicit LoadedConfiguration export/test-support annotation fixes portable declaration naming without compiler exclusions. Existing applied migration/history behavior and strict unknown/duplicate configuration refusal remain intact.
+
+### Local hash measurement
+
+Windows x64 PC, Intel Core i5-10210U,8 logical processors; this is not the intended server. Free memory before measurement2,047,422,464bytes. Five serial hash times158.36/146.58/144.68/140.15/145.78ms: median145.78ms,max158.36ms. Two simultaneous allowed computations completed in150.82ms wall time;10ms-sampled process RSS peaked221,097,984bytes. Queued admission remains capped20/two seconds and active work2. These observations neither change cost nor qualify aggregate replica/target-host capacity; P03-S04-T004 retains that gate. The verified owned PG test cluster was stopped before this benchmark, and no unrelated process was selected.
+
+### Preservation and handoff
+
+Protected test keyring/config/release files were removed only from the verified generated run namespace; the existing guarded cleanup removed only run-owned databases/roles. Credentials/keys, PHCs and private bodies were not printed or committed. The shipped corpus and zero-key/vector fixtures are explicitly public/nonoperational reference data. No new production keyring or default account exists. First three migration bytes/journal entries match parent33b2d731f908684217230546b092af03c87d9f02; new0003 SQL SHA256`bbe65bc85c2de220817ea6814cafaf4e15214f70396af6c133519185519f7895`. DEC-033 and D03/D19/D20/D25/D29 record the exact selected profile.
+
+Next after commit: P03-S01-T004 durable abuse admission, including stable ordered budgets, current/previous-key alias preservation and enumeration safeguards under D19/D20. Actual authentication/proof/session/mail journeys and all native/full-browser/manual/live/operations qualifications remain open.

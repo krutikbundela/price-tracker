@@ -6,8 +6,8 @@
 > Intended location: `Documents/Implementation/Phase_03_Authentication_and_App_Shell.md`  
 > Phase: P03  
 > Status: IN PROGRESS
-> Plan: four sprints, 30 atomic tasks; accepted tasks 2/30.
-> Auth persistence: locally verified; authentication flows, live-mail and device acceptance remain open.
+> Plan: four sprints, 30 atomic tasks; accepted tasks 3/30.
+> Auth persistence/crypto primitives: locally verified; authentication flows, live-mail and device acceptance remain open.
 
 ## 1. Goal and authority
 
@@ -108,9 +108,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T003 — Implement crypto and password-policy services
 
-- [ ] **P03-S01-T003** — Implement crypto and password-policy services.
+- [x] **P03-S01-T003** — Implement crypto and password-policy services.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T002; P01-S02-T001.  
 **Read:** D19 §§3/5/7/19; D20 key policy; D25 §18; D26 scalars.  
 **Expected files:** server identity/password/crypto modules; versioned licensed local blocklist; key configuration.
@@ -120,6 +120,10 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** Passwords are never trimmed/truncated/logged; leading-zero codes remain valid; missing blocklist/keys fail readiness; expensive work stays outside SQL locks; login does not impose new-password policy on old valid hashes.
 
 **Verification/evidence:** Independent normalization/blocklist/crypto vectors, random-source boundary and wrong-purpose/key failures; verify PHC parameters and nonce uniqueness; benchmark local hash limits, retaining actual-host capacity as later evidence. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T003_Crypto_And_Password_Policy.md)
 
 ### P03-S01-T004 — Implement durable abuse admission and enumeration safeguards
 
@@ -555,7 +559,7 @@ Use actual P01 command interfaces and package selectors after source inspection:
 | Gate | Owner | Required environment | Initial status |
 |---|---|---|---|
 | Reconciled session cap and lock order | P03-S01-T001 | Specification/decision review | PASS |
-| Auth constraints/migrations and crypto policy | P03-S01-T002–T003 | Run-owned PostgreSQL and synthetic keys | NOT RUN |
+| Auth constraints/migrations and crypto policy | P03-S01-T002–T003 | Run-owned PostgreSQL and synthetic keys | PASS |
 | Registration/proof/mail intent | P03-S01-T008 | Real PostgreSQL, fake SMTP | NOT RUN |
 | Session/transport/rotation/isolation | P03-S02-T008 | Real API/PG, built browser, native controller harness | NOT RUN |
 | Recovery/grants/revocation/deletion | P03-S03-T008 | Real PG/worker and controlled fault points | NOT RUN |
@@ -617,3 +621,6 @@ Execution baseline acceptance (2026-10-24): P03-S01-T001 DONE1/30 after DEC-032 
 
 
 Current persistence acceptance (2026-10-24): P03-S01-T002 DONE; 22 auth/core tables, ordered scope/CAS primitives and explicit runtime grants verified by real PG18 fresh/upgrade/rollback and constraint tests. Final check:static,139 unit tests and17 integration tests pass; pinned generation reports no drift. P03 2/30; project42/423. Commit this task before P03-S01-T003. Authentication routes/crypto/proof/session/mail flows and all live/native/full-browser/manual obligations remain open. [Persistence evidence](Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md).
+
+
+Current crypto acceptance (2026-10-25): P03-S01-T003 DONE after the October24 actual checks and October25 records review. Strict static,150 unit/25 real integration tests, nonce/selection/privilege cases, packaged corpus and local hash measurement pass. DEC-033 records the profile. P03 3/30, project43/423. Commit this task before T004 durable abuse admission. Auth routes/live mail/actual-host capacity and all deferred native/browser/manual/operations qualifications remain open.

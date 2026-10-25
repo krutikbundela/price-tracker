@@ -28,4 +28,11 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
   await client.query(`GRANT SELECT,UPDATE ON app.deletion_requests TO ${worker}`);
   await client.query(`GRANT SELECT(id,user_id,purpose,state,security_epoch,account_revision,
     credential_revision,issued_at,expires_at,attempt_count) ON app.auth_challenges TO ${worker}`);
+  const selection = await client.query<{ present: boolean }>(
+    "SELECT to_regprocedure('app.auth_crypto_selection(text,text)') IS NOT NULL AS present",
+  );
+  if (selection.rows[0]?.present)
+    await client.query(
+      `GRANT EXECUTE ON FUNCTION app.auth_crypto_selection(text,text) TO ${api},${worker}`,
+    );
 }

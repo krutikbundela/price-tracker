@@ -12,7 +12,8 @@ export async function coreReadiness(db: Database): Promise<boolean> {
         "SELECT to_regclass('app.__drizzle_migrations') IS NOT NULL AS history,to_regclass('app.outbox_events') IS NOT NULL AS outbox,to_regclass('app.users') IS NOT NULL AS users,to_regclass('app.crypto_key_versions') IS NOT NULL AS keys,to_regclass('app.key_rotation_controls') IS NOT NULL AS controls",
       );
       const required = rows.rows[0];
-      // Foundation has no account/crypto control validators or handlers yet. Presence alone never authorizes admission.
+      // Complete account/session/domain-control validators and handlers are still missing.
+      // Standalone crypto validation and table presence never authorize admission.
       if (!required || !Object.values(required).every(Boolean)) return false;
       return false;
     });

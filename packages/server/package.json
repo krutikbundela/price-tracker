@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "zod": "4.6.5",
+    "@opentelemetry/api": "1.9.0",
+    "@price-tracker/contracts": "workspace:*",
+    "argon2": "0.45.1",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "pg-boss": "12.37.1",
-    "@price-tracker/contracts": "workspace:*",
-    "@opentelemetry/api": "1.9.0"
+    "zod": "4.6.5"
   },
   "devDependencies": {},
   "exports": {
@@ -19,6 +20,7 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "resources/password-blocklist"
   ]
 }

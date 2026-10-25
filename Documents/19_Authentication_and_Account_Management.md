@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Date | 2026-10-24 |
 | Status | Security/lifecycle contract; P03 admission/locking invariants reconciled; authentication implementation and live qualification pending |
 | Applies to | Registration, email proof, passwords, web/native sessions, recovery, reauthentication and deletion |
@@ -87,6 +87,16 @@ Use `node-argon2` with **Argon2id**, an independently generated salt of at least
 Benchmark the proposed cost on the actual server before release. Start with at most two concurrent password hash/verify operations per API process and a bounded queue of 20; set an aggregate replica budget before scaling. Queue admission expires after two seconds and fails safely on overload. Do not silently reduce cost, hash on the event loop, use a fast unsalted digest or switch to a different algorithm to fit a benchmark. Record any changed cost as a reviewed specification decision.
 
 Hash/verify outside long database transactions. Before installing a hash or issuing a session, revalidate the credential/account revision used by the computation. Rehash an older permitted hash after a successful login using a conditional update; an intervening password reset must win. Never store or log plaintext passwords, form contents or password-history dumps.
+
+### P03 primitive implementation profile — 2026-10-24
+
+The local implementation retains the selected Argon2id writer profile: version19,65,536KiB,three iterations,parallelism1,32-byte output and independently generated16-byte salts. Stored verifier reads accept canonical Argon2id v19 parameters within19,456–65,536KiB,two–three iterations,parallelism1,16–64-byte salts and32-byte output; other algorithms, duplicate/unknown parameters and excessive work fail unavailable. PHC parameter order is not significant. Successful verification at a recognized older cost requests conditional rehash; it never lowers the writer cost or reapplies the new-password minimum/blocklist during login. Actual target-host capacity remains a release prerequisite.
+
+`password-nfc-v1` implements printable input by rejecting Unicode Other categories (including controls, format controls and invalid/unassigned/private-use scalars) and line/paragraph separators. Ordinary spaces and assigned printable Unicode remain significant. The password itself is never case-folded or trimmed. Weak-password comparison separately uses complete NFC values lowercased for matching, never substring matching. Its account/service bases are the canonical address, its complete local part, `pricetracker`, `price tracker` and `price-tracker`; candidates are each base, doubled base, or base followed by `1`, `123`, `1234`, `!` or `123!`. This comparison does not alter the verifier input.
+
+The licensed local corpus version is `seclists-10k-c5a0b8c79469`, pinned and hash-checked with its MIT license under server resources. Actual cardinality is10,001 entries; the filename's10k label is approximate. Missing/tampered material fails startup for the auth primitives; no empty-list fallback or online password lookup exists. Package/resource provenance and actual tests belong to [P03-S01-T003 evidence](Implementation/Evidence/P03/P03-S01-T003_Crypto_And_Password_Policy.md), whose task state still governs acceptance.
+
+Email validation trims only ASCII edge whitespace (code points9–13 and32), bounds raw input to1,024 code units before parsing and retains the254-byte validated address cap. Local atoms, DNS labels and already-ASCII IDNA labels are checked independently; IP literals and invalid IDNA round trips are rejected. No Unicode-address conversion, alias folding or DNS/provider request is performed by this validator.
 
 ## 6. Registration and verification flow
 

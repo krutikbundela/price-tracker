@@ -9,3 +9,4 @@ packages/design-tokens/src/web.css text eol=lf
 *.yml text eol=lf
 *.patch text eol=lf
 *.sql text eol=lf
+packages/server/resources/password-blocklist/* text eol=lf

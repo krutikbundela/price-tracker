@@ -1,12 +1,12 @@
 # Implementation Handoff
 
-> Snapshot date: 2026-10-24 (Asia/Calcutta)
+> Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S01-T002 passed, task commit pending; T003 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 2/30; overall 42/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 7fb8fdbfcca4992a7fe93f1d7a3807c323d992e9; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S01-T003 passed, task commit pending; T004 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 3/30; overall 43/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 33b2d731f908684217230546b092af03c87d9f02; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 baseline and auth persistence pass (2/30; overall42/423). Authentication services/routes remain pending. P02 web implementation is integrated; native/full-browser/manual/live/operations qualification stays open. See current execution notes; dated historical snapshots remain preserved.
+Current: P03 baseline/persistence/crypto primitives pass (3/30; overall43/423). Authentication services/routes remain pending. P02 web milestone is integrated while full browser/manual/native/live/operations qualification stays open.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -99,8 +99,10 @@ Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; tw
 
 
 
-## Current website-first execution — 2026-10-24
 
-P03-S01-T002 DONE on phase/03-authentication-and-app-shell, reviewed parent7fb8fdbfcca4992a7fe93f1d7a3807c323d992e9; commit pending. Fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08. P03 2/30, project42/423. New forward auth migration/schema, least-privilege grants, safe metadata and context-first/sorted-account CAS repository pass final strict static,139 unit and17 real integration checks; all original SQL retained. [Evidence](Evidence/P03/P03-S01-T002_Account_And_Auth_Persistence.md).
 
-Next: commit explicit reviewed paths with Task trailer, then start P03-S01-T003. Read D19 sections3/5/7/19, D20 key policy, D25 section18 and D26 scalars; implement canonical email/NFC password policy, exact pinned node-argon2, licensed blocklist, bounded hashing, purpose-separated keyed verification and authenticated encryption with independent durable nonce allocation. Registry/control metadata is runtime-read-only now; any key-selection lock facility must add narrowly guarded authority and real tests. Startup/private effects remain disabled until actual controls exist. No actual key material, mail, provider access, emulator or manual review was used. Preserve deferred Narrator/native/full-browser/live acceptance.
+## Current website-first execution — 2026-10-25
+
+P03-S01-T003 DONE on phase/03-authentication-and-app-shell; reviewed parent33b2d731f908684217230546b092af03c87d9f02, task commit pending. Fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08. P03 3/30, overall43/423. Actual checks October24, reviewed October25: strict static,150 unit and25 real integration tests; frozen pins, exact licensed corpus in a58-file local package, scoped PC hash measurement. DEC-033/D03/D19/D20/D25/D29 synchronized. [Evidence](Evidence/P03/P03-S01-T003_Crypto_And_Password_Policy.md). Original0000–0002 SQL and prior journal entries remain unchanged.
+
+Next after commit: P03-S01-T004 durable abuse admission. Read D19 section8, D20 section16, D25 section7/18/20 and the owning task; implement policy/network/account/session budgets and safe identity aliases under stable locks, preserving overlapping windows/current+previous HMAC lookup during rotation. Keep hashes outside SQL, protect raw addresses, and test real PG concurrency/restarts without external effects. Production auth routes, real mail, actual-server hash capacity and all deferred Narrator/native/full-browser/live/operations gates remain open. The owned PG cluster is verified stopped; protected generated test key/config files were removed only from their run namespace.

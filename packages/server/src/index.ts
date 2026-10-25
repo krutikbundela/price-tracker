@@ -6,7 +6,29 @@ export {
   Credentials,
   readProtectedJson,
   publicConfiguration,
+  type LoadedConfiguration,
 } from './configuration.js';
+export {
+  Keyring,
+  CryptoPurpose,
+  constantDigestEqual,
+  type KeyringIdentity,
+  type DigestBinding,
+  type KeyMetadata,
+} from './modules/auth/keyring.js';
+export {
+  PasswordBlocklist,
+  PasswordService,
+  passwordPolicyVersion,
+  blocklistVersion,
+} from './modules/auth/passwords.js';
+export {
+  AuthCrypto,
+  type EncryptedEnvelope,
+  type PreparedEncryption,
+} from './modules/auth/crypto.js';
+export { loadAuthPrimitives } from './modules/auth/material.js';
+export { newOpaqueSecret, newEmailCode } from './modules/auth/random.js';
 export { Database, type Transaction } from './database/connection.js';
 export { migrate } from './database/migrations/migrate.js';
 export { Queue, queueSchemaVersion } from './jobs/queue.js';

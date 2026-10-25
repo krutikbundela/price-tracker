@@ -1,10 +1,10 @@
 import { join } from 'node:path';
-import { loadConfiguration } from '@price-tracker/server';
+import { loadConfiguration, type LoadedConfiguration } from '@price-tracker/server';
 import { privateRoot, type TestRun } from './postgres.js';
 export async function runConfiguration(
   run: TestRun,
   role: 'api' | 'worker' | 'application_migrator' | 'queue_migrator',
-) {
+): Promise<LoadedConfiguration> {
   const dir = join(privateRoot(), 'runs', run.runId);
   return loadConfiguration(
     {
