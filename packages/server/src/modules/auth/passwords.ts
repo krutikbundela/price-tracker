@@ -141,3 +141,16 @@ export class PasswordService {
     this.#admission.close();
   }
 }
+
+// Cheap PHC/profile validation only; no native hashing while SQL locks are held.
+export function assertCandidateVerifier(phc: string, policy: string, corpus: string): void {
+  const cost = parameters(phc);
+  if (
+    policy !== passwordPolicyVersion ||
+    corpus !== blocklistVersion ||
+    cost.memory !== profile.memoryCost ||
+    cost.iterations !== profile.timeCost ||
+    cost.parallelism !== profile.parallelism
+  )
+    throw new Error('Candidate verifier unavailable');
+}

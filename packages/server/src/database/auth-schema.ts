@@ -925,6 +925,7 @@ export const authAttemptEvents = app.table(
     unique('uq_auth_attempt_events_admission').on(t.bucketId, t.admissionId),
     index('ix_auth_attempt_events_window').on(t.bucketId, t.admittedAt, t.id),
     index('ix_auth_attempt_events_expiry').on(t.expiresAt, t.id),
+    index('ix_auth_attempt_events_admission').on(t.admissionId, t.bucketId),
     foreignKey({
       name: 'fk_auth_attempt_events_bucket',
       columns: [t.bucketId],

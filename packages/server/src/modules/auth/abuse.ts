@@ -29,9 +29,18 @@ interface Ticket {
   accountId: string | null;
   sessionId: string | null;
   admittedAt: Date | null;
+  admissionId: string | null;
 }
 type Operation =
-  'request' | 'classify' | 'login' | 'message' | 'proof' | 'reauth' | 'preauth' | 'renewal';
+  | 'request'
+  | 'classify'
+  | 'login'
+  | 'message'
+  | 'proof'
+  | 'reauth'
+  | 'preauth'
+  | 'renewal'
+  | 'read';
 export interface AuthAdmissionTelemetry {
   readonly operation: Operation;
   readonly status: AdmissionOutcome['status'];
@@ -101,6 +110,7 @@ export class AbuseAdmission {
       accountId: null,
       sessionId: null,
       admittedAt: null,
+      admissionId: null,
     });
     return { status: 'admitted', ticket };
   }
@@ -163,6 +173,20 @@ export class AbuseAdmission {
           );
           break;
         }
+        case 'resend': {
+          const identity =
+            operation.purpose === 'registration'
+              ? [budgets.registrationSpacing, budgets.registrationHour, budgets.registrationDay]
+              : [budgets.recoverySpacing, budgets.recoveryHour, budgets.recoveryDay];
+          selected.push(
+            subject(budgets.messageNetwork, network),
+            ...identity.map(
+              (policy) =>
+                ({ policy, sourceAdmissionId: operation.admissionId, recordId: null }) as const,
+            ),
+          );
+          break;
+        }
         case 'proof':
           selected.push(subject(budgets.proofNetwork, network));
           break;
@@ -191,7 +215,8 @@ export class AbuseAdmission {
       context.phase = 'failed';
       throw error;
     }
-    const stored = await this.#store.reserve(operation.kind, selected);
+    const kind = operation.kind === 'resend' ? 'message' : operation.kind;
+    const stored = await this.#store.reserve(kind, selected);
     let result = publicOutcome(stored);
     if (this.#closing || context.deadline <= performance.now()) result = unavailable();
     context.phase = result.status === 'admitted' ? 'consumed' : 'failed';
@@ -199,16 +224,31 @@ export class AbuseAdmission {
       result.status === 'admitted' && stored.status === 'admitted'
         ? new Date(stored.admittedAt.getTime())
         : null;
-    this.#emit(operation.kind, result);
+    context.admissionId =
+      result.status === 'admitted' && stored.status === 'admitted' ? stored.admissionId : null;
+    this.#emit(kind, result);
     return result;
   }
   isLive(ticket: RequestAdmission): boolean {
     return this.#get(ticket, 'consumed') !== null;
   }
+  /** Read-only consumers use the already committed ingress/classification caps. */
+  consumeRead(ticket: RequestAdmission): AdmissionOutcome {
+    const context = this.#get(ticket, 'classified');
+    if (!context) return unavailable();
+    context.phase = 'consumed';
+    const result = { status: 'admitted' } as const;
+    this.#emit('read', result);
+    return result;
+  }
   /** Confirmed durable endpoint-admission time; no client or wall-clock input. */
   operationTime(ticket: RequestAdmission): Date | null {
     const value = this.#get(ticket, 'consumed')?.admittedAt;
     return value ? new Date(value.getTime()) : null;
+  }
+  /** Internal correlation only; not an account, proof or client operation ID. */
+  admissionId(ticket: RequestAdmission): string | null {
+    return this.#get(ticket, 'consumed')?.admissionId ?? null;
   }
   close(): void {
     this.#closing = true;

@@ -10,17 +10,26 @@ import {
   type BudgetPolicy,
 } from './abuse-policy.js';
 
-export interface BudgetSubject {
-  readonly policy: BudgetPolicy;
-  readonly value: string;
-  readonly recordId: string | null;
-}
+export type BudgetSubject =
+  | {
+      readonly policy: BudgetPolicy;
+      readonly value: string;
+      readonly recordId: string | null;
+      readonly sourceAdmissionId?: never;
+    }
+  | {
+      readonly policy: BudgetPolicy;
+      readonly sourceAdmissionId: string;
+      readonly recordId: null;
+      readonly value?: never;
+    };
 export type AdmissionOutcome =
   | { status: 'admitted' }
   | { status: 'limited'; retryAfterSeconds: number }
   | { status: 'unavailable' };
 export type StoredAdmissionOutcome =
-  { status: 'admitted'; admittedAt: Date } | Exclude<AdmissionOutcome, { status: 'admitted' }>;
+  | { status: 'admitted'; admittedAt: Date; admissionId: string }
+  | Exclude<AdmissionOutcome, { status: 'admitted' }>;
 interface Alias {
   keyId: string;
   digest: Buffer;
@@ -102,18 +111,21 @@ export class AbuseStore {
       const work: Work[] = subjects.map((subject) => ({
         subject,
         bucket: '',
-        aliases: this.crypto.fingerprints(
-          scopePurpose[subject.policy.scope],
-          {
-            ownerId: subject.policy.scope === 'account' ? subject.recordId : null,
-            recordId: subject.policy.scope === 'session' ? subject.recordId : null,
-            securityEpoch: null,
-            revision: null,
-            transport: null,
-            context: subject.policy.key,
-          },
-          subject.value,
-        ),
+        aliases:
+          subject.sourceAdmissionId === undefined
+            ? this.crypto.fingerprints(
+                scopePurpose[subject.policy.scope],
+                {
+                  ownerId: subject.policy.scope === 'account' ? subject.recordId : null,
+                  recordId: subject.policy.scope === 'session' ? subject.recordId : null,
+                  securityEpoch: null,
+                  revision: null,
+                  transport: null,
+                  context: subject.policy.key,
+                },
+                subject.value,
+              )
+            : [],
       }));
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
@@ -147,9 +159,30 @@ export class AbuseStore {
               await q<{ now: Date }>('SELECT clock_timestamp()::timestamptz(3) AS now')
             ).rows[0]?.now;
             if (!initialNow) throw new BudgetUnavailable();
+            const referencedBuckets = async (item: Work): Promise<string[]> => {
+              if (
+                !item.subject.sourceAdmissionId ||
+                item.subject.policy.scope !== 'email' ||
+                item.subject.recordId !== null
+              )
+                throw new BudgetUnavailable();
+              const rows = await q<{ bucket_id: string }>(
+                `SELECT DISTINCT e.bucket_id FROM app.auth_attempt_events e
+                JOIN app.auth_attempt_buckets b ON b.id=e.bucket_id WHERE e.admission_id=$1::uuid AND e.operation='message'
+                AND b.policy_key=$2 AND b.scope_kind='email' AND e.admitted_at>$3::timestamptz-interval '600 seconds'
+                ORDER BY e.bucket_id LIMIT 3`,
+                [item.subject.sourceAdmissionId, item.subject.policy.key, initialNow],
+              );
+              if (rows.rows.length < 1 || rows.rows.length > 2) throw new BudgetUnavailable();
+              return rows.rows.map((row) => row.bucket_id);
+            };
             // Nonexistent aliases are serialized by the same purpose/key/digest locks.
             const groups = new Map<Work, string[]>();
             for (const item of work) {
+              if (item.subject.sourceAdmissionId !== undefined) {
+                groups.set(item, await referencedBuckets(item));
+                continue;
+              }
               const found: string[] = [];
               for (const alias of item.aliases) {
                 const result = await q<{ bucket_id: string }>(
@@ -214,6 +247,11 @@ export class AbuseStore {
                   throw new BudgetUnavailable();
               }
               // A concurrent merge may have moved an alias while this row lock waited.
+              if (item.subject.sourceAdmissionId !== undefined) {
+                const latest = await referencedBuckets(item);
+                if (latest.length !== ids.length || latest.some((id, index) => id !== ids[index]))
+                  throw new RetryLookup();
+              }
               for (const alias of item.aliases) {
                 const current = (
                   await q<{ bucket_id: string }>(
@@ -227,7 +265,8 @@ export class AbuseStore {
               item.bucket = ids[0] ?? '';
               const events = await q<EventRow>(
                 `SELECT id,bucket_id,admission_id,operation,admitted_at,expires_at,units
-              FROM app.auth_attempt_events WHERE bucket_id=ANY($1::uuid[]) AND expires_at>$2
+              FROM app.auth_attempt_events WHERE bucket_id=ANY($1::uuid[]) AND
+              (expires_at>$2 OR (operation='message' AND admitted_at>$2::timestamptz-interval '600 seconds'))
               ORDER BY admitted_at,id LIMIT 10001 FOR UPDATE`,
                 [ids, now],
               );
@@ -276,7 +315,8 @@ export class AbuseStore {
                   )
                 )
                   throw new BudgetUnavailable();
-                // Expired facts remain in their old bucket for bounded retention cleanup.
+                // Keep recent issuance references with the canonical bucket even
+                // after their60-second spacing expiry. Older facts remain for cleanup.
                 for (const event of unique.values())
                   if (event.bucket_id !== item.bucket)
                     await q('UPDATE app.auth_attempt_events SET bucket_id=$1 WHERE id=$2', [
@@ -327,7 +367,11 @@ export class AbuseStore {
                 [now, item.bucket],
               );
             }
-            return { status: 'admitted', admittedAt: new Date(now.getTime()) } as const;
+            return {
+              status: 'admitted',
+              admittedAt: new Date(now.getTime()),
+              admissionId: admission,
+            } as const;
           });
         } catch (error) {
           if (error instanceof Denied)

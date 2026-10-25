@@ -1,0 +1,1 @@
+CREATE INDEX "ix_auth_attempt_events_admission" ON "app"."auth_attempt_events" USING btree ("admission_id","bucket_id");

@@ -141,6 +141,8 @@ test('forged, consumed and cross-instance tickets fail closed; a replica restart
   recorded.setUTCFullYear(2000);
   expect(fixture.gate.operationTime(once)?.getTime()).toBe(original);
   expect(fixture.gate.operationTime({ requestAdmission: true })).toBeNull();
+  expect(fixture.gate.admissionId(once)).toMatch(/^[0-9a-f-]{36}$/);
+  expect(fixture.gate.admissionId({ requestAdmission: true })).toBeNull();
   expect(await fixture.gate.operation(once, { kind: 'proof' })).toEqual({ status: 'unavailable' });
   const replica = await fixture.replica();
   expect(await replica.gate.operation(await ticket(40), { kind: 'proof' })).toEqual({
@@ -179,6 +181,7 @@ async function seed(
     admission?: string;
     blocked?: boolean;
     recordId?: string;
+    bucketId?: string;
   } = {},
 ) {
   const key = (options.crypto ?? fixture.crypto).fingerprints(
@@ -194,7 +197,7 @@ async function seed(
     value,
   )[options.aliasIndex ?? 0];
   if (!key) throw new Error('Missing seeded alias');
-  const id = randomUUID();
+  const id = options.bucketId ?? randomUUID();
   await fixture.owner.query(
     `INSERT INTO app.auth_attempt_buckets(id,policy_key,scope_kind,scope_record_id,window_seconds,limit_count,last_activity_at,blocked_until)
     VALUES($1,$2,$3,$4,$5,$6,clock_timestamp()::timestamptz(3)-interval '1 second', CASE WHEN $7 THEN clock_timestamp()::timestamptz(3)+interval '20 seconds' ELSE NULL END)`,
@@ -375,9 +378,51 @@ test('real native Argon2 paths have the same rejection class with attributable b
 
 // Rotation is last: old instances must stop admitting writes after control changes.
 async function rotationCheck() {
+  const referenceEmail = 'reference-rotation@example.invalid',
+    referenceTicket = await ticket(195);
+  expect(
+    await fixture.gate.operation(referenceTicket, {
+      kind: 'message',
+      email: referenceEmail,
+      purpose: 'registration',
+    }),
+  ).toEqual({ status: 'admitted' });
+  const reference = fixture.gate.admissionId(referenceTicket);
+  if (!reference) throw new Error('Missing original issuance reference');
+  await fixture.owner.query(
+    "UPDATE app.auth_attempt_events SET admitted_at=admitted_at-interval '61 seconds',expires_at=expires_at-interval '61 seconds' WHERE admission_id=$1",
+    [reference],
+  );
   const email = 'rotated@example.invalid';
   const priorBucket = await seed(budgets.loginIdentity, email, 9);
   const rotated = await fixture.rotateEmail();
+  const survivor = '00000000-0000-4000-8000-00000000000a';
+  await seed(budgets.registrationSpacing, referenceEmail, 0, {
+    crypto: rotated.crypto,
+    aliasIndex: 0,
+    bucketId: survivor,
+  });
+  expect(
+    await rotated.gate.operation(await ticket(196, rotated.gate), {
+      kind: 'message',
+      email: referenceEmail,
+      purpose: 'registration',
+    }),
+  ).toEqual({ status: 'admitted' });
+  const moved = await fixture.owner.query(
+    'SELECT e.bucket_id FROM app.auth_attempt_events e JOIN app.auth_attempt_buckets b ON b.id=e.bucket_id WHERE e.admission_id=$1 AND b.policy_key=$2',
+    [reference, budgets.registrationSpacing.key],
+  );
+  expect(moved.rows[0]?.bucket_id).toBe(survivor);
+  expect(
+    (
+      await rotated.gate.operation(await ticket(197, rotated.gate), {
+        kind: 'resend',
+        admissionId: reference,
+        purpose: 'registration',
+      })
+    ).status,
+  ).toBe('limited');
   await expect(
     fixture.db.transaction((tx) => fixture.crypto.lockSelection(tx, ['abuse_email'])),
   ).rejects.toThrow('unavailable');
@@ -580,6 +625,69 @@ test('guessed recovery admission cannot revoke an existing victim or change its 
     (await fixture.owner.query('SELECT to_jsonb(u) AS row FROM app.users u WHERE id=$1', [id]))
       .rows,
   ).toEqual(before.rows);
+});
+
+test('protected issuance references reuse the original identity windows and never allocate a missing or wrong-purpose budget', async () => {
+  const original = await ticket(185);
+  expect(
+    await fixture.gate.operation(original, {
+      kind: 'message',
+      email: 'reference@example.invalid',
+      purpose: 'registration',
+    }),
+  ).toEqual({ status: 'admitted' });
+  const id = fixture.gate.admissionId(original);
+  if (!id) throw new Error('Missing admitted reference');
+  expect(
+    (
+      await fixture.gate.operation(await ticket(186), {
+        kind: 'resend',
+        admissionId: id,
+        purpose: 'registration',
+      })
+    ).status,
+  ).toBe('limited');
+  expect(
+    await fixture.gate.operation(await ticket(187), {
+      kind: 'resend',
+      admissionId: id,
+      purpose: 'password_recovery',
+    }),
+  ).toEqual({ status: 'unavailable' });
+  expect(
+    await fixture.gate.operation(await ticket(188), {
+      kind: 'resend',
+      admissionId: randomUUID(),
+      purpose: 'registration',
+    }),
+  ).toEqual({ status: 'unavailable' });
+  await fixture.owner.query(
+    "UPDATE app.auth_attempt_events SET admitted_at=admitted_at-interval '61 seconds',expires_at=expires_at-interval '61 seconds' WHERE admission_id=$1",
+    [id],
+  );
+  const next = await ticket(189);
+  expect(
+    await fixture.gate.operation(next, {
+      kind: 'resend',
+      admissionId: id,
+      purpose: 'registration',
+    }),
+  ).toEqual({ status: 'admitted' });
+  const current = fixture.gate.admissionId(next);
+  if (!current) throw new Error('Missing next reference');
+  expect(
+    (
+      await fixture.gate.operation(await ticket(190), {
+        kind: 'resend',
+        admissionId: current,
+        purpose: 'registration',
+      })
+    ).status,
+  ).toBe('limited');
+  const index = await fixture.owner.query(
+    "SELECT indexdef FROM pg_indexes WHERE schemaname='app' AND indexname='ix_auth_attempt_events_admission'",
+  );
+  expect(index.rows[0]?.indexdef).toContain('(admission_id, bucket_id)');
 });
 
 test('injected public rejection envelopes contain the same class for wrong, missing and ineligible credentials', async () => {

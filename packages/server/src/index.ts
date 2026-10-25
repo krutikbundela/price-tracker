@@ -30,7 +30,18 @@ export {
 export { loadAuthPrimitives } from './modules/auth/material.js';
 export { newOpaqueSecret, newEmailCode } from './modules/auth/random.js';
 export { RegistrationPolicy } from './modules/auth/registration-policy.js';
-export { RegistrationService, type RegistrationResult } from './modules/auth/registration.js';
+export {
+  EmailProofService,
+  type ProofPermit,
+  type ProofReservation,
+  type ProofResult,
+  type ProofStatusResult,
+} from './modules/auth/proof.js';
+export {
+  RegistrationService,
+  type RegistrationResult,
+  type ResendResult,
+} from './modules/auth/registration.js';
 export {
   ClientNetwork,
   TrustedProxyPolicy,

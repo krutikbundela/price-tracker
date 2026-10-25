@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Id } from '@price-tracker/contracts';
 import type { CryptoPurpose } from './keyring.js';
 
 export type BudgetScope = 'network' | 'email' | 'account' | 'session';
@@ -39,6 +40,11 @@ export const AuthOperation = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('message'),
     email: z.string().max(1024),
+    purpose: z.enum(['registration', 'password_recovery']),
+  }),
+  z.strictObject({
+    kind: z.literal('resend'),
+    admissionId: Id,
     purpose: z.enum(['registration', 'password_recovery']),
   }),
   z.strictObject({ kind: z.literal('proof') }),

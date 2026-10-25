@@ -637,7 +637,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S01-T003 | DONE | [P03-S01-T003](Implementation/Evidence/P03/P03-S01-T003_Crypto_And_Password_Policy.md) |
 | P03-S01-T004 | DONE | [P03-S01-T004](Implementation/Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md) |
 | P03-S01-T005 | DONE | [P03-S01-T005](Implementation/Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md) |
-| P03-S01-T006 | NOT STARTED | NOT RUN |
+| P03-S01-T006 | DONE | [P03-S01-T006](Implementation/Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md) |
 | P03-S01-T007 | NOT STARTED | NOT RUN |
 | P03-S01-T008 | NOT STARTED | NOT RUN |
 | P03-S02-T001 | NOT STARTED | NOT RUN |
@@ -672,6 +672,8 @@ P03-S01-T003 contributes reviewed password/crypto primitives and nonce/key contr
 P03-S01-T004 contributes AUTH-07 durable rolling admission, network/proxy identity, rotation/restart preservation and equivalent rejected credential paths through [primary evidence](Implementation/Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md). Actual auth routes, target ingress, complete lifecycle and live delivery retain separate acceptance.
 
 P03-S01-T005 contributes implement restricted signup and bound provisional credentials through [primary evidence](Implementation/Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S01-T006 contributes implement resend, atomic proof consumption and narrow receipts through [primary evidence](Implementation/Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 

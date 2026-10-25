@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Id, Instant, Code, Cursor, text } from './scalars.js';
+import { Id, Instant, Code, Cursor, Revision, text } from './scalars.js';
 
 export const ErrorCode = z.enum([
   'INVALID_REQUEST',
@@ -83,3 +83,27 @@ export const page = <T extends z.ZodType>(item: T) =>
   z.strictObject({ items: z.array(item), nextCursor: Cursor.nullable(), cutoff: Instant });
 export type Failure = z.infer<typeof Failure>;
 export type Meta = z.infer<typeof Meta>;
+export const Acknowledgement = z.strictObject({ acknowledged: z.literal(true) });
+export const MutationReceipt = z
+  .strictObject({
+    operation: z
+      .string()
+      .min(1)
+      .max(80)
+      .regex(/^[\x21-\x7e]+$/),
+    resourceId: Id.nullable(),
+    resourceRevision: Revision.nullable(),
+    state: z.enum(['in_progress', 'completed', 'unavailable']),
+    originalStatus: z.int().min(100).max(599).nullable(),
+    expiresAt: Instant.nullable(),
+  })
+  .refine(
+    (value) =>
+      value.state !== 'unavailable' ||
+      (value.resourceId === null &&
+        value.resourceRevision === null &&
+        value.originalStatus === null &&
+        value.expiresAt === null),
+  );
+export type Acknowledgement = z.infer<typeof Acknowledgement>;
+export type MutationReceipt = z.infer<typeof MutationReceipt>;

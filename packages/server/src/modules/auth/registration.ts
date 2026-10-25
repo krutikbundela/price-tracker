@@ -1,18 +1,26 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { SignupInput, Flow } from '@price-tracker/contracts';
-import { Database, assertOutsideTransaction, type Transaction } from '../../database/connection.js';
-import { insertOutbox } from '../../jobs/outbox.js';
+import { SignupInput, Flow, ResendInput } from '@price-tracker/contracts';
+import { Database, assertOutsideTransaction } from '../../database/connection.js';
+import { publishRegistrationChallenge } from './challenge-publication.js';
 import { AuthCrypto, type PreparedEncryption } from './crypto.js';
 import { canonicalEmail, normalizePassword, IdentityInputError } from './identity.js';
 import { newOpaqueSecret, newEmailCode } from './random.js';
 import { PasswordService, passwordPolicyVersion, blocklistVersion } from './passwords.js';
 import { AbuseAdmission, type RequestAdmission, type AdmissionOutcome } from './abuse.js';
 import { RegistrationPolicy } from './registration-policy.js';
+import {
+  flowFingerprints,
+  findFlow,
+  lockChallenge,
+  sameFlow,
+  type ChallengeRow,
+} from './challenge-lookup.js';
 
 export type RegistrationResult =
   | { status: 'accepted'; flow: Flow }
   | { status: 'disabled' }
   | Exclude<AdmissionOutcome, { status: 'admitted' }>;
+export type ResendResult = RegistrationResult | { status: 'invalid' };
 interface Account {
   id: string;
   email_address: string;
@@ -32,11 +40,6 @@ const lookupBinding = Object.freeze({
   transport: null,
   context: 'auth_flow_lookup_v1',
 });
-export function flowFingerprints(crypto: AuthCrypto, handle: string) {
-  // The opaque handle contains no owner/record identifier. Lookup uses this
-  // domain; purpose/lifecycle/owner checks follow on the discovered locked row.
-  return crypto.fingerprints('email_flow', lookupBinding, handle);
-}
 function time(value: Date): number {
   if (!(value instanceof Date) || !Number.isFinite(value.getTime()))
     throw new Error('Invalid database time');
@@ -50,6 +53,30 @@ function livePending(account: Account, now: Date): boolean {
   );
 }
 const unavailable = (): RegistrationResult => ({ status: 'unavailable' });
+class InvalidFlow extends Error {}
+function resendEligible(
+  row: ChallengeRow,
+  account: Account | null,
+  now: Date,
+  policy: RegistrationPolicy,
+): boolean {
+  return (
+    account !== null &&
+    row.user_id === account.id &&
+    row.purpose === 'registration' &&
+    row.state === 'issued' &&
+    row.superseded_by_id === null &&
+    row.candidate_password_phc !== null &&
+    row.password_policy_version === passwordPolicyVersion &&
+    row.blocklist_version === blocklistVersion &&
+    row.account_revision === account.revision &&
+    row.security_epoch === account.security_epoch &&
+    livePending(account, now) &&
+    time(row.issued_at) <= time(now) &&
+    time(row.expires_at) > time(now) &&
+    policy.allows(canonicalEmail(account.email_address).canonical)
+  );
+}
 
 export class RegistrationService {
   #db: Database;
@@ -85,7 +112,8 @@ export class RegistrationService {
     });
     if (admitted.status !== 'admitted') return admitted;
     const admittedAt = this.#admission.operationTime(ticket);
-    if (!admittedAt) return unavailable();
+    const challengeId = this.#admission.admissionId(ticket);
+    if (!admittedAt || !challengeId) return unavailable();
     try {
       // Both eligible and decoy requests take the same admitted hashing path.
       const phc = await this.#passwords.hashNew(value.password, identity.canonical);
@@ -107,7 +135,6 @@ export class RegistrationService {
       });
       if (time(snapshot.now) < time(admittedAt)) return unavailable();
       const candidateId = snapshot.account?.id ?? randomUUID(),
-        challengeId = randomUUID(),
         deliveryId = randomUUID();
       const handle = newOpaqueSecret(),
         code = newEmailCode(),
@@ -249,75 +276,20 @@ export class RegistrationService {
             [candidateId, issued],
           );
         }
-        const old = await transaction.client.query<{ id: string }>(
-          `UPDATE app.auth_challenges SET state='superseded',code_key_id=NULL,code_digest=NULL,
-          candidate_password_phc=NULL,password_policy_version=NULL,blocklist_version=NULL,updated_at=$2,revision=revision+1
-          WHERE user_id=$1 AND purpose='registration' AND state='issued' RETURNING id`,
-          [candidateId, now],
-        );
-        const previous = old.rows.map((row) => row.id);
-        if (previous.length > 1) throw new Error('Inconsistent challenge ownership');
-        await cancelChallengeMail(transaction, candidateId, previous, now);
-        await transaction.client.query(
-          `INSERT INTO app.auth_challenges(id,user_id,flow_key_id,flow_digest,purpose,state,security_epoch,account_revision,
-          code_key_id,code_digest,candidate_password_phc,password_policy_version,blocklist_version,issued_at,expires_at,created_at,updated_at)
-          VALUES($1,$2,$3,$4,'registration','issued',$5,$6,$7,$8,$9,$10,$11,$12,$13,$12,$12)`,
-          [
-            challengeId,
-            candidateId,
-            flowDigest.keyId,
-            flowDigest.digest,
-            expectedEpoch,
-            expectedRevision,
-            codeDigest.keyId,
-            codeDigest.digest,
-            phc,
-            passwordPolicyVersion,
-            blocklistVersion,
-            issued,
-            expiry,
-          ],
-        );
-        if (previous.length)
-          await transaction.client.query(
-            'UPDATE app.auth_challenges SET superseded_by_id=$1 WHERE id=ANY($2::uuid[])',
-            [challengeId, previous],
-          );
-        await transaction.client.query(
-          `INSERT INTO app.account_message_deliveries(id,user_id,challenge_id,message_identity,purpose,not_before,expires_at,account_revision,security_epoch,
-          payload_crypto_version,payload_key_id,payload_nonce,payload_ciphertext,payload_tag,payload_envelope_revision,created_at,updated_at)
-          VALUES($1,$2,$3,$4,'registration',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$5,$5)`,
-          [
-            deliveryId,
-            candidateId,
-            challengeId,
-            messageIdentity,
-            issued,
-            expiry,
-            expectedRevision,
-            expectedEpoch,
-            envelope.cryptoVersion,
-            envelope.keyId,
-            envelope.nonce,
-            envelope.ciphertext,
-            envelope.tag,
-            envelope.envelopeRevision,
-          ],
-        );
-        await insertOutbox(transaction, {
-          kind: 'account_mail',
-          aggregateId: deliveryId,
-          deduplicationKey: 'account-mail:' + deliveryId + ':1',
-          payload: {
-            schemaVersion: 1,
-            workKind: 'account_mail',
-            recordId: deliveryId,
-            revision: '1',
-            generation: null,
-            continuationReference: null,
-          },
-          notBefore: issued.toISOString(),
-          expiresAt: expiry.toISOString(),
+        await publishRegistrationChallenge(transaction, {
+          candidateId,
+          challengeId,
+          deliveryId,
+          messageIdentity,
+          flowDigest,
+          codeDigest,
+          expectedEpoch,
+          expectedRevision,
+          phc,
+          issued,
+          expiry,
+          now,
+          envelope,
         });
         if (!this.#admission.isLive(ticket)) throw new Error('Signup admission expired');
         return { status: 'accepted', flow };
@@ -328,28 +300,155 @@ export class RegistrationService {
       return unavailable(); // No provider/driver/request dump or secret-like response.
     }
   }
+  async resend(ticket: RequestAdmission, input: unknown): Promise<ResendResult> {
+    assertOutsideTransaction();
+    if (!this.#policy.enabled) return { status: 'disabled' };
+    const value = ResendInput.parse(input);
+    try {
+      const snapshot = await findFlow(this.#db, this.#crypto, value.flowHandle),
+        old = snapshot.row;
+      if (!old || time(old.expires_at) <= time(snapshot.now)) return { status: 'invalid' };
+      if (time(old.issued_at) > time(snapshot.now)) return unavailable();
+      // Recovery issuance/credential reset is registered by its owning S03 task.
+      if (old.purpose !== 'registration') return { status: 'disabled' };
+      const admitted = await this.#admission.operation(ticket, {
+        kind: 'resend',
+        admissionId: old.id,
+        purpose: old.purpose,
+      });
+      if (admitted.status !== 'admitted') return admitted;
+      const issued = this.#admission.operationTime(ticket),
+        challengeId = this.#admission.admissionId(ticket);
+      if (!issued || !challengeId) return unavailable();
+      const account =
+        old.user_id === null
+          ? null
+          : ((
+              await this.#db.connection((client) =>
+                client.query<Account>('SELECT ' + projection + ' FROM app.users WHERE id=$1', [
+                  old.user_id,
+                ]),
+              )
+            ).rows[0] ?? null);
+      const eligible = resendEligible(old, account, issued, this.#policy);
+      const expiry = new Date(time(issued) + 600000),
+        handle = newOpaqueSecret(),
+        deliveryId = randomUUID(),
+        messageIdentity = randomUUID(),
+        code = newEmailCode();
+      const flow = Flow.parse({
+        flowHandle: handle,
+        purpose: 'registration',
+        expiresAt: expiry.toISOString(),
+        resendAvailableAt: new Date(time(issued) + 60000).toISOString(),
+        acknowledgement: 'request_accepted',
+      });
+      const flowDigest = flowFingerprints(this.#crypto, handle)[0];
+      if (!flowDigest) return unavailable();
+      const codeDigest =
+        eligible && account
+          ? this.#crypto.fingerprints(
+              'email_code',
+              {
+                ownerId: account.id,
+                recordId: challengeId,
+                securityEpoch: account.security_epoch,
+                revision: account.revision,
+                transport: null,
+                context: 'registration',
+              },
+              code,
+            )[0]
+          : null;
+      const encrypted =
+        eligible && account
+          ? await this.#crypto.prepare(
+              {
+                purpose: 'account_mail',
+                ownerId: account.id,
+                recordId: deliveryId,
+                envelopeRevision: '1',
+              },
+              {
+                schemaVersion: 1,
+                email: account.email_address,
+                code,
+                purpose: 'registration',
+                expiresAt: expiry.toISOString(),
+                messageIdentity,
+              },
+            )
+          : null;
+      if (!this.#admission.isLive(ticket)) return unavailable();
+      const result = await this.#db.transaction<ResendResult>(async (tx) => {
+        await this.#crypto.lockSelection(tx, [
+          'email_flow',
+          'email_code',
+          'abuse_email',
+          'account_mail',
+        ]);
+        const envelope = encrypted ? await encrypted.fieldsForWrite(tx) : null;
+        const lockedAccount =
+          old.user_id === null
+            ? null
+            : ((
+                await tx.client.query<Account>(
+                  'SELECT ' + projection + ' FROM app.users WHERE id=$1 FOR UPDATE',
+                  [old.user_id],
+                )
+              ).rows[0] ?? null);
+        const current = await lockChallenge(tx, old.id),
+          now = (
+            await tx.client.query<{ now: Date }>('SELECT clock_timestamp()::timestamptz(3) AS now')
+          ).rows[0]?.now;
+        if (!current || !sameFlow(current, old) || !now || time(current.expires_at) <= time(now))
+          throw new InvalidFlow();
+        if (time(now) < time(issued) || !this.#admission.isLive(ticket))
+          throw new Error('Resend admission unavailable');
+        const real =
+          envelope !== null &&
+          codeDigest !== null &&
+          codeDigest !== undefined &&
+          eligible &&
+          resendEligible(current, lockedAccount, now, this.#policy) &&
+          current.candidate_password_phc === old.candidate_password_phc &&
+          current.account_revision === old.account_revision &&
+          current.security_epoch === old.security_epoch;
+        if (real && lockedAccount && current.candidate_password_phc) {
+          await publishRegistrationChallenge(tx, {
+            candidateId: lockedAccount.id,
+            challengeId,
+            deliveryId,
+            messageIdentity,
+            flowDigest,
+            codeDigest,
+            expectedEpoch: lockedAccount.security_epoch,
+            expectedRevision: lockedAccount.revision,
+            phc: current.candidate_password_phc,
+            issued,
+            expiry,
+            now,
+            envelope,
+            expectedPriorId: current.id,
+          });
+        } else {
+          // Noncurrent/ineligible flows receive the same acknowledgement. They
+          // cannot replace a newer real candidate or cause a message to be sent.
+          await tx.client.query(
+            `INSERT INTO app.auth_challenges(id,flow_key_id,flow_digest,purpose,state,issued_at,expires_at,created_at,updated_at)
+            VALUES($1,$2,$3,'registration','decoy',$4,$5,$4,$4)`,
+            [challengeId, flowDigest.keyId, flowDigest.digest, issued, expiry],
+          );
+        }
+        if (!this.#admission.isLive(ticket)) throw new Error('Resend admission expired');
+        return { status: 'accepted', flow };
+      });
+      return this.#admission.isLive(ticket) ? result : unavailable();
+    } catch (error) {
+      return error instanceof InvalidFlow ? { status: 'invalid' } : unavailable();
+    }
+  }
   toJSON(): never {
     throw new Error('Registration service is not serializable');
   }
-}
-
-// Caller already holds account then challenge locks. Attempts keep their own
-// recorded outcomes; cancellation never claims an in-flight SMTP send was undone.
-export async function cancelChallengeMail(
-  transaction: Transaction,
-  owner: string,
-  challenges: readonly string[],
-  now: Date,
-): Promise<void> {
-  if (!challenges.length) return;
-  await transaction.client.query(
-    `UPDATE app.account_message_deliveries SET state='cancelled',terminal_at=$3,last_reason='proof_superseded',
-    payload_crypto_version=NULL,payload_key_id=NULL,payload_nonce=NULL,payload_ciphertext=NULL,payload_tag=NULL,payload_envelope_revision=NULL,
-    claim_generation=claim_generation+1,claim_owner=NULL,lease_expires_at=NULL,heartbeat_at=NULL,revision=revision+1,updated_at=$3
-    WHERE user_id=$1 AND challenge_id=ANY($2::uuid[]) AND state IN ('pending','deferred','in_progress','uncertain')`,
-    [owner, challenges, now],
-  );
-  // API can insert/read the outbox, but only the worker mutates it. A queued
-  // stable ID conveys no sending authority; its handler must recheck the now
-  // cancelled delivery and current challenge before external authorization.
 }

@@ -13,6 +13,7 @@ import {
   passwordPolicyVersion,
   blocklistVersion,
   type RegistrationResult,
+  type ResendResult,
 } from '@price-tracker/server';
 import { abuseFixture } from '../../../tests/support/abuse-fixture.js';
 
@@ -31,6 +32,8 @@ const allowlist = [
   'expired',
   'weak',
   'clock',
+  'resend',
+  'resend-day',
 ].map((name) => name + '@example.invalid');
 let hashes = 0;
 let policyFile: string;
@@ -85,10 +88,104 @@ async function request(
   ).toEqual({ status: 'admitted' });
   return selected.request(admission.ticket, { email, password });
 }
-function accepted(result: RegistrationResult) {
+function accepted(result: RegistrationResult | ResendResult) {
   if (result.status !== 'accepted')
     throw new Error('Synthetic signup was not accepted: ' + result.status);
   return Flow.parse(result.flow);
+}
+
+async function resend(flow: Flow, suffix: number): Promise<ResendResult> {
+  const admitted = await fixture.gate.begin(
+    ClientNetwork.fromSocketAddress('198.51.100.' + suffix),
+  );
+  if (admitted.status !== 'admitted') throw new Error('Missing resend ingress');
+  expect(
+    await fixture.gate.classify(admitted.ticket, { accountId: null, sessionId: null }),
+  ).toEqual({ status: 'admitted' });
+  return service.resend(admitted.ticket, { flowHandle: flow.flowHandle });
+}
+
+// Controlled, run-owned fixture timestamps. No61-second wall-clock wait and no
+// claim that synthetic timestamps demonstrate live delivery or real user history.
+async function ageFlow(flow: Flow): Promise<Flow> {
+  const row = await challenge(flow),
+    shift = 61000;
+  const mail = (
+    await fixture.owner.query(
+      'SELECT * FROM app.account_message_deliveries WHERE challenge_id=$1',
+      [row.id],
+    )
+  ).rows[0];
+  let replacement: Awaited<ReturnType<typeof fixture.crypto.prepare>> | null = null;
+  if (mail && row.user_id) {
+    const body = await fixture.crypto.open(
+      {
+        purpose: 'account_mail',
+        ownerId: row.user_id,
+        recordId: mail.id,
+        envelopeRevision: mail.payload_envelope_revision,
+      },
+      {
+        cryptoVersion: mail.payload_crypto_version,
+        keyId: mail.payload_key_id,
+        nonce: mail.payload_nonce,
+        ciphertext: mail.payload_ciphertext,
+        tag: mail.payload_tag,
+        envelopeRevision: mail.payload_envelope_revision,
+      },
+    );
+    if (!('code' in body)) throw new Error('Missing synthetic mail body');
+    replacement = await fixture.crypto.prepare(
+      {
+        purpose: 'account_mail',
+        ownerId: row.user_id,
+        recordId: mail.id,
+        envelopeRevision: (BigInt(mail.payload_envelope_revision) + 1n).toString(),
+      },
+      { ...body, expiresAt: new Date(row.expires_at.getTime() - shift).toISOString() },
+    );
+  }
+  await fixture.db.transaction(async (tx) => {
+    const envelope = replacement ? await replacement.fieldsForWrite(tx) : null;
+    await tx.client.query(
+      "UPDATE app.auth_attempt_events SET admitted_at=admitted_at-interval '61 seconds',expires_at=expires_at-interval '61 seconds' WHERE admission_id=$1",
+      [row.id],
+    );
+    await tx.client.query(
+      "UPDATE app.auth_challenges SET issued_at=issued_at-interval '61 seconds',expires_at=expires_at-interval '61 seconds',created_at=created_at-interval '61 seconds',updated_at=updated_at-interval '61 seconds' WHERE id=$1",
+      [row.id],
+    );
+    if (row.user_id)
+      await tx.client.query(
+        `UPDATE app.users SET pending_expires_at=pending_expires_at-(created_at-$2::timestamptz),created_at=$2,updated_at=LEAST(updated_at,$2)
+      WHERE id=$1 AND status='pending_verification' AND created_at>$2`,
+        [row.user_id, new Date(row.issued_at.getTime() - shift)],
+      );
+    if (envelope && mail)
+      await tx.client.query(
+        `UPDATE app.account_message_deliveries SET not_before=not_before-interval '61 seconds',expires_at=expires_at-interval '61 seconds',
+      payload_crypto_version=$2,payload_key_id=$3,payload_nonce=$4,payload_ciphertext=$5,payload_tag=$6,payload_envelope_revision=$7 WHERE id=$1`,
+        [
+          mail.id,
+          envelope.cryptoVersion,
+          envelope.keyId,
+          envelope.nonce,
+          envelope.ciphertext,
+          envelope.tag,
+          envelope.envelopeRevision,
+        ],
+      );
+  });
+  if (mail)
+    await fixture.owner.query(
+      "UPDATE app.outbox_events SET not_before=not_before-interval '61 seconds',expires_at=expires_at-interval '61 seconds' WHERE aggregate_id=$1",
+      [mail.id],
+    );
+  return Flow.parse({
+    ...flow,
+    expiresAt: new Date(row.expires_at.getTime() - shift).toISOString(),
+    resendAvailableAt: new Date(new Date(flow.resendAvailableAt).getTime() - shift).toISOString(),
+  });
 }
 async function challenge(flow: Flow) {
   const digest = fixture.crypto.fingerprints(
@@ -142,8 +239,8 @@ test('permitted signup atomically binds a provisional candidate, encrypted messa
   )[0];
   if (!spacing) throw new Error('Missing issuance alias');
   const admitted = (
-    await fixture.owner.query<{ admitted_at: Date; expires_at: Date }>(
-      `SELECT e.admitted_at,e.expires_at FROM app.auth_attempt_events e
+    await fixture.owner.query<{ admitted_at: Date; expires_at: Date; admission_id: string }>(
+      `SELECT e.admitted_at,e.expires_at,e.admission_id FROM app.auth_attempt_events e
     JOIN app.auth_bucket_aliases a ON a.bucket_id=e.bucket_id WHERE a.policy_key='auth_registration_identity_spacing_v1'
     AND a.key_id=$1 AND a.fingerprint=$2 AND e.operation='message'`,
       [spacing.keyId, spacing.digest],
@@ -151,6 +248,7 @@ test('permitted signup atomically binds a provisional candidate, encrypted messa
   ).rows[0];
   if (!admitted) throw new Error('Missing durable issue admission');
   expect(current.issued_at).toEqual(admitted.admitted_at);
+  expect(current.id).toBe(admitted.admission_id);
   expect(flow.resendAvailableAt).toBe(admitted.expires_at.toISOString());
   if (!current.candidate_password_phc || current.user_id === null)
     throw new Error('Missing candidate owner');
@@ -662,4 +760,95 @@ test('account lifecycle/revision changes during encryption fence stale provision
     spy.mockRestore();
     await pending;
   }
+});
+
+test('resend preserves the exact candidate and pending deadline while superseding the previous code and message', async () => {
+  const original = accepted(await request('resend@example.invalid', 200));
+  expect((await resend(original, 201)).status).toBe('limited');
+  const aged = await ageFlow(original),
+    before = await challenge(aged);
+  const deadline = await fixture.owner.query(
+    'SELECT pending_expires_at FROM app.users WHERE id=$1',
+    [before.user_id],
+  );
+  const count = hashes,
+    next = accepted(await resend(aged, 202)),
+    current = await challenge(next);
+  expect(current.id).not.toBe(before.id);
+  expect(current.state).toBe('issued');
+  expect(current.candidate_password_phc).toBe(before.candidate_password_phc);
+  expect(hashes).toBe(count);
+  expect((await challenge(aged)).state).toBe('superseded');
+  expect((await challenge(aged)).candidate_password_phc).toBeNull();
+  expect(
+    (
+      await fixture.owner.query('SELECT code_digest FROM app.auth_challenges WHERE id=$1', [
+        before.id,
+      ])
+    ).rows[0]?.code_digest,
+  ).toBeNull();
+  expect(
+    (
+      await fixture.owner.query('SELECT pending_expires_at FROM app.users WHERE id=$1', [
+        before.user_id,
+      ])
+    ).rows,
+  ).toEqual(deadline.rows);
+  expect(
+    (
+      await fixture.owner.query(
+        'SELECT state,payload_ciphertext FROM app.account_message_deliveries WHERE challenge_id=$1',
+        [before.id],
+      )
+    ).rows[0],
+  ).toEqual({ state: 'cancelled', payload_ciphertext: null });
+  expect((await resend(aged, 203)).status).toBe('limited');
+});
+
+test('decoy resends stay ownerless and email-free and cannot reset per-identity hourly or spacing limits', async () => {
+  let flow = accepted(await request('resend-decoy@example.invalid', 204));
+  for (let index = 0; index < 4; index++) {
+    flow = await ageFlow(flow);
+    flow = accepted(await resend(flow, 205 + index));
+    const row = await challenge(flow);
+    expect(row.state).toBe('decoy');
+    expect(row.user_id).toBeNull();
+    expect(row.candidate_password_phc).toBeNull();
+    expect(
+      (
+        await fixture.owner.query(
+          'SELECT count(*)::int AS n FROM app.account_message_deliveries WHERE challenge_id=$1',
+          [row.id],
+        )
+      ).rows[0]?.n,
+    ).toBe(0);
+  }
+  expect((await resend(flow, 209)).status).toBe('limited');
+  flow = await ageFlow(flow);
+  const capped = await resend(flow, 210);
+  expect(capped.status).toBe('limited');
+  if (capped.status === 'limited') expect(capped.retryAfterSeconds).toBeGreaterThan(60);
+  expect(
+    (
+      await fixture.owner.query(
+        "SELECT count(*)::int AS n FROM app.users WHERE canonical_email='resend-decoy@example.invalid'",
+      )
+    ).rows[0]?.n,
+  ).toBe(0);
+});
+
+test('resend cannot bypass the original daily budget or turn an unknown handle into another identity', async () => {
+  const flow = await ageFlow(accepted(await request('resend-day@example.invalid', 211))),
+    row = await challenge(flow);
+  await fixture.owner.query(
+    `UPDATE app.auth_attempt_events e SET units=10 FROM app.auth_attempt_buckets b
+    WHERE e.bucket_id=b.id AND e.admission_id=$1 AND b.policy_key='auth_registration_identity_day_v1'`,
+    [row.id],
+  );
+  const capped = await resend(flow, 212);
+  expect(capped.status).toBe('limited');
+  if (capped.status === 'limited') expect(capped.retryAfterSeconds).toBeGreaterThan(3600);
+  expect(await resend({ ...flow, flowHandle: newOpaqueSecret() }, 213)).toEqual({
+    status: 'invalid',
+  });
 });

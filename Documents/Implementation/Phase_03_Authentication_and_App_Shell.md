@@ -165,9 +165,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T006 — Implement resend, atomic proof consumption and narrow receipts
 
-- [ ] **P03-S01-T006** — Implement resend, atomic proof consumption and narrow receipts.
+- [x] **P03-S01-T006** — Implement resend, atomic proof consumption and narrow receipts.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T005.  
 **Read:** D19 §7; D25 §§6.6–6.7/17; D26 §§4/5.2.  
 **Expected files:** proof/resend services and proof-outcome receipts.
@@ -177,6 +177,10 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** Correct fifth reserved attempt can succeed; wrong fifth exhausts; expiry equality fails; resend preserves candidate and supersedes prior code; verification requires subsequent normal login.
 
 **Verification/evidence:** PG concurrent proof and expiry/resend tests, lost-success receipt before original expiry, wrong key/flow/decoy unavailable responses; no secret-bearing automatic retry. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md)
 
 ### P03-S01-T007 — Implement durable bounded account-mail delivery
 
@@ -636,3 +640,5 @@ Current crypto acceptance (2026-10-25): P03-S01-T003 DONE after the October24 ac
 Current abuse-admission acceptance (2026-10-25): P03-S01-T004 DONE; durable ordered rolling budgets, trusted-socket identities, current/previous key preservation and equivalent rejected credential paths pass isolated verification. No production auth route, actual target ingress or mail readiness is claimed. [Primary evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md). Commit before S01-T005.
 
 Current acceptance (2026-10-25): P03-S01-T005 DONE — Implement restricted signup and bound provisional credentials. [Primary evidence](Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md) owns exact checks and limits. Commit before P03-S01-T006; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-25): P03-S01-T006 DONE — Implement resend, atomic proof consumption and narrow receipts. [Primary evidence](Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md) owns exact checks and limits. Commit before P03-S01-T007; no additional native/live/manual/operational qualification is implied.

@@ -225,6 +225,8 @@ Columns: `ID`, `C`; `challenge_id uuid R`, `attempt_number smallint R`, `reserva
 
 FK challenge; unique `number(challenge_id,attempt_number)`; attempt number 1–5. Admission increments count once under the challenge lock and records this reservation. Finalizing the admitted fifth valid proof does not reject itself because count is now five. Recheck expiry/lifecycle/revisions and reservation identity, not a new attempt. A reset computes its new PHC outside the transaction; no plaintext new password is persisted.
 
+Registration proof completion installs the current challenge-bound candidate and atomically advances user revision, control revision and security epoch when activating the pending account. No session is issued. Consume/erase current challenge material, cancel other issued challenges/actionable message payloads, commit the winning proof attempt and complete its safe receipt together. Current account then challenge/reservation/receipt locks follow section20; account-only proof does not acquire a browser context afterward.
+
 ### 6.8 `reauth_grants`
 
 Columns: `ID`, `C`, `O`, `SECRET(digest_key_id,grant_digest)`.
@@ -249,9 +251,11 @@ Composite primary key `(policy_key,scope_kind,key_id,fingerprint)`; columns of m
 
 Columns: `ID`, `C`; `bucket_id uuid R`, `admission_id uuid R`, `operation ASCII(80) R`, `admitted_at T R`, `expires_at T R`, `units smallint R DEFAULT 1`.
 
-FK bucket; unique `admission(bucket_id,admission_id)`, index `window(bucket_id,admitted_at,id)`, index `expiry(expires_at,id)`. Units positive; count exact rolling-window admitted units before admitting atomically. One operation can consume multiple applicable buckets under stable ordered locks; all reservations commit together. Store no submitted address/password/IP. Fingerprints are sensitive metadata, not anonymous analytics.
+FK bucket; unique `admission(bucket_id,admission_id)`, index `window(bucket_id,admitted_at,id)`, index `expiry(expires_at,id)`, index `admission(admission_id,bucket_id)`. Units positive; count exact rolling-window admitted units before admitting atomically. One operation can consume multiple applicable buckets under stable ordered locks; all reservations commit together. Store no submitted address/password/IP. Fingerprints are sensitive metadata, not anonymous analytics.
 
 Key rotation performs dual-key lookup/backfill while admissions are fenced; same logical identities share the same bucket and events. Retire old aliases only after no live window/admission depends on them. A lookup migration must merge genuinely duplicate legacy buckets transactionally without resetting counters or losing blocked deadlines.
+
+P03-S01-T006 correlation refinement: a newly issued real or decoy email challenge uses the server-generated UUID of its confirmed `message` admission as its own ID. Its original per-policy events provide protected budget references for flow-only resend without retaining a decoy email or inventing another identity. Caller-discovered flow/purpose and original ten-minute lifetime must validate; missing/ambiguous references fail unavailable. Keep and merge the latest600 seconds of admitted facts even if their spacing window expired, so references follow canonical bucket merges. Older expired facts remain under D30 cleanup. The admission index bounds lookup. This is no client-supplied identifier or additional endpoint field; counter facts retain independent row IDs and no reverse FK to challenge lifetime. Forward-only0004 adds this index; prior applied SQL/snapshots remain immutable. [Implementation evidence](Implementation/Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md) distinguishes current checks from acceptance.
 
 ## 8. Account email intent and attempts
 
@@ -644,6 +648,8 @@ Unique `intent(outbox_event_id)`; target-consistent observation FK. Continuation
 Columns: `ID`, `M`, `O`; `operation ASCII(80) R`, `key_digest DIG R`, `key_id ASCII(80) R`, `request_fingerprint DIG R`, `fingerprint_key_id ASCII(80) R`, `state text R DEFAULT 'in_progress'` (`in_progress/completed/conflict/expired`), `resource_id uuid N`, `resource_revision V N`, `response_status smallint N`, `safe_result J(SafeMetadataV1,8192) N`, `expires_at T R`.
 
 Unique `operation_key(user_id,operation,key_id,key_digest)`; index `expiry(expires_at,id)`. Request key syntax and endpoint retention are document 26 dependencies. Store stable identifiers/safe outcomes, not arbitrary full DTOs, private request bodies, auth/link responses, or secret grants. Sensitive fingerprints use a separate HMAC domain. On replay recheck current principal/resource lifecycle; identical key with different fingerprint conflicts. Key rotation dual-lookup/migration preserves uniqueness until every live record expires. Do not assume a 24-hour general replay TTL that has not been specified.
+
+Email proof receipt binding uses owner + exact expanded operation + transport for both independent idempotency HMAC domains, with record/epoch/revision null in the lookup binding so successful activation does not invalidate the receipt. The body fingerprint covers flow handle and code; only its keyed digest is stored. Allocate after valid code proof; internal resource ID is the challenge, safe metadata contains only bounded challenge/attempt references and outcome. Its expiry is exactly the original challenge expiry. Completion returns no public owner/resource reference and no secret; lookup never replays or consumes a code. Supersession/exhaustion/competing completion expires other pending receipts and reservations; an invalid finish updates only its own pending pair. General replay/key migration and nonregistration mutations retain their owning tasks.
 
 ### 17.4 `audit_events`
 

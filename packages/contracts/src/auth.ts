@@ -18,3 +18,15 @@ export const Flow = z
   .refine((value) => value.resendAvailableAt < value.expiresAt);
 export type SignupInput = z.infer<typeof SignupInput>;
 export type Flow = z.infer<typeof Flow>;
+export const ResendInput = z.strictObject({ flowHandle: Secret });
+export type ResendInput = z.infer<typeof ResendInput>;
+export const VerifyEmailInput = z.strictObject({
+  flowHandle: Secret,
+  code: z
+    .string()
+    .length(8)
+    .regex(/^[0-9]{8}$/),
+});
+export const ProofStatusInput = z.strictObject({ flowHandle: Secret, receiptKey: Secret });
+export type VerifyEmailInput = z.infer<typeof VerifyEmailInput>;
+export type ProofStatusInput = z.infer<typeof ProofStatusInput>;
