@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfiguration, probeWorker } from '@price-tracker/server';
 import { startWorker } from './worker.js';
+import { accountMailMaintenanceLoop } from './account-mail-loop.js';
 export { startWorker, type WorkerLoop } from './worker.js';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -16,7 +17,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   } else {
     try {
       const { config, credentials } = await loadConfiguration(process.env, process.cwd());
-      const worker = await startWorker(config, credentials);
+      const worker = await startWorker(config, credentials, [accountMailMaintenanceLoop()]);
       process.send?.({
         type: 'started',
         role: 'worker',

@@ -12,7 +12,9 @@ import {
 
 export interface WorkerLoop {
   name: string;
+  queues?: readonly string[];
   tick(context: { db: Database; queue: Queue; signal: AbortSignal }): Promise<void>;
+  drain?(): Promise<void>;
 }
 export async function startWorker(
   config: DeploymentConfig,
@@ -22,11 +24,9 @@ export async function startWorker(
 ) {
   if (config.role !== 'worker') throw new Error('Worker role required');
   const db = new Database(config, credentials),
-    queue = new Queue(
-      config,
-      credentials,
-      loops.map((loop) => loop.name),
-    );
+    queue = new Queue(config, credentials, [
+      ...new Set(loops.flatMap((loop) => loop.queues ?? [loop.name])),
+    ]);
   const controller = new AbortController(),
     instance = randomUUID(),
     nonce = randomBytes(32).toString('hex');
@@ -93,13 +93,20 @@ export async function startWorker(
     if (draining) return;
     draining = true;
     controller.abort();
+    const drains = loops.map(async (loop) => {
+      try {
+        await loop.drain?.();
+      } catch {
+        fault = true;
+      }
+    });
     if (timer) clearTimeout(timer);
     server.closeAllConnections();
     await new Promise<void>((ok) => server.close(() => ok()));
     let deadline: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([
-        pending,
+        Promise.allSettled([pending, ...drains]),
         new Promise<void>((ok) => {
           deadline = setTimeout(ok, config.resources.shutdownMs);
         }),

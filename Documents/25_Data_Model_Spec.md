@@ -273,6 +273,10 @@ Columns: `ID`, `C`, `O`; `delivery_id uuid R`, `attempt_number smallint R`, `cla
 
 Composite delivery FK; unique `number(delivery_id,attempt_number)`; attempt number 1–3. Authorization start ≤2 seconds; saved send deadline ≤20 seconds. Account/challenge/delivery locks authorize before SMTP outside SQL. Uncertain sends may retry identical code/message within document 19's bounds; never issue a new code in a transport retry. Erase encrypted payload on terminal state or within five minutes; SMTP acceptance is not inbox receipt.
 
+P03-S01-T007 adds partial delivery indexes for claim lease expiry, uncertain retry time and terminal payload cleanup; original due/expiry indexes remain. Retriable uncertainty has null terminal_at and retained encrypted payload; exhausted uncertainty is terminal with payload erased. Record authorization, actual start and outcome separately. Safe diagnostics contain fixed reasons/IDs, never code/address/provider exception text.
+
+Forward0005 adds the section12 records and hardened app.auth_mail_context(uuid), app.auth_mail_expire_proof(uuid), app.auth_mail_disable_route(uuid). Each fixes search_path and revokes PUBLIC execution; only worker gets the runtime grants. Lock helper returns metadata/credential revision, never PHC/code digests. Expiry uses DB time and only erases an already-expired delivery-bound proof; disable cannot enable. Attempt updates are column-scoped; API attempt INSERT/UPDATE and worker intent INSERT are revoked. Forward0006 adds terminal/mail-wake indexes without editing prior applied SQL.
+
 ## 9. Private catalog, associations, and matching
 
 ### 9.1 `categories`
@@ -424,6 +428,8 @@ FK resource; unique `request(resource_state_id,operation_id,attempt_id,request_i
 Composite PK `(resource_state_id,slot_number)`; `operation_id uuid N`, `claim_generation bigint R DEFAULT 0`, `lease_expires_at, operation_deadline, recovery_not_before T N`.
 
 FK resource; slot positive. Seed only the reviewed number of slots; acquisition global four, renderer conditional one, Telegram bot four, chat one, SMTP two under existing domain limits. All nullable ownership/deadline fields are consistently null for a free slot. Reclaim only after saved deadline plus recovery safety margin and appropriate uncertainty recording; expiry does not retract a request already sent.
+
+P03-S01-T007 implements these three tables for SMTP now. The sole provisioned resource_kind is smtp, stable resource_key account-mail.primary. Explicit rolling window/limit and policy version must match senders; no default provider allowance. Application-migrator provisioning is idempotent for unchanged metadata and refuses policy/pool changes rather than resetting. Runtime cannot change quota policy or add slots. Every authorized attempt writes a spent reservation: operation_id=delivery ID, attempt_id=SMTP attempt ID, request_index1; conservative charging also keeps proven nonsubmission units. Permit operation_id is delivery ID, with an independent resource generation. Maintenance records an old delivery's uncertainty under its own account authority before conditionally releasing its expired permit; a sender cannot acquire another account lock while reclaiming that slot. Generic table enums enable no collection/Telegram rows or capability. Non-SMTP policies, quota retention and target capacity remain with their owning tasks.
 
 ### 12.4 `acquisition_backlog_state`
 

@@ -19,14 +19,20 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
     app.api_idempotency_records,app.deletion_requests TO ${api}`);
   // Only exact duplicate admitted-event facts are removed by the locked alias merge.
   await client.query(`GRANT DELETE ON app.auth_attempt_events TO ${api}`);
+  // API creates/cancels intents; only a worker records SMTP attempt authority/outcomes.
+  await client.query(`REVOKE INSERT,UPDATE ON app.account_message_attempts FROM ${api}`);
   await client.query(
     `GRANT SELECT ON app.crypto_key_versions,app.key_rotation_controls TO ${api},${worker}`,
   );
   await client.query(`GRANT SELECT,INSERT ON app.crypto_nonce_reservations TO ${api},${worker}`);
   await client.query(`GRANT INSERT ON app.audit_events TO ${api},${worker}`);
   await client.query(`GRANT SELECT ON app.users,app.user_preferences,app.sessions TO ${worker}`);
-  await client.query(`GRANT SELECT,INSERT,UPDATE ON app.account_message_deliveries TO ${worker}`);
+  await client.query(`REVOKE INSERT ON app.account_message_deliveries FROM ${worker}`);
+  await client.query(`GRANT SELECT,UPDATE ON app.account_message_deliveries TO ${worker}`);
   await client.query(`GRANT SELECT,INSERT ON app.account_message_attempts TO ${worker}`);
+  await client.query(
+    `GRANT UPDATE(started_at,finished_at,outcome,provider_message_id,retry_not_before,reason_code) ON app.account_message_attempts TO ${worker}`,
+  );
   await client.query(`GRANT SELECT,UPDATE ON app.deletion_requests TO ${worker}`);
   await client.query(`GRANT SELECT(id,user_id,purpose,state,security_epoch,account_revision,
     credential_revision,issued_at,expires_at,attempt_count) ON app.auth_challenges TO ${worker}`);
@@ -37,4 +43,22 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
     await client.query(
       `GRANT EXECUTE ON FUNCTION app.auth_crypto_selection(text,text) TO ${api},${worker}`,
     );
+  const mail = await client.query<{ present: boolean }>(
+    "SELECT to_regprocedure('app.auth_mail_context(uuid)') IS NOT NULL AS present",
+  );
+  if (mail.rows[0]?.present) {
+    await client.query(
+      `GRANT EXECUTE ON FUNCTION app.auth_mail_context(uuid),app.auth_mail_expire_proof(uuid),app.auth_mail_disable_route(uuid) TO ${worker}`,
+    );
+    await client.query(
+      `GRANT SELECT ON app.resource_admission_state,app.resource_permits,app.quota_reservations TO ${worker}`,
+    );
+    await client.query(
+      `GRANT UPDATE(next_not_before,updated_at,revision) ON app.resource_admission_state TO ${worker}`,
+    );
+    await client.query(
+      `GRANT UPDATE(operation_id,claim_generation,lease_expires_at,operation_deadline,recovery_not_before) ON app.resource_permits TO ${worker}`,
+    );
+    await client.query(`GRANT INSERT ON app.quota_reservations TO ${worker}`);
+  }
 }

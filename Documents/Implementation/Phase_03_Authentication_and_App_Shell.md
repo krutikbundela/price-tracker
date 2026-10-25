@@ -184,9 +184,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T007 — Implement durable bounded account-mail delivery
 
-- [ ] **P03-S01-T007** — Implement durable bounded account-mail delivery.
+- [x] **P03-S01-T007** — Implement durable bounded account-mail delivery.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T006; P01-S02-T005, P01-S02-T008.  
 **Read:** D19 §17; D25 §8; D29 SMTP configuration; D30 payload maintenance.  
 **Expected files:** server account-mail transport/service; worker handler; fake SMTP and cleanup tests.
@@ -196,6 +196,12 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** SMTP acceptance is distinct from inbox receipt; transport retry never creates a new challenge; expired/superseded/deleted work cannot be newly authorized; production sender remains disabled.
 
 **Verification/evidence:** Fake transport ledger plus real-PG crash/lease and terminal cleanup tests; test possible acceptance timeout, saved deadline plus grace, route quota and minimum usable lifetime. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md)
+
+Execution notes (2026-10-25): implement D25 section12 resource guards as the SMTP prerequisite; no source/Telegram capability or downstream task acceptance. Forward0005/0006 preserve prior applied history. Keyless priority maintenance is the only default registered worker capability; real sending remains disabled. [Partial evidence](Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md) owns actual PG/transport/process checks and pending final gates. [Setup](ACCOUNT_MAIL_SETUP.md) documents explicit queue/route commands; no provider details are invented.
 
 ### P03-S01-T008 — Verify registration/proof/mail-intent gate
 
@@ -642,3 +648,5 @@ Current abuse-admission acceptance (2026-10-25): P03-S01-T004 DONE; durable orde
 Current acceptance (2026-10-25): P03-S01-T005 DONE — Implement restricted signup and bound provisional credentials. [Primary evidence](Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md) owns exact checks and limits. Commit before P03-S01-T006; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-25): P03-S01-T006 DONE — Implement resend, atomic proof consumption and narrow receipts. [Primary evidence](Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md) owns exact checks and limits. Commit before P03-S01-T007; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-25): P03-S01-T007 DONE — Implement durable bounded account-mail delivery. [Primary evidence](Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md) owns exact checks and limits. Commit before P03-S01-T008; no additional native/live/manual/operational qualification is implied.

@@ -465,3 +465,9 @@ Checked 2026-10-02; use the selected compatible installed versions during execut
 | S05 | [age maintainer repository/documentation](https://github.com/FiloSottile/age) | Local recipient-based backup encryption and identity custody |
 
 These sources do not prove a backup destination exists, this application's data can be restored, security-tail coverage is complete, or a retailer allows archived content. All operational verification remains NOT RUN.
+
+## P03-S01-T007 local mail-maintenance implementation — 2026-10-25
+
+The worker now provides keyless bounded priority maintenance for expired proofs, terminal ciphertext and expired SMTP permits/claims. Expiry cleanup does not require an enabled SMTP route or usable decryption key. Process up to20 candidates serially per ordinary two-second worker tick; each candidate reacquires account/challenge/delivery authority. Expiry/erasure takes priority over pending sends, and every candidate source is bounded. Record unconfirmed started attempts as uncertain before releasing their expired permit, after saved deadline+five seconds and lease expiry; unstarted recovered attempts are definite nonsubmission. Stored retry backoff remains separate. A generation check prevents a stale result from freeing replacement work.
+
+Terminal transitions erase mail payload immediately; expiry helper erases code/PHC and invalidates pending proof reservations/receipts. Broker wake reconciliation is bounded and waits30 seconds before replacing a lost/completed wake; it does not create a new challenge or send authority. [Local evidence](Implementation/Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md) includes synthetic real-PG/process checks, not production capacity or the five-minute target-host SLA. Generic quota/admission/audit/receipt physical retention, actual operational cadence under load, independent recovery and live delivery remain with their owning tasks and qualification gates.

@@ -26,6 +26,8 @@
     "db:migrate": "tsx scripts/database/commands.ts migrate",
     "db:seed:development": "tsx scripts/database/commands.ts seed",
     "db:queue:migrate": "tsx scripts/database/commands.ts queue",
+    "db:mail:provision": "tsx scripts/database/commands.ts mail-route",
+    "db:queue:account-mail": "tsx scripts/database/commands.ts queue-account-mail",
     "db:test:provision": "tsx scripts/database/commands.ts provision",
     "db:test:cleanup": "tsx scripts/database/commands.ts cleanup",
     "verify:checks": "tsx scripts/foundation/check-integrity.ts",

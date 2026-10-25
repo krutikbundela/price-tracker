@@ -1,5 +1,10 @@
 import { resolve } from 'node:path';
-import { loadConfiguration, Queue } from '@price-tracker/server';
+import {
+  loadConfiguration,
+  Queue,
+  AccountMailPolicy,
+  provisionMailRoute,
+} from '@price-tracker/server';
 import { migrate } from '../../packages/server/src/database/migrations/migrate.js';
 import { provisionRun, cleanupRun, loadRun } from '@price-tracker/test-support/node';
 import { seedDevelopment } from './seed.js';
@@ -19,14 +24,28 @@ try {
       'Applied migrations: ' +
         (await migrate(config, credentials, resolve('packages/server/migrations'))),
     );
-  } else if (command === 'queue' && args.length === 0) {
+  } else if (command === 'mail-route' && args.length === 1 && args[0]) {
+    const { config, credentials } = await loadConfiguration(process.env, process.cwd());
+    if (config.role !== 'application_migrator') throw new Error('Application migrator required');
+    const policy = await AccountMailPolicy.load(args[0], process.cwd(), config);
+    await provisionMailRoute(config, credentials, policy);
+    console.log('Explicit mail route guard verified; no message sent');
+  } else if ((command === 'queue' || command === 'queue-account-mail') && args.length === 0) {
     const { config, credentials } = await loadConfiguration(process.env, process.cwd());
     if (config.role !== 'queue_migrator') throw new Error('Queue migrator required');
-    const queue = new Queue(config, credentials, []);
+    const queue = new Queue(
+      config,
+      credentials,
+      command === 'queue-account-mail' ? ['account_mail'] : [],
+    );
     try {
       await queue.start();
       await queue.provision();
-      console.log('Reviewed queue schema provisioned; no domain queues registered');
+      console.log(
+        command === 'queue-account-mail'
+          ? 'Reviewed account-mail queue provisioned; no sender enabled'
+          : 'Reviewed queue schema provisioned; no domain queues registered',
+      );
     } finally {
       await queue.close();
     }

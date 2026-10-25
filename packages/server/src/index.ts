@@ -30,6 +30,15 @@ export {
 export { loadAuthPrimitives } from './modules/auth/material.js';
 export { newOpaqueSecret, newEmailCode } from './modules/auth/random.js';
 export { RegistrationPolicy } from './modules/auth/registration-policy.js';
+export { AccountMailPolicy, provisionMailRoute } from './modules/auth/mail-policy.js';
+export { AccountMailService, type MailDispatchResult } from './modules/auth/account-mail.js';
+export { maintainAccountMail } from './modules/auth/mail-maintenance.js';
+export {
+  SmtpMailTransport,
+  type MailTransport,
+  type MailOutcome,
+  type AccountMailBody,
+} from './modules/auth/mail-transport.js';
 export {
   EmailProofService,
   type ProofPermit,
@@ -62,6 +71,7 @@ export {
 export { Database, type Transaction } from './database/connection.js';
 export { migrate } from './database/migrations/migrate.js';
 export { Queue, queueSchemaVersion } from './jobs/queue.js';
+export { OutboxV1 } from './jobs/outbox-payload.js';
 export {
   insertOutbox,
   claimOutbox,

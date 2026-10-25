@@ -221,6 +221,39 @@ test('atomic outbox, races, constraints, generation fencing and uncertain public
     } finally {
       await migrationOwner.end();
     }
+    const mailId = randomUUID(),
+      foreignId = randomUUID();
+    await active.transaction(async (tx) => {
+      for (const [kind, recordId] of [
+        ['account_mail', mailId],
+        ['resolve', foreignId],
+      ] as const)
+        await insertOutbox(tx, {
+          kind,
+          aggregateId: recordId,
+          deduplicationKey: 'filtered:' + recordId,
+          payload: {
+            schemaVersion: 1,
+            workKind: kind,
+            recordId,
+            revision: '1',
+            generation: null,
+            continuationReference: null,
+          },
+          notBefore: '2026-10-08T00:00:00.000Z',
+          expiresAt: kind === 'resolve' ? '2026-10-09T00:00:00.000Z' : null,
+        });
+    });
+    const filtered = await claimOutbox(active, randomUUID(), 50, 90000, ['account_mail']);
+    expect(filtered.map((item) => item.payload.recordId)).toEqual([mailId]);
+    expect(
+      (
+        await active.connection((client) =>
+          client.query('SELECT state FROM app.outbox_events WHERE aggregate_id=$1', [foreignId]),
+        )
+      ).rows,
+    ).toEqual([{ state: 'pending' }]);
+    await expect(claimOutbox(active, randomUUID(), 1, 90000, [])).rejects.toThrow();
   } finally {
     await queue?.close();
     await db?.close();

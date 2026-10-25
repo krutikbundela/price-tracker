@@ -1027,6 +1027,15 @@ export const accountMessageDeliveries = app.table(
       .on(t.state, t.notBefore, t.id)
       .where(sql`${t.state} IN ('pending','deferred')`),
     index('ix_account_message_deliveries_expiry').on(t.expiresAt, t.id),
+    index('ix_account_message_deliveries_claims')
+      .on(t.leaseExpiresAt, t.id)
+      .where(sql`${t.state}='in_progress'`),
+    index('ix_account_message_deliveries_uncertain')
+      .on(t.notBefore, t.id)
+      .where(sql`${t.state}='uncertain'`),
+    index('ix_account_message_deliveries_terminal_cleanup')
+      .on(t.terminalAt, t.id)
+      .where(sql`${t.terminalAt} IS NOT NULL AND ${t.payloadCiphertext} IS NOT NULL`),
     foreignKey({
       name: 'fk_account_message_deliveries_challenge',
       columns: [t.challengeId, t.userId],

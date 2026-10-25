@@ -215,12 +215,19 @@ afterAll(async () => {
   }
 });
 
-test('upgrade preserves foundation work and implements exactly the 22 owned auth/core tables', async () => {
+test('upgrade preserves the22 auth/core tables and adds only the three owned SMTP resource guards', async () => {
   const result = await owner.query<{ tablename: string }>(
     "SELECT tablename FROM pg_tables WHERE schemaname='app' ORDER BY tablename",
   );
   expect(result.rows.map((r) => r.tablename)).toEqual(
-    ['__drizzle_migrations', 'outbox_events', ...tables].sort(),
+    [
+      '__drizzle_migrations',
+      'outbox_events',
+      ...tables,
+      'resource_admission_state',
+      'quota_reservations',
+      'resource_permits',
+    ].sort(),
   );
   expect(
     (

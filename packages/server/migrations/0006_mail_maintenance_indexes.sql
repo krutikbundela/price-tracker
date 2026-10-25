@@ -1,0 +1,2 @@
+CREATE INDEX "ix_outbox_events_account_mail" ON "app"."outbox_events" USING btree ("aggregate_id","updated_at","id") WHERE "app"."outbox_events"."kind"='account_mail';--> statement-breakpoint
+CREATE INDEX "ix_account_message_deliveries_terminal_cleanup" ON "app"."account_message_deliveries" USING btree ("terminal_at","id") WHERE "app"."account_message_deliveries"."terminal_at" IS NOT NULL AND "app"."account_message_deliveries"."payload_ciphertext" IS NOT NULL;

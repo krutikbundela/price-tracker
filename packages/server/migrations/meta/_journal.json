@@ -36,6 +36,20 @@
       "when": 1792923971497,
       "tag": "0004_proof_admission_lookup",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1792929248623,
+      "tag": "0005_auth_mail_dispatch_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792930702432,
+      "tag": "0006_mail_maintenance_indexes",
+      "breakpoints": true
     }
   ]
 }

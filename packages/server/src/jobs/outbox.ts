@@ -70,16 +70,25 @@ export async function claimOutbox(
   owner: string,
   limit = 50,
   leaseMs = 90000,
+  kinds: readonly z.infer<typeof WorkKind>[] = WorkKind.options,
 ): Promise<Claim[]> {
   Id.parse(owner);
   z.int().min(1).max(50).parse(limit);
   z.int().min(100).max(90000).parse(leaseMs);
+  const selected = z
+    .array(WorkKind)
+    .min(1)
+    .max(8)
+    .refine((values) => new Set(values).size === values.length)
+    .parse([...kinds]);
   return db.transaction(async ({ client }) => {
     await client.query(
-      `UPDATE app.outbox_events SET state='exhausted',updated_at=clock_timestamp(),revision=revision+1,last_reason='dispatch_exhausted',claim_owner=NULL,lease_expires_at=NULL,heartbeat_at=NULL WHERE id IN (SELECT id FROM app.outbox_events WHERE state='claimed' AND lease_expires_at<=clock_timestamp() AND dispatch_count>=10 ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED)`,
+      `UPDATE app.outbox_events SET state='exhausted',updated_at=clock_timestamp(),revision=revision+1,last_reason='dispatch_exhausted',claim_owner=NULL,lease_expires_at=NULL,heartbeat_at=NULL WHERE kind=ANY($1::text[]) AND id IN (SELECT id FROM app.outbox_events WHERE kind=ANY($1::text[]) AND state='claimed' AND lease_expires_at<=clock_timestamp() AND dispatch_count>=10 ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED)`,
+      [selected],
     );
     await client.query(
-      `UPDATE app.outbox_events SET state='cancelled',updated_at=clock_timestamp(),revision=revision+1,last_reason='expired' WHERE state IN ('pending','claimed') AND expires_at<=clock_timestamp() AND id IN (SELECT id FROM app.outbox_events WHERE state IN ('pending','claimed') AND expires_at<=clock_timestamp() ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED)`,
+      `UPDATE app.outbox_events SET state='cancelled',updated_at=clock_timestamp(),revision=revision+1,last_reason='expired' WHERE kind=ANY($1::text[]) AND state IN ('pending','claimed') AND expires_at<=clock_timestamp() AND id IN (SELECT id FROM app.outbox_events WHERE kind=ANY($1::text[]) AND state IN ('pending','claimed') AND expires_at<=clock_timestamp() ORDER BY id LIMIT 50 FOR UPDATE SKIP LOCKED)`,
+      [selected],
     );
     const result = await client.query<{
       id: string;
@@ -87,8 +96,8 @@ export async function claimOutbox(
       kind: unknown;
       payload: unknown;
     }>(
-      `WITH due AS (SELECT id FROM app.outbox_events WHERE (state='pending' OR (state='claimed' AND lease_expires_at<=clock_timestamp())) AND not_before<=clock_timestamp() AND (expires_at IS NULL OR expires_at>clock_timestamp()) AND dispatch_count<10 ORDER BY not_before,id LIMIT $2 FOR UPDATE SKIP LOCKED) UPDATE app.outbox_events o SET state='claimed',claim_generation=claim_generation+1,claim_owner=$1,lease_expires_at=LEAST(clock_timestamp()+$3*interval '1 millisecond',COALESCE(expires_at,'infinity'::timestamptz)),heartbeat_at=clock_timestamp(),dispatch_count=dispatch_count+1,updated_at=clock_timestamp(),revision=revision+1 FROM due WHERE o.id=due.id RETURNING o.id,claim_generation::text AS generation,kind,payload`,
-      [owner, limit, leaseMs],
+      `WITH due AS (SELECT id FROM app.outbox_events WHERE kind=ANY($4::text[]) AND (state='pending' OR (state='claimed' AND lease_expires_at<=clock_timestamp())) AND not_before<=clock_timestamp() AND (expires_at IS NULL OR expires_at>clock_timestamp()) AND dispatch_count<10 ORDER BY not_before,id LIMIT $2 FOR UPDATE SKIP LOCKED) UPDATE app.outbox_events o SET state='claimed',claim_generation=claim_generation+1,claim_owner=$1,lease_expires_at=LEAST(clock_timestamp()+$3*interval '1 millisecond',COALESCE(expires_at,'infinity'::timestamptz)),heartbeat_at=clock_timestamp(),dispatch_count=dispatch_count+1,updated_at=clock_timestamp(),revision=revision+1 FROM due WHERE o.id=due.id RETURNING o.id,claim_generation::text AS generation,kind,payload`,
+      [owner, limit, leaseMs, selected],
     );
     return result.rows.map((row) => ({
       id: row.id,
