@@ -17,11 +17,20 @@ import {
   provisionMailRoute,
   ClientNetwork,
   type MailTransport,
+  type CryptoPurpose,
 } from '@price-tracker/server';
 
 // Protected synthetic composition; never imported by application entries/artifacts.
-export async function mailFixture(labels: readonly string[]) {
-  const base = await abuseFixture(['email_flow', 'email_code', 'account_mail']),
+export async function mailFixture(
+  labels: readonly string[],
+  additionalPurposes: readonly CryptoPurpose[] = [],
+) {
+  const base = await abuseFixture([
+      'email_flow',
+      'email_code',
+      'account_mail',
+      ...additionalPurposes,
+    ]),
     migration = await runConfiguration(base.run, 'application_migrator'),
     foundationWorker = await runConfiguration(base.run, 'worker');
   const files: string[] = [],
@@ -98,19 +107,20 @@ export async function mailFixture(labels: readonly string[]) {
       resolve('packages/server/resources/password-blocklist/seclists-10k.txt'),
     ),
   );
+  const registrationPolicy = new RegistrationPolicy({
+    schemaVersion: 1,
+    environment: base.db.config.environment,
+    deploymentId: base.db.config.deploymentId,
+    configRevision: revision,
+    registrationEnabled: true,
+    registrationAllowlist: labels.map((label) => 'mail-' + label + '@example.invalid'),
+  });
   const registration = new RegistrationService({
     db: base.db,
     crypto: base.crypto,
     admission: base.gate,
     passwords,
-    policy: new RegistrationPolicy({
-      schemaVersion: 1,
-      environment: base.db.config.environment,
-      deploymentId: base.db.config.deploymentId,
-      configRevision: revision,
-      registrationEnabled: true,
-      registrationAllowlist: labels.map((label) => 'mail-' + label + '@example.invalid'),
-    }),
+    policy: registrationPolicy,
   });
   const services: AccountMailService[] = [],
     replicas: Database[] = [];
@@ -120,8 +130,10 @@ export async function mailFixture(labels: readonly string[]) {
     workerDb: db,
     workerCrypto: crypto,
     policy,
+    registrationPolicy,
+    passwords,
     environment,
-    async create(label: string) {
+    async create(label: string, password = 'A synthetic mail candidate phrase 5907!') {
       if (!labels.includes(label)) throw new Error('Unassigned synthetic mail identity');
       const start = await base.gate.begin(
         ClientNetwork.fromSocketAddress('198.51.100.' + sequence++),
@@ -134,12 +146,12 @@ export async function mailFixture(labels: readonly string[]) {
         throw new Error('Mail fixture classification unavailable');
       const result = await registration.request(start.ticket, {
         email: 'mail-' + label + '@example.invalid',
-        password: 'A synthetic mail candidate phrase 5907!',
+        password,
       });
       if (result.status !== 'accepted') throw new Error('Mail fixture signup unavailable');
       const delivery = (
         await base.owner.query(
-          'SELECT d.* FROM app.account_message_deliveries d JOIN app.users u ON u.id=d.user_id WHERE u.canonical_email=$1',
+          "SELECT d.* FROM app.account_message_deliveries d JOIN app.users u ON u.id=d.user_id JOIN app.auth_challenges c ON c.id=d.challenge_id WHERE u.canonical_email=$1 AND c.state='issued'",
           ['mail-' + label + '@example.invalid'],
         )
       ).rows[0];

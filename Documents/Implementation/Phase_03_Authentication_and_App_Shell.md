@@ -205,9 +205,9 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 
 ### P03-S01-T008 — Verify registration/proof/mail-intent gate
 
-- [ ] **P03-S01-T008** — Verify registration/proof/mail-intent gate.
+- [x] **P03-S01-T008** — Verify registration/proof/mail-intent gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T007; P01-S03-T003, P01-S03-T004.  
 **Read:** D28 §§9–10; D19 §21.  
 **Expected files:** Evidence/P03 registration gate and affected fixes.
@@ -217,6 +217,10 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 **Acceptance:** Required deterministic account transitions pass; no mock receipt is represented as real mail delivery; live Q-002 remains visible.
 
 **Verification/evidence:** Execute targeted unit/API-foundation/PG/worker checks and secret audit; record actual test IDs and unresolved external-resource gates. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T008_Registration_Gate.md)
 
 ## 5. Sprint P03-S02 — Sessions, transports and owner coordination
 
@@ -578,7 +582,7 @@ Use actual P01 command interfaces and package selectors after source inspection:
 |---|---|---|---|
 | Reconciled session cap and lock order | P03-S01-T001 | Specification/decision review | PASS |
 | Auth constraints/migrations and crypto policy | P03-S01-T002–T003 | Run-owned PostgreSQL and synthetic keys | PASS |
-| Registration/proof/mail intent | P03-S01-T008 | Real PostgreSQL, fake SMTP | NOT RUN |
+| Registration/proof/mail intent | P03-S01-T008 | Real PostgreSQL, fake SMTP | PASS — S01 deterministic scope; actual mail remains Q-002 |
 | Session/transport/rotation/isolation | P03-S02-T008 | Real API/PG, built browser, native controller harness | NOT RUN |
 | Recovery/grants/revocation/deletion | P03-S03-T008 | Real PG/worker and controlled fault points | NOT RUN |
 | Accessible private web shell | P03-S04-T001–T002 | Built SPA, isolated API and available browser matrix | NOT RUN |
@@ -650,3 +654,6 @@ Current acceptance (2026-10-25): P03-S01-T005 DONE — Implement restricted sign
 Current acceptance (2026-10-25): P03-S01-T006 DONE — Implement resend, atomic proof consumption and narrow receipts. [Primary evidence](Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md) owns exact checks and limits. Commit before P03-S01-T007; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-25): P03-S01-T007 DONE — Implement durable bounded account-mail delivery. [Primary evidence](Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md) owns exact checks and limits. Commit before P03-S01-T008; no additional native/live/manual/operational qualification is implied.
+
+
+Current acceptance (2026-10-25): P03-S01-T008 DONE — Verify registration/proof/mail-intent gate. [Primary evidence](Evidence/P03/P03-S01-T008_Registration_Gate.md) owns exact checks and limits. Commit before P03-S02-T001; no additional native/live/manual/operational qualification is implied.

@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S01-T007 passed, task commit pending; P03-S01-T008 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 7/30; overall 47/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent ed8e80c5acdf4473460b3b3dabc059be3977e79d; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S01-T008 passed, task commit pending; P03-S02-T001 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 8/30; overall 48/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 943d52efa531acacac9c8434cfb4bbbd74745267; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 7/30 accepted; overall47/423. P03-S01-T007 — Implement durable bounded account-mail delivery passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
+Current: P03 8/30 accepted; overall48/423. P03-S01-T008 — Verify registration/proof/mail-intent gate passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -96,6 +96,6 @@ Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; tw
 
 ## Current website-first execution — 2026-10-25
 
-P03-S01-T007 DONE; reviewed parented8e80c5acdf4473460b3b3dabc059be3977e79d, task commit pending. P03 7/30, overall47/423. [Primary evidence](Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S01-T008 DONE; reviewed parent943d52efa531acacac9c8434cfb4bbbd74745267, task commit pending. P03 8/30, overall48/423. [Primary evidence](Evidence/P03/P03-S01-T008_Registration_Gate.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Next after commit: P03-S01-T008 — Verify registration/proof/mail-intent gate. Read D28 §§9–10; D19 §21. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Next after commit: P03-S02-T001 — Implement validated session issuance and private authorization. Read D19 §§9–10; D25 §§6/20; D26 §3. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

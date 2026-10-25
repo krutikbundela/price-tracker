@@ -338,7 +338,7 @@ Document 23/24 must settle concrete browser/tab and native device behavior. Brow
 
 ## 21. Required boundary examples and acceptance evidence
 
-All examples are expected behavior, **NOT RUN** against an application.
+These rows specify expected behavior, not a blanket verification claim. Executed S01 primitive scope is recorded in the [registration/proof/mail gate](Implementation/Evidence/P03/P03-S01-T008_Registration_Gate.md). Session/transport/recovery/deletion/client/live examples retain their owning task checks; synthetic mail does not prove mailbox receipt.
 
 | Case | Expected result |
 |---|---|

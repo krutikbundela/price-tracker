@@ -4,7 +4,7 @@
 > Document version: 1.1.0
 > Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Status: P00 positive checks BLOCKED; P02 Android component runtime pending
-> Accepted tasks: 47/423; P01 DONE; P02 4/22, P03 7/30 (see PROGRESS for current execution)
+> Accepted tasks: 48/423; P01 DONE; P02 4/22, P03 8/30 (see PROGRESS for current execution)
 > Live/device/deployment/recovery verification: NOT RUN
 
 ## 1. Purpose and authority
@@ -116,7 +116,7 @@ Each record inherits the state, date, owner, initial evidence and partial-result
 
 ### Q-002 — Existing authentication-mail route and full lifecycle
 
-**Known / unverified:** Restricted allowlisted registration, email proof and password/recovery/session policy are selected. A viable existing no-additional-cost route and actual verification/recovery receipt have not been established; no account lifecycle has been implemented here.
+**Known / unverified:** Restricted allowlisted signup, bound provisional credentials, atomic email proof and durable isolated fake-mail foundations are implemented with local evidence. Full session/recovery/action/deletion/client lifecycle and actual verification/recovery receipt remain pending. A viable existing no-additional-cost route/host has not been established; no production account journey or mailbox receipt is claimed. See the P03 task evidence and current PROGRESS rather than this originally planning-only note for executed scope.
 
 **Affected tasks/phases:** P00-S01-T004; P00-S03-T004; P03; P11; P12; P13-S03-T002.  
 **Settled baseline references:** DEC-006/007; original owning specifications in §4 remain authoritative.
