@@ -14,6 +14,8 @@ import {
   SessionSummary,
   WebBootstrap,
   WebSession,
+  NativeSession,
+  NativeSessionDiscovery,
 } from './auth.js';
 
 const ref = (name: string) => ({ $ref: '#/components/schemas/' + name });
@@ -45,6 +47,38 @@ export const openapi = {
   info: { title: 'Price Tracker — foundation schemas', version: '0.1.0' },
   servers: [{ url: '/api/v1' }],
   paths: {
+    '/auth/native/login': {
+      post: {
+        operationId: 'loginNative',
+        requestBody: body('LoginInput'),
+        parameters: [header('X-PT-Client', { type: 'string', const: 'native' })],
+        description:
+          'Explicit native public transport only; no browser metadata, app auth cookies or prior bearer. No automatic password replay.',
+        responses: {
+          '200': json('NativeSession'),
+          '400': failure,
+          '401': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    '/auth/native/session': {
+      get: {
+        operationId: 'discoverNativeSession',
+        security: [{ nativeAccess: [] }],
+        parameters: [header('X-PT-Client', { type: 'string', const: 'native' })],
+        description:
+          'Native access only; account-scope discovery exception. No credentials are returned in the discovery DTO.',
+        responses: {
+          '200': json('NativeSessionDiscovery'),
+          '400': failure,
+          '401': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
     '/auth/web/bootstrap': {
       get: {
         operationId: 'bootstrapWeb',
@@ -97,6 +131,7 @@ export const openapi = {
     },
   },
   components: {
+    securitySchemes: { nativeAccess: { type: 'http', scheme: 'bearer', bearerFormat: 'opaque' } },
     schemas: Object.fromEntries(
       Object.entries({
         Id,
@@ -120,6 +155,8 @@ export const openapi = {
         SessionSummary,
         WebBootstrap,
         WebSession,
+        NativeSession,
+        NativeSessionDiscovery,
         Acknowledgement,
         MutationReceipt,
       }).map(([name, schema]) => [

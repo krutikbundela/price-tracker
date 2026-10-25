@@ -642,7 +642,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S01-T008 | DONE | [P03-S01-T008](Implementation/Evidence/P03/P03-S01-T008_Registration_Gate.md) |
 | P03-S02-T001 | DONE | [P03-S02-T001](Implementation/Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md) |
 | P03-S02-T002 | DONE | [P03-S02-T002](Implementation/Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md) |
-| P03-S02-T003 | NOT STARTED | NOT RUN |
+| P03-S02-T003 | DONE | [P03-S02-T003](Implementation/Evidence/P03/P03-S02-T003_Native_Transport_Separation.md) |
 | P03-S02-T004 | NOT STARTED | NOT RUN |
 | P03-S02-T005 | NOT STARTED | NOT RUN |
 | P03-S02-T006 | NOT STARTED | NOT RUN |
@@ -682,6 +682,8 @@ P03-S01-T008 contributes verify registration/proof/mail-intent gate through [pri
 P03-S02-T001 contributes implement validated session issuance and private authorization through [primary evidence](Implementation/Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 P03-S02-T002 contributes implement browser bootstrap, cookies and operation fencing through [primary evidence](Implementation/Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S02-T003 contributes implement native issuance and strict transport separation through [primary evidence](Implementation/Evidence/P03/P03-S02-T003_Native_Transport_Separation.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 

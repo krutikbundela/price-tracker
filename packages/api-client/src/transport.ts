@@ -25,6 +25,7 @@ export interface Request<T> {
   body?: unknown;
   decoder: Decoder<T>;
   signal?: AbortSignal;
+  expectedStatus?: 200 | 201 | 202 | 204;
 }
 const permittedHeaders = new Set([
   'authorization',
@@ -70,6 +71,8 @@ export function createClient(options: {
         abort: () => void = () => undefined;
       try {
         if (
+          (input.expectedStatus !== undefined &&
+            ![200, 201, 202, 204].includes(input.expectedStatus)) ||
           !['GET', 'POST', 'PATCH', 'PUT', 'DELETE'].includes(input.method) ||
           !/^\/[a-zA-Z0-9/_~.-]*$/.test(input.path) ||
           input.path.includes('//') ||
@@ -138,6 +141,13 @@ export function createClient(options: {
           );
           if (response.redirected) return { kind: 'protocol', uncertain: mutation };
           const raw = new Uint8Array(await response.arrayBuffer());
+          if (
+            response.status >= 200 &&
+            response.status < 300 &&
+            input.expectedStatus !== undefined &&
+            response.status !== input.expectedStatus
+          )
+            return { kind: 'protocol', uncertain: mutation };
           if (response.status === 204)
             return raw.length === 0 ? { kind: 'empty' } : { kind: 'protocol', uncertain: mutation };
           const media = response.headers.get('content-type');

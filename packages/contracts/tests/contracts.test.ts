@@ -70,6 +70,8 @@ describe('D25/D26 portable foundation', () => {
     expect(page(z.string()).safeParse({ items: [], cutoff: meta.serverTime }).success).toBe(false);
     expect(openapi.openapi).toBe('3.1.1');
     expect(Object.keys(openapi.paths)).toEqual([
+      '/auth/native/login',
+      '/auth/native/session',
       '/auth/web/bootstrap',
       '/auth/web/login',
       '/auth/web/logout',

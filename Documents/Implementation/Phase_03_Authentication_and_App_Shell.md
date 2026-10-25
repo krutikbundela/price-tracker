@@ -264,9 +264,9 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 
 ### P03-S02-T003 — Implement native issuance and strict transport separation
 
-- [ ] **P03-S02-T003** — Implement native issuance and strict transport separation.
+- [x] **P03-S02-T003** — Implement native issuance and strict transport separation.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T001.  
 **Read:** D19 §12; D24 §§7–10; D26 §§3–4.  
 **Expected files:** API native adapters; typed api-client native auth operations.
@@ -276,6 +276,10 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 **Acceptance:** Marker alone grants no identity; renewal secret cannot access private routes; browser secrets never cross into native response/storage; ambiguous presentation is rejected before resource effects.
 
 **Verification/evidence:** Raw-wire API/schema tests with cookie+bearer, browser metadata, swapped token purposes/transports and scope-discovery exception; device transport behavior remains P11 acceptance. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T003_Native_Transport_Separation.md)
 
 ### P03-S02-T004 — Implement atomic rotation, settling and encrypted replay
 
@@ -670,3 +674,5 @@ Current acceptance (2026-10-25): P03-S01-T008 DONE — Verify registration/proof
 Current acceptance (2026-10-25): P03-S02-T001 DONE — Implement validated session issuance and private authorization. [Primary evidence](Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md) owns exact checks and limits. Commit before P03-S02-T002; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-25): P03-S02-T002 DONE — Implement browser bootstrap, cookies and operation fencing. [Primary evidence](Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md) owns exact checks and limits. Commit before P03-S02-T003; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-25): P03-S02-T003 DONE — Implement native issuance and strict transport separation. [Primary evidence](Evidence/P03/P03-S02-T003_Native_Transport_Separation.md) owns exact checks and limits. Commit before P03-S02-T004; no additional native/live/manual/operational qualification is implied.

@@ -16,3 +16,15 @@ The synthetic entry `/__owned_auth_harness` exists only in test composition and 
 Bootstrap uses memory-only CSRF and separate anonymous versus coordination cookies. Login consumes the anonymous proof inside session issuance; stale context/hash completion cannot issue. Logout fences pending login even without valid access. Web responses explicitly serialize their safe DTOs; generic service-response serialization refuses. Future ordinary private unsafe routes must use the family-only CSRF authorization port and revalidate lifecycle/revision again at their own effect commit. Anonymous CSRF cannot authorize private mutations.
 
 Real-browser version coverage, Safari/VoiceOver, Narrator, phone transport and complete website journeys retain their owning gates. Chromium engine evidence does not substitute for those checks. Existing-host HTTPS, actual verification/recovery mailbox receipt and deployment remain unavailable prerequisites. The user explicitly deferred manual accessibility and Android runtime review; no emulator is needed for these protocol checks.
+
+## Shared API native boundary
+
+P03-S02-T003 additionally supplies explicit NativeAuthService composition for POST `/api/v1/auth/native/login` and GET `/api/v1/auth/native/session`. The default process omits these dependencies too. Native public login requires the literal marker and no prior bearer. Access discovery requires its actual access credential; it cannot use renewal/web credentials, an owner header, browser metadata or app cookies as authority. Native login returns only its documented native credential DTO; discovery returns no secrets and neither emits browser cookies.
+
+The injected `createNativeAuthClient` uses credentials omit, redirect error, fixed HTTPS configuration, exact200 success and strict DTO decoding. It stores no token or response, adds no automatic password retry and preserves uncertain submissions. Discovery omits the account header only because its exact contract establishes the actual owner. Ordinary private routes retain their mismatch header and ownership checks. Controller/SecureStore/renewal and real native request behavior remain separate tasks.
+
+```powershell
+./scripts/pnpm.ps1 exec vitest run --config vitest.integration.config.ts packages/server/tests/native-auth.integration.test.ts packages/server/tests/browser-auth.integration.test.ts --reporter verbose
+```
+
+Both adapter families share pre-parse durable ingress and safe protocol errors; unknown query fields, unsupported body media and implicit auth HEAD aliases are refused. These harness checks use synthetic accounts, actual PostgreSQL and owned TLS wire requests; an injected client-to-API bridge is recorded as such. None is an emulator, physical phone, keychain test or distribution acceptance.

@@ -6,3 +6,4 @@ export {
   type Request,
   type Result,
 } from './transport.js';
+export { createNativeAuthClient } from './native-auth.js';

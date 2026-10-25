@@ -1,0 +1,46 @@
+import {
+  LoginInput,
+  NativeSession,
+  NativeSessionDiscovery,
+  Secret,
+} from '@price-tracker/contracts';
+import { createClient, type FetchTransport, type Result } from './transport.js';
+export function createNativeAuthClient(options: {
+  fetch: FetchTransport;
+  base: string;
+  timeoutMs?: number;
+}) {
+  if (options.base === '/api/v1') throw new Error('Native fixed HTTPS API base required');
+  const client = (headers: Readonly<Record<string, string>>) =>
+    createClient({ ...options, credentials: 'omit', headers: async () => headers });
+  // Validate configuration now; no credentials, timers, connection or request.
+  client({ 'X-PT-Client': 'native' });
+  return {
+    async login(input: LoginInput, signal?: AbortSignal): Promise<Result<NativeSession>> {
+      const parsed = LoginInput.safeParse(input);
+      if (!parsed.success) return { kind: 'protocol', uncertain: false };
+      return client({ 'X-PT-Client': 'native' }).request({
+        method: 'POST',
+        path: '/auth/native/login',
+        body: parsed.data,
+        decoder: NativeSession,
+        expectedStatus: 200,
+        ...(signal ? { signal } : {}),
+      });
+    },
+    async discover(
+      accessSecret: string,
+      signal?: AbortSignal,
+    ): Promise<Result<NativeSessionDiscovery>> {
+      const parsed = Secret.safeParse(accessSecret);
+      if (!parsed.success) return { kind: 'protocol', uncertain: false };
+      return client({ 'X-PT-Client': 'native', Authorization: 'Bearer ' + parsed.data }).request({
+        method: 'GET',
+        path: '/auth/native/session',
+        decoder: NativeSessionDiscovery,
+        expectedStatus: 200,
+        ...(signal ? { signal } : {}),
+      });
+    },
+  };
+}

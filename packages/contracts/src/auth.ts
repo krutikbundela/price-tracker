@@ -94,3 +94,34 @@ export type User = z.infer<typeof User>;
 export type SessionSummary = z.infer<typeof SessionSummary>;
 export type WebBootstrap = z.infer<typeof WebBootstrap>;
 export type WebSession = z.infer<typeof WebSession>;
+export const NativeSessionDiscovery = z
+  .strictObject({
+    user: User,
+    session: SessionSummary,
+    accessExpiresAt: Instant,
+    rotationVersion: Revision,
+  })
+  .refine(
+    (value) =>
+      value.session.transport === 'native' &&
+      value.session.state === 'active' &&
+      value.session.current,
+  );
+export const NativeSession = z
+  .strictObject({
+    user: User,
+    session: SessionSummary,
+    accessSecret: Secret,
+    renewalSecret: Secret,
+    accessExpiresAt: Instant,
+    rotationVersion: Revision,
+  })
+  .refine(
+    (value) =>
+      value.session.transport === 'native' &&
+      value.session.state === 'active' &&
+      value.session.current &&
+      value.accessSecret !== value.renewalSecret,
+  );
+export type NativeSessionDiscovery = z.infer<typeof NativeSessionDiscovery>;
+export type NativeSession = z.infer<typeof NativeSession>;

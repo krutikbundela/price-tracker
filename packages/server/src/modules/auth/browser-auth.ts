@@ -6,7 +6,6 @@ import {
   WebLogoutInput,
   User,
   SessionSummary,
-  type Failure,
 } from '@price-tracker/contracts';
 import { Database, type Transaction } from '../../database/connection.js';
 import { AuthCrypto } from './crypto.js';
@@ -18,15 +17,8 @@ import { newOpaqueSecret } from './random.js';
 import { WebPolicy, webHeaders, webCookie, clearWebCookie, type WebCookies } from './web-policy.js';
 import type { AuthHeaders } from './session-transport.js';
 
-export class BrowserAuthError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: Failure['error']['code'],
-    readonly retryAfterSeconds: number | null = null,
-  ) {
-    super(code);
-  }
-}
+import { AuthServiceError as BrowserAuthError } from './auth-error.js';
+export { AuthServiceError as BrowserAuthError } from './auth-error.js';
 interface Context {
   id: string;
   operation_revision: string;

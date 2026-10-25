@@ -10,12 +10,13 @@ import {
   PasswordService,
   PasswordBlocklist,
   TrustedProxyPolicy,
+  NativeAuthService,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
 import { buildApp } from '../../apps/api/src/build-app.js';
 
-export async function browserAuthFixture() {
+export async function browserAuthFixture(options: { native?: boolean } = {}) {
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
   const server: Server = createServer((req, res) =>
@@ -64,11 +65,15 @@ export async function browserAuthFixture() {
           },
         },
       }),
-      browser = new BrowserAuthService(base.db, base.crypto, base.gate, sessions);
+      browser = new BrowserAuthService(base.db, base.crypto, base.gate, sessions),
+      native = new NativeAuthService(base.db, base.crypto, base.gate, sessions);
     instance = buildApp({
       clock: () => new Date(),
       ready: async () => false,
       webAuth: { browser, admission: base.gate, proxies: new TrustedProxyPolicy([]) },
+      ...(options.native
+        ? { nativeAuth: { native, admission: base.gate, proxies: new TrustedProxyPolicy([]) } }
+        : {}),
     });
     // Harness-only same-origin entry; absent from every production composition.
     instance.app.get('/__owned_auth_harness', async (_req, reply) =>
@@ -153,6 +158,7 @@ export async function browserAuthFixture() {
       app: built.app,
       sessions,
       browser,
+      native,
       phrase,
       account,
       hookAfterVerification(hook: () => Promise<void>) {

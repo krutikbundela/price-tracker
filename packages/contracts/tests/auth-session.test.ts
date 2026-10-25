@@ -1,5 +1,12 @@
 import { test, expect } from 'vitest';
-import { LoginInput, WebLoginInput, WebBootstrap, WebSession } from '../src/auth.js';
+import {
+  LoginInput,
+  WebLoginInput,
+  WebBootstrap,
+  WebSession,
+  NativeSession,
+  NativeSessionDiscovery,
+} from '../src/auth.js';
 // Public, nonoperational zero-key scalar fixture; never a credential or account.
 const secret = 'A'.repeat(43),
   id = '123e4567-e89b-42d3-a456-426614174000',
@@ -90,4 +97,19 @@ test('login carries no owner and web login requires the exact context revision',
       clientLabel: '😀'.repeat(81),
     }).success,
   ).toBe(false);
+});
+test('native session and discovery are separate closed DTOs and cannot accept web transport', () => {
+  const native = {
+      user: session.user,
+      session: { ...session.session, transport: 'native' },
+      accessExpiresAt: instant,
+      rotationVersion: '1',
+    },
+    credentials = { ...native, accessSecret: secret, renewalSecret: 'C'.repeat(42) + 'A' };
+  expect(NativeSessionDiscovery.safeParse(native).success).toBe(true);
+  expect(NativeSession.safeParse(credentials).success).toBe(true);
+  expect(NativeSessionDiscovery.safeParse(credentials).success).toBe(false);
+  expect(NativeSession.safeParse({ ...credentials, renewalSecret: secret }).success).toBe(false);
+  expect(NativeSession.safeParse({ ...credentials, session: session.session }).success).toBe(false);
+  expect(NativeSession.safeParse({ ...credentials, csrfToken: secret }).success).toBe(false);
 });

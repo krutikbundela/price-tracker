@@ -69,6 +69,8 @@ export {
   type CredentialCheckResult,
 } from './modules/auth/credential-check.js';
 export { Database, type Transaction } from './database/connection.js';
+export { AuthServiceError } from './modules/auth/auth-error.js';
+export { NativeAuthService, nativePresentation } from './modules/auth/native-auth.js';
 export {
   BrowserAuthService,
   BrowserAuthError,

@@ -4,6 +4,7 @@ import { Failure, parseJson } from '@price-tracker/contracts';
 import type { Clock } from '@price-tracker/server';
 import { ProtocolError } from './protocol-error.js';
 import { registerWebAuth, type WebAuthDependencies } from './plugins/web-auth.js';
+import { registerNativeAuth, type NativeAuthDependencies } from './plugins/native-auth.js';
 
 function query(text: string): Record<string, string> {
   const result: Record<string, string> = Object.create(null) as Record<string, string>;
@@ -44,6 +45,7 @@ export function buildApp(dependencies: {
   clock: Clock;
   ready: () => Promise<boolean>;
   webAuth?: Omit<WebAuthDependencies, 'clock'>;
+  nativeAuth?: Omit<NativeAuthDependencies, 'clock'>;
 }) {
   let draining = false;
   const app = Fastify({
@@ -67,6 +69,8 @@ export function buildApp(dependencies: {
   });
   if (dependencies.webAuth)
     registerWebAuth(app, { ...dependencies.webAuth, clock: dependencies.clock });
+  if (dependencies.nativeAuth)
+    registerNativeAuth(app, { ...dependencies.nativeAuth, clock: dependencies.clock });
   app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_request, body, done) => {
     try {

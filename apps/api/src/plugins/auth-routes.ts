@@ -1,0 +1,96 @@
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import {
+  AuthServiceError,
+  WebBoundaryError,
+  type AbuseAdmission,
+  type TrustedProxyPolicy,
+  type RequestAdmission,
+} from '@price-tracker/server';
+import { requestClientNetwork } from './client-address.js';
+import { ProtocolError } from '../protocol-error.js';
+export interface AuthRouteDependencies {
+  admission: AbuseAdmission;
+  proxies: TrustedProxyPolicy;
+  clock: () => Date;
+}
+export function authRoutes(
+  app: FastifyInstance,
+  dependencies: AuthRouteDependencies,
+  paths: readonly string[],
+) {
+  const tickets = new WeakMap<FastifyRequest, RequestAdmission>(),
+    routes = new Set(paths);
+  const owns = (request: FastifyRequest) => routes.has(request.url.split('?')[0] ?? '');
+  app.addHook('onRequest', async (request) => {
+    if (!owns(request)) return;
+    let network;
+    try {
+      network = requestClientNetwork(request, dependencies.proxies);
+    } catch {
+      throw new ProtocolError(400, 'INVALID_REQUEST');
+    }
+    const result = await dependencies.admission.begin(network);
+    if (result.status !== 'admitted')
+      throw new ProtocolError(
+        result.status === 'limited' ? 429 : 503,
+        result.status === 'limited' ? 'RATE_LIMITED' : 'SERVICE_UNAVAILABLE',
+        result.status === 'limited' ? result.retryAfterSeconds : null,
+      );
+    const classified = await dependencies.admission.classify(result.ticket, {
+      accountId: null,
+      sessionId: null,
+    });
+    if (classified.status !== 'admitted')
+      throw new ProtocolError(
+        classified.status === 'limited' ? 429 : 503,
+        classified.status === 'limited' ? 'RATE_LIMITED' : 'SERVICE_UNAVAILABLE',
+        classified.status === 'limited' ? classified.retryAfterSeconds : null,
+      );
+    tickets.set(request, result.ticket);
+    if (
+      request.method === 'POST' &&
+      !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers['content-type'] ?? '')
+    )
+      throw new ProtocolError(415, 'UNSUPPORTED_MEDIA_TYPE');
+  });
+  app.addHook('preValidation', async (request) => {
+    if (owns(request) && Object.keys(request.query ?? {}).length > 0)
+      throw new ProtocolError(400, 'INVALID_REQUEST');
+    if (
+      owns(request) &&
+      request.method === 'GET' &&
+      (request.body !== undefined ||
+        Number(request.headers['content-length'] ?? 0) > 0 ||
+        request.headers['transfer-encoding'] !== undefined)
+    )
+      throw new ProtocolError(400, 'INVALID_REQUEST');
+  });
+  return {
+    ticket(request: FastifyRequest): RequestAdmission {
+      const value = tickets.get(request);
+      tickets.delete(request);
+      if (!value) throw new ProtocolError(503, 'SERVICE_UNAVAILABLE');
+      return value;
+    },
+    meta(request: FastifyRequest) {
+      return {
+        requestId: request.id,
+        serverTime: dependencies.clock().toISOString(),
+        apiVersion: 'v1' as const,
+        replayed: false,
+      };
+    },
+    async guarded<T>(reply: FastifyReply, run: () => Promise<T>): Promise<T> {
+      try {
+        return await run();
+      } catch (error) {
+        if (error instanceof AuthServiceError || error instanceof WebBoundaryError) {
+          const retry = error instanceof AuthServiceError ? error.retryAfterSeconds : null;
+          if (retry !== null) reply.header('Retry-After', String(retry));
+          throw new ProtocolError(error.status, error.code, retry);
+        }
+        throw new ProtocolError(503, 'SERVICE_UNAVAILABLE');
+      }
+    },
+  };
+}

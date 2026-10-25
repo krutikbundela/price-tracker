@@ -13,3 +13,4 @@ export {
   WebBootstrap,
   WebSession,
 } from './auth.js';
+export { NativeSession, NativeSessionDiscovery } from './auth.js';
