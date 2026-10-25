@@ -2,9 +2,9 @@
 
 > Project: Personal Price Tracker — working title
 > Document version: 1.1.0
-> Snapshot date: 2026-10-10 (Asia/Calcutta)
+> Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Status: P00 positive checks BLOCKED; P02 Android component runtime pending
-> Accepted tasks: 40/423; P01 DONE; P02 4/22 accepted (see PROGRESS for current execution)
+> Accepted tasks: 44/423; P01 DONE; P02 4/22, P03 4/30 (see PROGRESS for current execution)
 > Live/device/deployment/recovery verification: NOT RUN
 
 ## 1. Purpose and authority
@@ -313,3 +313,5 @@ BLK-007 still blocks native runtime acceptance; approved web scopes can proceed 
 
 
 2026-10-24 implementation update: reusable P02 web foundations are locally integrated through 8b328da77105acfe2c3c26994c64eb01017912d0. [Updated browser coverage](Evidence/P02/P02-S03-T006_Browser_Coverage.md) records Chromium156.0.8078.4, Chrome155.0.8059.86, Edge155.0.4283.62 and WebKit27.2 within their actual synthetic scope. Full version/device/browser/manual qualification remains open; Firefox launch was not retried without a changed condition. Narrator and Android runtime remain deferred. BLK-002–007 and all live/operational prerequisites remain open. Continue the assigned P03 baseline; no unrelated native gate blocks isolated backend implementation.
+
+2026-10-25 implementation update: P03 primitive abuse-admission checks pass; they do not close any resource/live/browser/native blocker. Narrator/manual review remains deferred by the user, as does Android runtime. Continue ready website/backend work; [task evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md) and PROGRESS distinguish accepted primitives from complete authentication or delivery.

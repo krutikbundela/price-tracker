@@ -29,6 +29,23 @@ export {
 } from './modules/auth/crypto.js';
 export { loadAuthPrimitives } from './modules/auth/material.js';
 export { newOpaqueSecret, newEmailCode } from './modules/auth/random.js';
+export {
+  ClientNetwork,
+  TrustedProxyPolicy,
+  ClientAddressError,
+} from './modules/auth/client-network.js';
+export {
+  AbuseAdmission,
+  type AdmissionOutcome,
+  type RequestAdmission,
+  type RequestAdmissionOutcome,
+  type AuthAdmissionTelemetry,
+} from './modules/auth/abuse.js';
+export {
+  CredentialCheck,
+  type CredentialCandidate,
+  type CredentialCheckResult,
+} from './modules/auth/credential-check.js';
 export { Database, type Transaction } from './database/connection.js';
 export { migrate } from './database/migrations/migrate.js';
 export { Queue, queueSchemaVersion } from './jobs/queue.js';

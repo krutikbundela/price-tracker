@@ -17,6 +17,8 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
     app.auth_attempt_buckets,app.auth_bucket_aliases,app.auth_attempt_events,
     app.account_message_deliveries,app.account_message_attempts,
     app.api_idempotency_records,app.deletion_requests TO ${api}`);
+  // Only exact duplicate admitted-event facts are removed by the locked alias merge.
+  await client.query(`GRANT DELETE ON app.auth_attempt_events TO ${api}`);
   await client.query(
     `GRANT SELECT ON app.crypto_key_versions,app.key_rotation_controls TO ${api},${worker}`,
   );

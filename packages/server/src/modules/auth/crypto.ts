@@ -160,6 +160,13 @@ export class AuthCrypto {
   #reference(aad: Buffer): string {
     return 'aad-v1:' + createHash('sha256').update(aad).digest('hex');
   }
+  fingerprints(
+    purpose: CryptoPurpose,
+    binding: import('./keyring.js').DigestBinding,
+    input: string,
+  ): readonly { keyId: string; digest: Buffer }[] {
+    return this.ring.digest(purpose, binding, input);
+  }
   async prepare(input: EncryptionBinding, body: unknown): Promise<PreparedEncryption> {
     assertOutsideTransaction();
     let plaintext: Buffer | undefined;

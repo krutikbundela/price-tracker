@@ -127,9 +127,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T004 — Implement durable abuse admission and enumeration safeguards
 
-- [ ] **P03-S01-T004** — Implement durable abuse admission and enumeration safeguards.
+- [x] **P03-S01-T004** — Implement durable abuse admission and enumeration safeguards.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T003.  
 **Read:** D19 §8; D20 proxy/address/rotation policy; D25 §7; D28 AUTH-07.  
 **Expected files:** server abuse-admission service, network normalization and redacted auth telemetry.
@@ -139,6 +139,10 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** Replica concurrency cannot exceed budget; guessed recovery cannot revoke a victim; no permanent lockout, plaintext IP/email counters or process-local-only limit.
 
 **Verification/evidence:** Real-PG concurrency/restart and dual-key lookup tests; trusted/untrusted proxy cases; compare public response classes and bounded timing distributions without claiming constant network timing. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md)
 
 ### P03-S01-T005 — Implement restricted signup and bound provisional credentials
 
@@ -624,3 +628,5 @@ Current persistence acceptance (2026-10-24): P03-S01-T002 DONE; 22 auth/core tab
 
 
 Current crypto acceptance (2026-10-25): P03-S01-T003 DONE after the October24 actual checks and October25 records review. Strict static,150 unit/25 real integration tests, nonce/selection/privilege cases, packaged corpus and local hash measurement pass. DEC-033 records the profile. P03 3/30, project43/423. Commit this task before T004 durable abuse admission. Auth routes/live mail/actual-host capacity and all deferred native/browser/manual/operations qualifications remain open.
+
+Current abuse-admission acceptance (2026-10-25): P03-S01-T004 DONE; durable ordered rolling budgets, trusted-socket identities, current/previous key preservation and equivalent rejected credential paths pass isolated verification. No production auth route, actual target ingress or mail readiness is claimed. [Primary evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md). Commit before S01-T005.

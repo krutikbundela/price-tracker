@@ -416,3 +416,7 @@ Official guidance checked on **2026-10-01**. Recheck before implementation again
 | S07 | [Nodemailer SMTP transport](https://nodemailer.com/smtp) | SMTP transport and explicit TLS configuration; mail service/deliverability remain separate |
 
 Email-code verification/recovery, restricted registration, provisional password binding, lifetime/attempt defaults, encrypted rotation replay and conservative restore are project design choices. No source establishes a free production mail route, certifies this design, or substitutes for the implementation and acceptance work.
+
+## P03-S01-T004 implementation note — 2026-10-25
+
+The durable admission primitive now implements the reviewed numeric rolling ceilings. Ingress network admission, trusted account/anonymous classification and one endpoint operation are separate charged stages; all applicable budgets at each stage reserve atomically. Earlier ingress charges remain when a later stage denies. Endpoint denial adds no empty buckets or partial identity/network reservation. Issuance uses distinct registration/recovery identity windows plus the combined network cap. Random current-cost dummy verification gives wrong, absent and ineligible candidates the same awaited expensive path and rejected class; counter/key/hash failures remain unavailable. This is not account verification or session issuance. Actual routes, single-use proof attempts, concurrency admission and cleanup retain their owning tasks. [Primary evidence](Implementation/Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md).

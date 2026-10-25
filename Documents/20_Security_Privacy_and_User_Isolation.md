@@ -402,3 +402,7 @@ Official guidance checked on **2026-10-02**. Recheck against pinned dependencies
 | S08 | [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) | Sensitive-data exclusions, event safety and restricted logging |
 
 These references do not certify this application, prove retailer permission, validate egress enforcement or establish safe production key/backup handling. Required acceptance evidence remains unexecuted.
+
+## P03-S01-T004 implementation note — 2026-10-25
+
+The initial single-hop implementation accepts only explicitly injected exact proxy socket addresses (maximum16, no wildcard/CIDR); it does not infer trust from forwarded headers or bind configuration. Untrusted peers use the raw socket. Trusted peers must supply one unambiguous address; malformed/multiple forwarding values refuse. IPv4/mapped IPv6 share /32 identity and native IPv6 uses /64, with distinct HMAC purpose and policy context. Optional admission telemetry is a closed operation/result/retry record, never raw address/email, submitted proof/password, PHC, digest or driver details. Target ingress isolation/header rebuilding remain deployment qualification; API route binding is separate from this tested adapter. [Primary evidence](Implementation/Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md).

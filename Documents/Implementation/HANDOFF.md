@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S01-T003 passed, task commit pending; T004 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 3/30; overall 43/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 33b2d731f908684217230546b092af03c87d9f02; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S01-T004 passed, task commit pending; T005 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 4/30; overall 44/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 0b8308f433de420b7b51bca3ee4249f693bb9153; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 baseline/persistence/crypto primitives pass (3/30; overall43/423). Authentication services/routes remain pending. P02 web milestone is integrated while full browser/manual/native/live/operations qualification stays open.
+Current: P03 baseline, persistence, crypto/password and durable abuse-admission primitives pass (4/30; overall44/423). Production account/authentication routes remain pending. P02 web milestone is integrated while full browser/manual/native/live/operations qualification stays open.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -26,7 +26,7 @@ Portable tools/cluster/run metadata remain outside Git under `%LOCALAPPDATA%/Pri
 
 Protected role config/credentials and release-manifest revision are validated before constructing resources. Only the implemented local `test`/`p01-test` namespace can construct a database/queue; port, database/run, role and credential identity must agree. Runtime connection verification additionally requires actual PG18, cluster ID, independent database marker and privilege checks. No NODE_ENV selection or development/production fallback exists. Pools are capped at two per application role; conservative total including queue/provisioning/admin reserve is 13, below 29 ordinary slots.
 
-Application migration owner alone applies reviewed `app` history; queue_migrator owns `pgboss` schema version 45. API/worker have restricted DML and no startup migration/schema push. There are two application migrations (foundation infrastructure and exact 19-column D25 outbox), no future account/catalog tables, queue FK or production test work kind. Applied-file hash changes and wrong/cross-run cleanup refuse.
+Application migration owner alone applies reviewed `app` history; queue_migrator owns `pgboss` schema version 45. API/worker have restricted DML and no startup migration/schema push. There are four application migrations: foundation infrastructure, exact19-column outbox, P03 auth persistence and the hardened crypto-selection reader. The22 auth/core tables are implemented; no future catalog tables, queue FK or production test work kind is added. Applied-file hash changes and wrong/cross-run cleanup refuse.
 
 Outbox insertion uses the caller transaction and durable deduplication. Claims use database time, bounded SKIP LOCKED leases/generations and conditional completion. Lost publication acknowledgement remains uncertain until equivalent retained broker data reconciles it. Runtime broker migration/installation, scheduling, supervision, listeners and instance maintenance are explicitly disabled. Production worker registers no absent domain handler; inert handlers/scratch records belong only to tests.
 
@@ -101,8 +101,10 @@ Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; tw
 
 
 
+
+
 ## Current website-first execution — 2026-10-25
 
-P03-S01-T003 DONE on phase/03-authentication-and-app-shell; reviewed parent33b2d731f908684217230546b092af03c87d9f02, task commit pending. Fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08. P03 3/30, overall43/423. Actual checks October24, reviewed October25: strict static,150 unit and25 real integration tests; frozen pins, exact licensed corpus in a58-file local package, scoped PC hash measurement. DEC-033/D03/D19/D20/D25/D29 synchronized. [Evidence](Evidence/P03/P03-S01-T003_Crypto_And_Password_Policy.md). Original0000–0002 SQL and prior journal entries remain unchanged.
+P03-S01-T004 DONE on phase/03-authentication-and-app-shell; reviewed parent0b8308f433de420b7b51bca3ee4249f693bb9153, task commit pending. Fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08. P03 4/30, project44/423. Strict static/155 unit and complete real PG integration verification pass. Applied0000–0003 migration artifacts remain unchanged; no new dependency. [Primary evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md).
 
-Next after commit: P03-S01-T004 durable abuse admission. Read D19 section8, D20 section16, D25 section7/18/20 and the owning task; implement policy/network/account/session budgets and safe identity aliases under stable locks, preserving overlapping windows/current+previous HMAC lookup during rotation. Keep hashes outside SQL, protect raw addresses, and test real PG concurrency/restarts without external effects. Production auth routes, real mail, actual-server hash capacity and all deferred Narrator/native/full-browser/live/operations gates remain open. The owned PG cluster is verified stopped; protected generated test key/config files were removed only from their run namespace.
+Next after commit: P03-S01-T005 restricted signup. Read D19 sections2/4/6–7, D25 sections5/6/8, D26 section4. Preserve equal real/decoy candidate hashing, original pending lifetime and active credentials; atomically commit challenge, encrypted mail intent and outbox. Decoy flows never authenticate or emit mail. Live mail is disabled, no production code exposure/default accounts. T006 owns proof consumption/resend, T007 mail transport and T008 route/gate integration. User deferred Narrator and Android runtime; do not retry them or unrelated Firefox launch without a changed condition.
