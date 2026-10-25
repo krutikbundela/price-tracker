@@ -27,7 +27,10 @@ const basePurposes: CryptoPurpose[] = [
   'abuse_account',
   'abuse_session',
 ];
-export async function abuseFixture(additionalPurposes: readonly CryptoPurpose[] = []) {
+export async function abuseFixture(
+  additionalPurposes: readonly CryptoPurpose[] = [],
+  options: { apiOrigin?: string } = {},
+) {
   const purposes = [...basePurposes, ...additionalPurposes];
   if (new Set(purposes).size !== purposes.length) throw new Error('Duplicate fixture key purpose');
   const run = await provisionRun(),
@@ -64,6 +67,7 @@ export async function abuseFixture(additionalPurposes: readonly CryptoPurpose[] 
   };
   let config = DeploymentConfig.parse({
     ...api.config,
+    api: { ...api.config.api, ...(options.apiOrigin ? { origin: options.apiOrigin } : {}) },
     configRevision: revision,
     releaseId: 'p03-budget-2',
     releaseManifestFile: releaseFile,

@@ -4,3 +4,12 @@ export { parseJson } from './json.js';
 export { parseInrDraft, formatInrMinor } from './money.js';
 export type { InrDraftResult } from './money.js';
 export { SignupInput, Flow, ResendInput, VerifyEmailInput, ProofStatusInput } from './auth.js';
+export {
+  LoginInput,
+  WebLoginInput,
+  WebLogoutInput,
+  User,
+  SessionSummary,
+  WebBootstrap,
+  WebSession,
+} from './auth.js';

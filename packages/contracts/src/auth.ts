@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Secret, Instant } from './scalars.js';
+import { Secret, Instant, Id, Revision, text } from './scalars.js';
 
 // Bounded raw input shape. Server identity/NFC/blocklist policy is additionally
 // required; parsing this DTO does not establish credential validity or eligibility.
@@ -30,3 +30,67 @@ export const VerifyEmailInput = z.strictObject({
 export const ProofStatusInput = z.strictObject({ flowHandle: Secret, receiptKey: Secret });
 export type VerifyEmailInput = z.infer<typeof VerifyEmailInput>;
 export type ProofStatusInput = z.infer<typeof ProofStatusInput>;
+export const LoginInput = z.strictObject({
+  email: z.string().min(1).max(1024),
+  password: z.string().min(1).max(2048),
+  clientLabel: text(80).optional(),
+});
+export const WebLoginInput = LoginInput.extend({ expectedContextRevision: Revision });
+export const WebLogoutInput = z.strictObject({ expectedContextRevision: Revision });
+export const User = z.strictObject({
+  id: Id,
+  revision: Revision,
+  email: z.string().min(1).max(254),
+  emailVerified: z.literal(true),
+  displayName: text(80).nullable(),
+  status: z.literal('active'),
+  createdAt: Instant,
+});
+export const SessionSummary = z.strictObject({
+  id: Id,
+  revision: Revision,
+  transport: z.enum(['web', 'native']),
+  state: z.enum(['active', 'revoked', 'expired']),
+  clientLabel: text(80).nullable(),
+  issuedAt: Instant,
+  lastUsedAt: Instant,
+  absoluteExpiresAt: Instant,
+  idleExpiresAt: Instant,
+  current: z.boolean(),
+  revokedAt: Instant.nullable(),
+});
+export const WebBootstrap = z
+  .strictObject({
+    mode: z.enum(['anonymous', 'signed_in']),
+    csrfToken: Secret,
+    csrfExpiresAt: Instant,
+    contextRevision: Revision,
+    accountId: Id.nullable(),
+    sessionId: Id.nullable(),
+    accessExpiresAt: Instant.nullable(),
+  })
+  .refine((v) =>
+    v.mode === 'signed_in'
+      ? v.accountId !== null && v.sessionId !== null && v.accessExpiresAt !== null
+      : v.accountId === null && v.sessionId === null && v.accessExpiresAt === null,
+  );
+export const WebSession = z
+  .strictObject({
+    user: User,
+    session: SessionSummary,
+    accessExpiresAt: Instant,
+    rotationVersion: Revision,
+    csrfToken: Secret,
+    csrfExpiresAt: Instant,
+    contextRevision: Revision,
+  })
+  .refine(
+    (v) => v.session.transport === 'web' && v.session.state === 'active' && v.session.current,
+  );
+export type LoginInput = z.infer<typeof LoginInput>;
+export type WebLoginInput = z.infer<typeof WebLoginInput>;
+export type WebLogoutInput = z.infer<typeof WebLogoutInput>;
+export type User = z.infer<typeof User>;
+export type SessionSummary = z.infer<typeof SessionSummary>;
+export type WebBootstrap = z.infer<typeof WebBootstrap>;
+export type WebSession = z.infer<typeof WebSession>;

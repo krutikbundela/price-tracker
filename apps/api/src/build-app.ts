@@ -2,15 +2,9 @@ import Fastify from 'fastify';
 import { randomUUID } from 'node:crypto';
 import { Failure, parseJson } from '@price-tracker/contracts';
 import type { Clock } from '@price-tracker/server';
+import { ProtocolError } from './protocol-error.js';
+import { registerWebAuth, type WebAuthDependencies } from './plugins/web-auth.js';
 
-class ProtocolError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: Failure['error']['code'],
-  ) {
-    super(code);
-  }
-}
 function query(text: string): Record<string, string> {
   const result: Record<string, string> = Object.create(null) as Record<string, string>;
   for (const part of text ? text.split('&') : []) {
@@ -46,7 +40,11 @@ function acceptsJson(header: string | undefined): boolean {
   }
   return false;
 }
-export function buildApp(dependencies: { clock: Clock; ready: () => Promise<boolean> }) {
+export function buildApp(dependencies: {
+  clock: Clock;
+  ready: () => Promise<boolean>;
+  webAuth?: Omit<WebAuthDependencies, 'clock'>;
+}) {
   let draining = false;
   const app = Fastify({
     logger: false,
@@ -67,6 +65,8 @@ export function buildApp(dependencies: { clock: Clock; ready: () => Promise<bool
     },
     trustProxy: false,
   });
+  if (dependencies.webAuth)
+    registerWebAuth(app, { ...dependencies.webAuth, clock: dependencies.clock });
   app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_request, body, done) => {
     try {
@@ -117,18 +117,21 @@ export function buildApp(dependencies: { clock: Clock; ready: () => Promise<bool
           : status === 400
             ? 'INVALID_REQUEST'
             : 'INTERNAL_ERROR';
+    if (typed && error.retryAfterSeconds !== null)
+      reply.header('Retry-After', String(error.retryAfterSeconds));
     reply
       .code(status)
       .header('Cache-Control', 'no-store')
       .header('Pragma', 'no-cache')
       .header('X-Request-ID', request.id)
+      .header('Vary', 'Origin, X-PT-Client')
       .send(
         Failure.parse({
           error: {
             code,
             message: status === 500 ? 'Request failed' : 'Request cannot be accepted',
             details: [],
-            retryAfterSeconds: null,
+            retryAfterSeconds: typed ? error.retryAfterSeconds : null,
           },
           meta: {
             requestId: request.id,

@@ -215,6 +215,10 @@ Columns: `ID`, `C`, `SECRET(digest_key_id,context_digest)`; `expires_at T R` (cr
 
 Unique `digest(digest_key_id,context_digest)`, index `expiry(expires_at,id)`. CSRF value is derived with the separate purpose-bound key, not persisted plaintext. Expired context never authenticates. Successful login invalidates the anonymous context independently of the long-lived coordination context.
 
+P03 browser implementation note (2026-10-25): HMAC lookup uses purpose browser_context/preauth_context, transport web, context `browser_context_lookup_v1`/`preauth_context_lookup_v1`, and explicit null owner/record/epoch/revision. CSRF uses purpose csrf and input `synchronizer_v1`: anonymous binding has recordId=preauth ID, revision=csrf_revision, null owner/epoch, context `preauth_csrf_v1`; family binding has ownerId=user ID, recordId=session ID, securityEpoch=current family epoch, revision=csrf_revision, context `session_csrf_v1`. Both use web transport and the existing versioned framing. Constant-size digest comparison permits only the protected current/authorized previous key selection. No raw verifier is persisted.
+
+Browser transactions lock coordination context, existing preauth context when needed, then crypto metadata before accounts/families. Anonymous consumption commits inside successful session issuance; expiry/supersession during hashing fences it. Bootstrap reads do not extend either original context lifetime. Reported CSRF expiry is capped by coordination expiry and its preauth/family deadlines. Ordinary private unsafe authorization accepts family CSRF only; anonymous proof is restricted to owning account-flow actions. Context-only logout can fence pending login without valid access, with current CSRF/expected revision; revocation and pointer/revision changes commit atomically. Existing applied schema is unchanged. See [browser setup](Implementation/BROWSER_AUTH_SETUP.md) and task evidence for tested scope; complete account routes, renewal, clients and live/qualification obligations remain separate.
+
 ### 6.6 `auth_challenges`
 
 Columns: `ID`, `M`; nullable `user_id uuid N`, `SECRET(flow_key_id,flow_digest)`.

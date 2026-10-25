@@ -245,9 +245,9 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 
 ### P03-S02-T002 — Implement browser bootstrap, cookies and operation fencing
 
-- [ ] **P03-S02-T002** — Implement browser bootstrap, cookies and operation fencing.
+- [x] **P03-S02-T002** — Implement browser bootstrap, cookies and operation fencing.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T001.  
 **Read:** D19 §11; D25 §§6.4–6.5/20; D26 §3.2.  
 **Expected files:** API web bootstrap/transport adapters; preauth/coordination service.
@@ -257,6 +257,10 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 **Acceptance:** Browser JSON contains no raw credentials; stale hash completion cannot issue; old Set-Cookie cannot revive revoked authority; native route choice cannot bypass browser CSRF.
 
 **Verification/evidence:** Raw HTTP/browser tests for cookie flags, Origin/Referer/Fetch Metadata fallback, absent/foreign headers, context conflicts and interleaved two-account login/logout. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md)
 
 ### P03-S02-T003 — Implement native issuance and strict transport separation
 
@@ -664,3 +668,5 @@ Current acceptance (2026-10-25): P03-S01-T008 DONE — Verify registration/proof
 
 
 Current acceptance (2026-10-25): P03-S02-T001 DONE — Implement validated session issuance and private authorization. [Primary evidence](Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md) owns exact checks and limits. Commit before P03-S02-T002; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-25): P03-S02-T002 DONE — Implement browser bootstrap, cookies and operation fencing. [Primary evidence](Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md) owns exact checks and limits. Commit before P03-S02-T003; no additional native/live/manual/operational qualification is implied.

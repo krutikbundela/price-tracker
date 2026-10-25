@@ -4,7 +4,7 @@ A private shopping catalog planned for React web and React Native Android client
 
 ## Current readiness
 
-Phase 00 has 15 of 22 tasks accepted; six positive checks and closeout remain blocked. Phase 01 is DONE: 21/21 tasks and ten foundation gates passed on Windows. Phase 02 has 4/22 original tasks accepted, for 49/423 overall. Its reusable web controls, exact price/status views and bounded history chart are implemented in a synthetic development gallery; native/full-browser/manual acceptance remains open. Phase 03 has 9/30 original tasks accepted for its implemented authentication foundations; account/authentication capabilities retain their owning implementation and qualification checks. Production shells remain inert. API/worker processes are separate, and durable database/queue/outbox primitives have real isolated PostgreSQL evidence. Management readiness remains false until future core control validators and schemas exist.
+Phase 00 has 15 of 22 tasks accepted; six positive checks and closeout remain blocked. Phase 01 is DONE: 21/21 tasks and ten foundation gates passed on Windows. Phase 02 has 4/22 original tasks accepted, for 50/423 overall. Its reusable web controls, exact price/status views and bounded history chart are implemented in a synthetic development gallery; native/full-browser/manual acceptance remains open. Phase 03 has 10/30 original tasks accepted for its implemented authentication foundations; account/authentication capabilities retain their owning implementation and qualification checks. Production shells remain inert. API/worker processes are separate, and durable database/queue/outbox primitives have real isolated PostgreSQL evidence. Management readiness remains false until future core control validators and schemas exist.
 
 No retailer, authentication-mail route, Telegram destination, signed product application, deployment, or independent recovery route is approved by creating these folders. Read [progress](Documents/Implementation/PROGRESS.md), [handoff](Documents/Implementation/HANDOFF.md), and [blockers](Documents/Implementation/BLOCKERS_AND_OPEN_QUESTIONS.md) for current execution evidence.
 
@@ -62,6 +62,8 @@ Run commands from the repository root. Build/export first so boundary checks can
 ```
 
 Checks do not install missing dependencies implicitly (`verifyDepsBeforeRun: false`). Mandatory peers are explicit, strict peer checks stay enabled, and build scripts are allowlisted only for esbuild and unrs-resolver. Ordinary tests must use run-owned resources and cannot access providers. Dependency downloads are a separate explicit setup operation.
+
+Browser-auth protocol integration also uses an existing OpenSSL3 CLI and installed Playwright Chromium for isolated loopback HTTPS; see [browser authentication setup](Documents/Implementation/BROWSER_AUTH_SETUP.md). It generates no trusted machine certificate and downloads nothing during checks. A missing tool/engine fails explicitly.
 
 The existing Phase 00 feasibility prototype remains isolated under its documented native Node runner; new application, package and foundation source uses strict compiler/lint checks. No production package imports that prototype.
 

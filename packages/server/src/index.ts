@@ -70,6 +70,12 @@ export {
 } from './modules/auth/credential-check.js';
 export { Database, type Transaction } from './database/connection.js';
 export {
+  BrowserAuthService,
+  BrowserAuthError,
+  type WebAuthResponse,
+} from './modules/auth/browser-auth.js';
+export { WebPolicy, WebBoundaryError, webCookieNames } from './modules/auth/web-policy.js';
+export {
   SessionService,
   type BrowserLoginPermit,
   type IssuedCredentials,

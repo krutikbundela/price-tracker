@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { Id, Revision, text } from '@price-tracker/contracts';
+import { Id, Revision, LoginInput } from '@price-tracker/contracts';
 import { Database, assertOutsideTransaction, type Transaction } from '../../database/connection.js';
 import { AuthCrypto } from './crypto.js';
 import { CredentialCheck } from './credential-check.js';
@@ -19,11 +19,7 @@ import {
   type AccessScope,
 } from './session-transport.js';
 
-const Login = z.strictObject({
-  email: z.string().min(1).max(1024),
-  password: z.string().min(1).max(2048),
-  clientLabel: text(80).optional(),
-});
+const Login = LoginInput;
 interface Candidate {
   id: string;
   status: string;
@@ -40,6 +36,7 @@ export interface BrowserLoginPermit {
 interface BrowserOperation {
   id: string;
   revision: string;
+  preauthContextId: string | null;
 }
 export interface IssuedCredentials {
   readonly accountId: string;
@@ -86,7 +83,12 @@ async function now(transaction: Transaction): Promise<Date> {
     throw new Error('Clock unavailable');
   return value;
 }
-async function revoke(transaction: Transaction, id: string, reason: string, time: Date) {
+export async function revokeSessionFamily(
+  transaction: Transaction,
+  id: string,
+  reason: string,
+  time: Date,
+) {
   await transaction.client.query(
     `UPDATE app.sessions SET state='revoked',revoked_at=$2,revocation_reason=$3,
        updated_at=$2,revision=revision+1 WHERE id=$1 AND state='active'`,
@@ -130,6 +132,7 @@ export class SessionService {
   async admitBrowserLogin(
     contextId: string,
     expectedRevision: string,
+    preauthContextId: string | null = null,
   ): Promise<
     | { status: 'admitted'; permit: BrowserLoginPermit }
     | { status: 'coordination_conflict' | 'unavailable' }
@@ -137,6 +140,7 @@ export class SessionService {
     try {
       Id.parse(contextId);
       Revision.parse(expectedRevision);
+      if (preauthContextId !== null) Id.parse(preauthContextId);
       const revision = await this.db.transaction(async (transaction) => {
         const context = (
           await transaction.client.query<{ revision: string; live: boolean }>(
@@ -159,7 +163,7 @@ export class SessionService {
       });
       if (!revision) return { status: 'unavailable' };
       const permit = Object.freeze({ browserLogin: true as const });
-      this.#browser.set(permit, { id: contextId, revision });
+      this.#browser.set(permit, { id: contextId, revision, preauthContextId });
       return { status: 'admitted', permit };
     } catch (error) {
       return {
@@ -227,8 +231,20 @@ export class SessionService {
         {
           browserContextId: browser?.id ?? null,
           accountIds: [snapshot.id],
-          lockCrypto: (transaction) =>
-            this.crypto.lockSelection(transaction, ['session_access', 'session_renewal']),
+          lockCrypto: async (transaction) => {
+            if (
+              browser?.preauthContextId &&
+              !(
+                await transaction.client.query(
+                  `SELECT id FROM app.preauth_contexts WHERE id=$1 AND consumed_at IS NULL
+                 AND expires_at>clock_timestamp() FOR UPDATE`,
+                  [browser.preauthContextId],
+                )
+              ).rowCount
+            )
+              throw new CoordinationConflict();
+            await this.crypto.lockSelection(transaction, ['session_access', 'session_renewal']);
+          },
         },
         async (scope) => {
           const { transaction } = scope,
@@ -276,10 +292,10 @@ export class SessionService {
           ).rows;
           if (families.length > 10) throw new Error('Family invariant unavailable');
           const previous = scope.browser?.currentSessionId;
-          if (previous) await revoke(transaction, previous, 'browser_replaced', time);
+          if (previous) await revokeSessionFamily(transaction, previous, 'browser_replaced', time);
           const remaining = families.filter((f) => f.id !== previous);
           if (remaining.length === 10 && remaining[0])
-            await revoke(transaction, remaining[0].id, 'session_limit', time);
+            await revokeSessionFamily(transaction, remaining[0].id, 'session_limit', time);
           const absolute = new Date(time.getTime() + 30 * 86400000),
             idle = new Date(time.getTime() + 7 * 86400000),
             accessExpiry = new Date(time.getTime() + 15 * 60000);
@@ -325,6 +341,17 @@ export class SessionService {
              updated_at=$4,revision=revision+1 WHERE id=$1`,
               [browser.id, sessionId, account.id, time],
             );
+          if (
+            browser?.preauthContextId &&
+            !(
+              await transaction.client.query(
+                `UPDATE app.preauth_contexts SET consumed_at=$2 WHERE id=$1 AND consumed_at IS NULL
+               AND expires_at>$2 RETURNING id`,
+                [browser.preauthContextId, time],
+              )
+            ).rowCount
+          )
+            throw new CoordinationConflict();
           if (rehash)
             await transaction.client.query(
               `UPDATE app.password_credentials SET password_phc=$2,revision=revision+1,updated_at=$3

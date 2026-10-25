@@ -69,7 +69,11 @@ describe('D25/D26 portable foundation', () => {
     ).toBe(false);
     expect(page(z.string()).safeParse({ items: [], cutoff: meta.serverTime }).success).toBe(false);
     expect(openapi.openapi).toBe('3.1.1');
-    expect(openapi.paths).toEqual({});
+    expect(Object.keys(openapi.paths)).toEqual([
+      '/auth/web/bootstrap',
+      '/auth/web/login',
+      '/auth/web/logout',
+    ]);
     expect(openapi.components.schemas['Minor']).toMatchObject({ type: 'string' });
     expect(openapi.components.schemas['SignupInput']).toMatchObject({
       type: 'object',
