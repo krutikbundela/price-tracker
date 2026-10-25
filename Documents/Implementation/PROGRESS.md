@@ -2,19 +2,19 @@
 
 > Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Overall execution: IN PROGRESS; P00 BLOCKED; P01 DONE; P02 BLOCKED; P03 IN PROGRESS
-> Accepted tasks: 48/423 (11.3% rounded), across 14 phases and 48 sprints
-> Active task: None; P03-S01-T008 passed, task commit pending
+> Accepted tasks: 49/423 (11.6% rounded), across 14 phases and 48 sprints
+> Active task: None; P03-S02-T001 passed, task commit pending
 
 ## 1. Current scope
 
-Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 15/22, P01 21/21, P02 4/22 with16 integrated web scopes, P03 8/30; overall48/423. P03-S01-T008 passes its owning implementation checks; [primary evidence](Evidence/P03/P03-S01-T008_Registration_Gate.md) records exact behavior and limits. Commit before P03-S02-T001. Native/manual/full-browser/live/operations obligations remain open; no emulator or external effects.
+Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 15/22, P01 21/21, P02 4/22 with16 integrated web scopes, P03 9/30; overall49/423. P03-S02-T001 passes its owning implementation checks; [primary evidence](Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md) records exact behavior and limits. Commit before P03-S02-T002. Native/manual/full-browser/live/operations obligations remain open; no emulator or external effects.
 
 ## 2. Aggregate counts
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 351 | 0 | 24 | 48 |
-| Sprints | 48 | 37 | 0 | 5 | 6 |
+| Atomic tasks | 423 | 350 | 0 | 24 | 49 |
+| Sprints | 48 | 36 | 1 | 5 | 6 |
 | Phases | 14 | 10 | 1 | 2 | 1 |
 
 ## 3. Phase ledger
@@ -24,7 +24,7 @@ Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 
 | [P00 — Feasibility and Store Access Validation](Phase_00_Feasibility_and_Store_Access_Validation.md) | 4 | 22 | 15/22 | BLOCKED | BLOCKED; positive checks NOT RUN |
 | [P01 — Foundation and Tooling](Phase_01_Foundation_and_Tooling.md) | 3 | 21 | 21/21 | DONE | PASS; preserved evidence |
 | [P02 — Design System and Shared Components](Phase_02_Design_System_and_Shared_Components.md) | 3 | 22 | 4/22 | BLOCKED | See owning task evidence |
-| [P03 — Authentication and App Shell](Phase_03_Authentication_and_App_Shell.md) | 4 | 30 | 8/30 | IN PROGRESS | See owning task evidence |
+| [P03 — Authentication and App Shell](Phase_03_Authentication_and_App_Shell.md) | 4 | 30 | 9/30 | IN PROGRESS | See owning task evidence |
 | [P04 — Product Catalog and Store Links](Phase_04_Product_Catalog_and_Store_Links.md) | 3 | 24 | 0/24 | NOT STARTED | See owning task evidence |
 | [P05 — First Store Adapter and Price Collection](Phase_05_First_Store_Adapter_and_Price_Collection.md) | 3 | 26 | 0/26 | NOT STARTED | See owning task evidence |
 | [P06 — Scheduling and Collection Reliability](Phase_06_Scheduling_and_Collection_Reliability.md) | 4 | 28 | 0/28 | NOT STARTED | See owning task evidence |
@@ -35,7 +35,7 @@ Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 
 | [P11 — React Native Mobile App](Phase_11_React_Native_Mobile_App.md) | 3 | 40 | 0/40 | NOT STARTED | See owning task evidence |
 | [P12 — End to End Testing and Hardening](Phase_12_End_to_End_Testing_and_Hardening.md) | 4 | 44 | 0/44 | NOT STARTED | See owning task evidence |
 | [P13 — Deployment and Release Verification](Phase_13_Deployment_and_Release_Verification.md) | 4 | 40 | 0/40 | NOT STARTED | See owning task evidence |
-| **Total** | **48** | **423** | **48/423** | **IN PROGRESS** | **Release gates remain open** |
+| **Total** | **48** | **423** | **49/423** | **IN PROGRESS** | **Release gates remain open** |
 
 ## 4. Sprint ledger
 
@@ -52,7 +52,7 @@ Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 
 | P02-S02 | Controls, forms, layout and feedback | 0/8 | BLOCKED | See owning task evidence |
 | P02-S03 | Domain presentation and history foundations | 0/7 | BLOCKED | See owning task evidence |
 | P03-S01 | Registration and email-proof foundations | 8/8 | DONE | See owning task evidence |
-| P03-S02 | Sessions, transports and owner coordination | 0/8 | NOT STARTED | See owning task evidence |
+| P03-S02 | Sessions, transports and owner coordination | 1/8 | IN PROGRESS | See owning task evidence |
 | P03-S03 | Recovery, sensitive actions and account shutdown | 0/8 | NOT STARTED | See owning task evidence |
 | P03-S04 | Account shell and integrated acceptance | 0/6 | NOT STARTED | See owning task evidence |
 | P04-S01 | Private items, categories and purchase intent | 0/8 | NOT STARTED | See owning task evidence |
@@ -89,11 +89,11 @@ Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 
 | P13-S02 | Guarded deployment and target operations | 0/10 | NOT STARTED | See owning task evidence |
 | P13-S03 | Current live shopping loop and client release acceptance | 0/10 | NOT STARTED | See owning task evidence |
 | P13-S04 | Target recovery, release evidence and handoff | 0/10 | NOT STARTED | See owning task evidence |
-| **Total** | **48 sprints** | **48/423** | **IN PROGRESS** | **No capability inferred from counts** |
+| **Total** | **48 sprints** | **49/423** | **IN PROGRESS** | **No capability inferred from counts** |
 
 ## 5. Next action and limitations
 
-Commit P03-S01-T008, then P03-S02-T001 — Implement validated session issuance and private authorization. Read D19 §§9–10; D25 §§6/20; D26 §3. Preserve task acceptance, per-task commits and the website-first scoped dependency rules. Deferred native/manual resources do not block ready web/backend work; no synthetic result closes a live, device, browser or recovery gate.
+Commit P03-S02-T001, then P03-S02-T002 — Implement browser bootstrap, cookies and operation fencing. Read D19 §11; D25 §§6.4–6.5/20; D26 §3.2. Preserve task acceptance, per-task commits and the website-first scoped dependency rules. Deferred native/manual resources do not block ready web/backend work; no synthetic result closes a live, device, browser or recovery gate.
 
 ## Website-first assignment — 2026-10-10
 
@@ -101,4 +101,4 @@ The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.
 
 ## Current website-first scope
 
-P03-S01-T008 DONE, task commit pending. P03 8/30, overall48/423. Next P03-S02-T001 after commit. Verification and remaining integrations are explicit in the primary evidence.
+P03-S02-T001 DONE, task commit pending. P03 9/30, overall49/423. Next P03-S02-T002 after commit. Verification and remaining integrations are explicit in the primary evidence.

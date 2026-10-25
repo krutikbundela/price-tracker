@@ -226,9 +226,9 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 
 ### P03-S02-T001 — Implement validated session issuance and private authorization
 
-- [ ] **P03-S02-T001** — Implement validated session issuance and private authorization.
+- [x] **P03-S02-T001** — Implement validated session issuance and private authorization.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T008.  
 **Read:** D19 §§9–10; D25 §§6/20; D26 §3.  
 **Expected files:** server session issuance/auth middleware and owned account repositories.
@@ -238,6 +238,10 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 **Acceptance:** Pending/suspended/deleted accounts never get private access; workers cannot extend idle lifetime; access cannot renew; DB outage fails closed as unavailable; no trusted userId body/header.
 
 **Verification/evidence:** Real-PG issuance vs reset/lifecycle races, cap admission, all expiry equalities, foreground idle coalescing and forged/missing/mismatched account context. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md)
 
 ### P03-S02-T002 — Implement browser bootstrap, cookies and operation fencing
 
@@ -657,3 +661,6 @@ Current acceptance (2026-10-25): P03-S01-T007 DONE — Implement durable bounded
 
 
 Current acceptance (2026-10-25): P03-S01-T008 DONE — Verify registration/proof/mail-intent gate. [Primary evidence](Evidence/P03/P03-S01-T008_Registration_Gate.md) owns exact checks and limits. Commit before P03-S02-T001; no additional native/live/manual/operational qualification is implied.
+
+
+Current acceptance (2026-10-25): P03-S02-T001 DONE — Implement validated session issuance and private authorization. [Primary evidence](Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md) owns exact checks and limits. Commit before P03-S02-T002; no additional native/live/manual/operational qualification is implied.

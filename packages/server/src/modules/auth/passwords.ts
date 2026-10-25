@@ -137,6 +137,12 @@ export class PasswordService {
           cost.parallelism !== profile.parallelism),
     };
   }
+  /** Upgrade a verified legacy credential without imposing new-password policy. */
+  async rehashCurrent(input: unknown): Promise<string> {
+    assertOutsideTransaction();
+    const normalized = normalizePassword(input, 'current');
+    return this.#admission.run(() => hash(normalized, { ...profile, salt: randomBytes(16) }));
+  }
   close() {
     this.#admission.close();
   }

@@ -69,6 +69,21 @@ export {
   type CredentialCheckResult,
 } from './modules/auth/credential-check.js';
 export { Database, type Transaction } from './database/connection.js';
+export {
+  SessionService,
+  type BrowserLoginPermit,
+  type IssuedCredentials,
+  type LoginResult,
+  type SessionPrincipal,
+  type AuthorizationResult,
+} from './modules/auth/sessions.js';
+export {
+  accessPresentation,
+  accountScope,
+  type Transport,
+  type AuthHeaders,
+  type AccessScope,
+} from './modules/auth/session-transport.js';
 export { migrate } from './database/migrations/migrate.js';
 export { Queue, queueSchemaVersion } from './jobs/queue.js';
 export { OutboxV1 } from './jobs/outbox-payload.js';

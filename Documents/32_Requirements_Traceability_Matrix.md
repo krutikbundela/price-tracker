@@ -640,7 +640,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S01-T006 | DONE | [P03-S01-T006](Implementation/Evidence/P03/P03-S01-T006_Proof_Consumption_And_Resend.md) |
 | P03-S01-T007 | DONE | [P03-S01-T007](Implementation/Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md) |
 | P03-S01-T008 | DONE | [P03-S01-T008](Implementation/Evidence/P03/P03-S01-T008_Registration_Gate.md) |
-| P03-S02-T001 | NOT STARTED | NOT RUN |
+| P03-S02-T001 | DONE | [P03-S02-T001](Implementation/Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md) |
 | P03-S02-T002 | NOT STARTED | NOT RUN |
 | P03-S02-T003 | NOT STARTED | NOT RUN |
 | P03-S02-T004 | NOT STARTED | NOT RUN |
@@ -678,6 +678,8 @@ P03-S01-T006 contributes implement resend, atomic proof consumption and narrow r
 P03-S01-T007 contributes implement durable bounded account-mail delivery through [primary evidence](Implementation/Evidence/P03/P03-S01-T007_Account_Mail_Delivery.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 P03-S01-T008 contributes verify registration/proof/mail-intent gate through [primary evidence](Implementation/Evidence/P03/P03-S01-T008_Registration_Gate.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S02-T001 contributes implement validated session issuance and private authorization through [primary evidence](Implementation/Evidence/P03/P03-S02-T001_Session_Issuance_And_Authorization.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 
