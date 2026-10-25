@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-10-25 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S01-T004 passed, task commit pending; T005 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 4/30; overall 44/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 0b8308f433de420b7b51bca3ee4249f693bb9153; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S01-T005 passed, task commit pending; P03-S01-T006 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 5/30; overall 45/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 0cb1474def2069410e6149623111ce8fd32b8abd; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 baseline, persistence, crypto/password and durable abuse-admission primitives pass (4/30; overall44/423). Production account/authentication routes remain pending. P02 web milestone is integrated while full browser/manual/native/live/operations qualification stays open.
+Current: P03 5/30 accepted; overall45/423. P03-S01-T005 — Implement restricted signup and bound provisional credentials passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -94,17 +94,8 @@ Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
 
-
-
-
-
-
-
-
-
-
 ## Current website-first execution — 2026-10-25
 
-P03-S01-T004 DONE on phase/03-authentication-and-app-shell; reviewed parent0b8308f433de420b7b51bca3ee4249f693bb9153, task commit pending. Fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08. P03 4/30, project44/423. Strict static/155 unit and complete real PG integration verification pass. Applied0000–0003 migration artifacts remain unchanged; no new dependency. [Primary evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md).
+P03-S01-T005 DONE; reviewed parent0cb1474def2069410e6149623111ce8fd32b8abd, task commit pending. P03 5/30, overall45/423. [Primary evidence](Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Next after commit: P03-S01-T005 restricted signup. Read D19 sections2/4/6–7, D25 sections5/6/8, D26 section4. Preserve equal real/decoy candidate hashing, original pending lifetime and active credentials; atomically commit challenge, encrypted mail intent and outbox. Decoy flows never authenticate or emit mail. Live mail is disabled, no production code exposure/default accounts. T006 owns proof consumption/resend, T007 mail transport and T008 route/gate integration. User deferred Narrator and Android runtime; do not retry them or unrelated Firefox launch without a changed condition.
+Next after commit: P03-S01-T006 — Implement resend, atomic proof consumption and narrow receipts. Read D19 §7; D25 §§6.6–6.7/17; D26 §§4/5.2. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

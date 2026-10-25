@@ -5,7 +5,12 @@ import type { Database } from '../../database/connection.js';
 import type { AuthCrypto } from './crypto.js';
 import { canonicalEmail } from './identity.js';
 import { ClientNetwork } from './client-network.js';
-import { AbuseStore, type AdmissionOutcome, type BudgetSubject } from './abuse-store.js';
+import {
+  AbuseStore,
+  type AdmissionOutcome,
+  type StoredAdmissionOutcome,
+  type BudgetSubject,
+} from './abuse-store.js';
 import { AuthOperation, budgets, type BudgetPolicy } from './abuse-policy.js';
 
 export type { AdmissionOutcome } from './abuse-store.js';
@@ -23,6 +28,7 @@ interface Ticket {
   phase: Phase;
   accountId: string | null;
   sessionId: string | null;
+  admittedAt: Date | null;
 }
 type Operation =
   'request' | 'classify' | 'login' | 'message' | 'proof' | 'reauth' | 'preauth' | 'renewal';
@@ -37,6 +43,8 @@ const subject = (
   recordId: string | null = null,
 ): BudgetSubject => ({ policy, value, recordId });
 const unavailable = (): AdmissionOutcome => ({ status: 'unavailable' });
+const publicOutcome = (result: StoredAdmissionOutcome): AdmissionOutcome =>
+  result.status === 'admitted' ? { status: 'admitted' } : result;
 
 // These tickets authorize bounded computation only. They are not account/session
 // proof and are never sent to clients, stored in URLs or accepted from JSON.
@@ -77,9 +85,11 @@ export class AbuseAdmission {
     const deadline = performance.now() + 15000;
     let result: AdmissionOutcome = unavailable();
     if (network instanceof ClientNetwork && !this.#closing)
-      result = await this.#store.reserve('api_request', [
-        subject(budgets.network, network.fingerprintInput()),
-      ]);
+      result = publicOutcome(
+        await this.#store.reserve('api_request', [
+          subject(budgets.network, network.fingerprintInput()),
+        ]),
+      );
     if (this.#closing || deadline <= performance.now()) result = unavailable();
     this.#emit('request', result);
     if (result.status !== 'admitted') return result;
@@ -90,6 +100,7 @@ export class AbuseAdmission {
       phase: 'network',
       accountId: null,
       sessionId: null,
+      admittedAt: null,
     });
     return { status: 'admitted', ticket };
   }
@@ -106,7 +117,7 @@ export class AbuseAdmission {
       const selected = value.accountId
         ? subject(budgets.account, value.accountId, value.accountId)
         : subject(budgets.anonymous, context.network.fingerprintInput());
-      result = await this.#store.reserve('api_classify', [selected]);
+      result = publicOutcome(await this.#store.reserve('api_classify', [selected]));
       context.accountId = value.accountId;
       context.sessionId = value.sessionId;
     } catch {
@@ -180,14 +191,24 @@ export class AbuseAdmission {
       context.phase = 'failed';
       throw error;
     }
-    let result = await this.#store.reserve(operation.kind, selected);
+    const stored = await this.#store.reserve(operation.kind, selected);
+    let result = publicOutcome(stored);
     if (this.#closing || context.deadline <= performance.now()) result = unavailable();
     context.phase = result.status === 'admitted' ? 'consumed' : 'failed';
+    context.admittedAt =
+      result.status === 'admitted' && stored.status === 'admitted'
+        ? new Date(stored.admittedAt.getTime())
+        : null;
     this.#emit(operation.kind, result);
     return result;
   }
   isLive(ticket: RequestAdmission): boolean {
     return this.#get(ticket, 'consumed') !== null;
+  }
+  /** Confirmed durable endpoint-admission time; no client or wall-clock input. */
+  operationTime(ticket: RequestAdmission): Date | null {
+    const value = this.#get(ticket, 'consumed')?.admittedAt;
+    return value ? new Date(value.getTime()) : null;
   }
   close(): void {
     this.#closing = true;

@@ -146,9 +146,9 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 
 ### P03-S01-T005 — Implement restricted signup and bound provisional credentials
 
-- [ ] **P03-S01-T005** — Implement restricted signup and bound provisional credentials.
+- [x] **P03-S01-T005** — Implement restricted signup and bound provisional credentials.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S01-T004; P01-S02-T006.  
 **Read:** D19 §§2/4/6–7; D25 §§5/6/8; D26 §4.  
 **Expected files:** server registration/challenge services; safe delivery/outbox intent.
@@ -158,6 +158,10 @@ For every task, record concrete files, relevant test paths, actual commands/vers
 **Acceptance:** Signup/resend cannot verify an account; current mailbox proof installs only its candidate; supersession preserves original pending lifetime; decoys cannot authenticate or emit mail.
 
 **Verification/evidence:** PG duplicate/signup races, older candidate supersession, active-account protection and rollback before outbox commit; inspect generic public outcomes and secret-free queue payloads. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-25):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md)
 
 ### P03-S01-T006 — Implement resend, atomic proof consumption and narrow receipts
 
@@ -630,3 +634,5 @@ Current persistence acceptance (2026-10-24): P03-S01-T002 DONE; 22 auth/core tab
 Current crypto acceptance (2026-10-25): P03-S01-T003 DONE after the October24 actual checks and October25 records review. Strict static,150 unit/25 real integration tests, nonce/selection/privilege cases, packaged corpus and local hash measurement pass. DEC-033 records the profile. P03 3/30, project43/423. Commit this task before T004 durable abuse admission. Auth routes/live mail/actual-host capacity and all deferred native/browser/manual/operations qualifications remain open.
 
 Current abuse-admission acceptance (2026-10-25): P03-S01-T004 DONE; durable ordered rolling budgets, trusted-socket identities, current/previous key preservation and equivalent rejected credential paths pass isolated verification. No production auth route, actual target ingress or mail readiness is claimed. [Primary evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md). Commit before S01-T005.
+
+Current acceptance (2026-10-25): P03-S01-T005 DONE — Implement restricted signup and bound provisional credentials. [Primary evidence](Evidence/P03/P03-S01-T005_Restricted_Signup_And_Provisional_Credentials.md) owns exact checks and limits. Commit before P03-S01-T006; no additional native/live/manual/operational qualification is implied.

@@ -19,6 +19,8 @@ export type AdmissionOutcome =
   | { status: 'admitted' }
   | { status: 'limited'; retryAfterSeconds: number }
   | { status: 'unavailable' };
+export type StoredAdmissionOutcome =
+  { status: 'admitted'; admittedAt: Date } | Exclude<AdmissionOutcome, { status: 'admitted' }>;
 interface Alias {
   keyId: string;
   digest: Buffer;
@@ -83,7 +85,10 @@ export class AbuseStore {
     private readonly db: Database,
     private readonly crypto: AuthCrypto,
   ) {}
-  async reserve(operation: string, subjects: readonly BudgetSubject[]): Promise<AdmissionOutcome> {
+  async reserve(
+    operation: string,
+    subjects: readonly BudgetSubject[],
+  ): Promise<StoredAdmissionOutcome> {
     assertOutsideTransaction();
     if (
       subjects.length < 1 ||
@@ -322,7 +327,7 @@ export class AbuseStore {
                 [now, item.bucket],
               );
             }
-            return { status: 'admitted' } as const;
+            return { status: 'admitted', admittedAt: new Date(now.getTime()) } as const;
           });
         } catch (error) {
           if (error instanceof Denied)

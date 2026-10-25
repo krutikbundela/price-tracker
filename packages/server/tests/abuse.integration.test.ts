@@ -134,6 +134,13 @@ test('forged, consumed and cross-instance tickets fail closed; a replica restart
   });
   const once = await ticket(40);
   expect(await fixture.gate.operation(once, { kind: 'proof' })).toEqual({ status: 'admitted' });
+  const recorded = fixture.gate.operationTime(once);
+  expect(recorded).toBeInstanceOf(Date);
+  if (!recorded) throw new Error('Missing confirmed admission time');
+  const original = recorded.getTime();
+  recorded.setUTCFullYear(2000);
+  expect(fixture.gate.operationTime(once)?.getTime()).toBe(original);
+  expect(fixture.gate.operationTime({ requestAdmission: true })).toBeNull();
   expect(await fixture.gate.operation(once, { kind: 'proof' })).toEqual({ status: 'unavailable' });
   const replica = await fixture.replica();
   expect(await replica.gate.operation(await ticket(40), { kind: 'proof' })).toEqual({

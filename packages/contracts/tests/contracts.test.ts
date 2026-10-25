@@ -71,6 +71,14 @@ describe('D25/D26 portable foundation', () => {
     expect(openapi.openapi).toBe('3.1.1');
     expect(openapi.paths).toEqual({});
     expect(openapi.components.schemas['Minor']).toMatchObject({ type: 'string' });
+    expect(openapi.components.schemas['SignupInput']).toMatchObject({
+      type: 'object',
+      additionalProperties: false,
+    });
+    expect(openapi.components.schemas['Flow']).toMatchObject({
+      type: 'object',
+      additionalProperties: false,
+    });
   });
   it('rejects duplicate escaped keys, bad UTF8, trailing tokens, depth and bytes', () => {
     for (const v of [

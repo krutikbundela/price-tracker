@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "environment": "test",
+  "deploymentId": "p01-test",
+  "configRevision": 1,
+  "registrationEnabled": false,
+  "registrationAllowlist": []
+}

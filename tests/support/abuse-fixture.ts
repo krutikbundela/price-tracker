@@ -21,13 +21,15 @@ import {
   type CryptoPurpose,
 } from '@price-tracker/server';
 
-const purposes: CryptoPurpose[] = [
+const basePurposes: CryptoPurpose[] = [
   'abuse_network',
   'abuse_email',
   'abuse_account',
   'abuse_session',
 ];
-export async function abuseFixture() {
+export async function abuseFixture(additionalPurposes: readonly CryptoPurpose[] = []) {
+  const purposes = [...basePurposes, ...additionalPurposes];
+  if (new Set(purposes).size !== purposes.length) throw new Error('Duplicate fixture key purpose');
   const run = await provisionRun(),
     migration = await runConfiguration(run, 'application_migrator');
   const { migrate } = await import('@price-tracker/server');
@@ -55,7 +57,7 @@ export async function abuseFixture() {
     keys: purposes.map((purpose) => ({
       purpose,
       keyId: 'budget-' + purpose + '-1',
-      algorithm: 'hmac_sha256',
+      algorithm: purpose === 'account_mail' ? 'aes_256_gcm' : 'hmac_sha256',
       state: 'write',
       material: randomBytes(32).toString('base64url'),
     })),
@@ -99,8 +101,8 @@ export async function abuseFixture() {
   for (const meta of loaded.keyring.metadata()) {
     await owner.query(
       `INSERT INTO app.crypto_key_versions(key_id,purpose,algorithm,material_fingerprint,state,environment_scope)
-      VALUES($1,$2,'hmac_sha256',$3,'write','test')`,
-      [meta.keyId, meta.purpose, Buffer.from(meta.fingerprint, 'hex')],
+      VALUES($1,$2,$4,$3,'write','test')`,
+      [meta.keyId, meta.purpose, Buffer.from(meta.fingerprint, 'hex'), meta.algorithm],
     );
     await owner.query(
       'INSERT INTO app.key_rotation_controls(purpose,current_key_id) VALUES($1,$2)',

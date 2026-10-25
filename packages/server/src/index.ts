@@ -29,6 +29,8 @@ export {
 } from './modules/auth/crypto.js';
 export { loadAuthPrimitives } from './modules/auth/material.js';
 export { newOpaqueSecret, newEmailCode } from './modules/auth/random.js';
+export { RegistrationPolicy } from './modules/auth/registration-policy.js';
+export { RegistrationService, type RegistrationResult } from './modules/auth/registration.js';
 export {
   ClientNetwork,
   TrustedProxyPolicy,

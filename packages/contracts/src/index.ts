@@ -3,3 +3,4 @@ export * from './protocol.js';
 export { parseJson } from './json.js';
 export { parseInrDraft, formatInrMinor } from './money.js';
 export type { InrDraftResult } from './money.js';
+export { SignupInput, Flow } from './auth.js';
