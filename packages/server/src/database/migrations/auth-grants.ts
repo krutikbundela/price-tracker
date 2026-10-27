@@ -61,4 +61,11 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
     );
     await client.query(`GRANT INSERT ON app.quota_reservations TO ${worker}`);
   }
+  const renewal = await client.query<{ present: boolean }>(
+    "SELECT to_regprocedure('app.auth_expire_renewal_replays(integer)') IS NOT NULL AS present",
+  );
+  if (renewal.rows[0]?.present)
+    await client.query(
+      `GRANT EXECUTE ON FUNCTION app.auth_expire_renewal_replays(integer) TO ${worker}`,
+    );
 }

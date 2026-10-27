@@ -125,3 +125,7 @@ export const NativeSession = z
   );
 export type NativeSessionDiscovery = z.infer<typeof NativeSessionDiscovery>;
 export type NativeSession = z.infer<typeof NativeSession>;
+export const RenewInput = z.strictObject({ operationId: Secret });
+export const NativeRenewInput = RenewInput.extend({ renewalSecret: Secret });
+export type RenewInput = z.infer<typeof RenewInput>;
+export type NativeRenewInput = z.infer<typeof NativeRenewInput>;

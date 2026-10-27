@@ -9,7 +9,8 @@ import {
 } from '@price-tracker/contracts';
 import { Database, type Transaction } from '../../database/connection.js';
 import { AuthCrypto } from './crypto.js';
-import { constantDigestEqual, type DigestBinding } from './keyring.js';
+import { constantDigestEqual } from './keyring.js';
+import { webLookupBinding, webCsrfBinding } from './web-proof.js';
 import { AbuseAdmission, type RequestAdmission, type AdmissionOutcome } from './abuse.js';
 import { SessionService, revokeSessionFamily, type SessionPrincipal } from './sessions.js';
 import { sessionFingerprints } from './session-tokens.js';
@@ -57,14 +58,7 @@ const clock = async (tx: Transaction) =>
     )
   ).rows[0]?.now ?? new Date(NaN);
 const fault = () => new BrowserAuthError(503, 'SERVICE_UNAVAILABLE');
-const lookupBinding = (kind: 'context' | 'preauth'): DigestBinding => ({
-  ownerId: null,
-  recordId: null,
-  securityEpoch: null,
-  revision: null,
-  transport: 'web',
-  context: kind === 'context' ? 'browser_context_lookup_v1' : 'preauth_context_lookup_v1',
-});
+const lookupBinding = webLookupBinding;
 function admitted(outcome: AdmissionOutcome): void {
   if (outcome.status === 'admitted') return;
   throw outcome.status === 'limited'
@@ -145,24 +139,16 @@ export class BrowserAuthService {
     });
   }
   #csrf(preauth: Preauth | null, current: Projection | null) {
-    const binding: DigestBinding = current
-      ? {
+    const binding = current
+      ? webCsrfBinding({
+          kind: 'session',
+          id: current.session.id,
           ownerId: current.user.id,
-          recordId: current.session.id,
-          securityEpoch: current.epoch,
+          epoch: current.epoch,
           revision: current.csrfRevision,
-          transport: 'web',
-          context: 'session_csrf_v1',
-        }
+        })
       : preauth
-        ? {
-            ownerId: null,
-            recordId: preauth.id,
-            securityEpoch: null,
-            revision: preauth.csrf_revision,
-            transport: 'web',
-            context: 'preauth_csrf_v1',
-          }
+        ? webCsrfBinding({ kind: 'preauth', id: preauth.id, revision: preauth.csrf_revision })
         : (() => {
             throw new BrowserAuthError(403, 'CSRF_FAILED');
           })();

@@ -28,3 +28,11 @@ The injected `createNativeAuthClient` uses credentials omit, redirect error, fix
 ```
 
 Both adapter families share pre-parse durable ingress and safe protocol errors; unknown query fields, unsupported body media and implicit auth HEAD aliases are refused. These harness checks use synthetic accounts, actual PostgreSQL and owned TLS wire requests; an injected client-to-API bridge is recorded as such. None is an emulator, physical phone, keychain test or distribution acceptance.
+
+## Renewal primitives and maintenance
+
+P03-S02-T004 adds strict RenewInput/NativeRenewInput and an explicitly injected RenewalService; it registers no route. Its input ticket is network-admitted only. Composition must let the service classify from the actual renewal verifier before charging the family budget, including replay; a preclassified anonymous ticket fails closed. No caller-supplied owner establishes identity. Keep browser context/CSRF checks and native browser-header/cookie rejection. S02-T007 must also bind authenticated discovery to its actual account budget when composing the full operation inventory.
+
+The exact replacement pair is encrypted outside SQL after independent nonce reservation. Conservative DB issue time is frozen before encryption and finalization is bounded to2s with current revision checks. Final transaction time starts the60s replay/settling window. Recovery with old/current replacement and the saved operation rechecks authority after decryption; no secret JSON cache, blind new operation or automatic password/mutation replay is permitted. Current replacement with an expired saved operation conflicts benignly; expired consumed reuse revokes durably.
+
+Apply reviewed0007 through explicit guarded migration before the new worker version. Default worker erases expired payloads without replay keys: five batches of at most20 per existing2s cycle, retaining token/operation evidence. It stays not-ready without all core controls. Target-host monitoring/capacity must sustain the5min physical-erasure bound; no production host is assumed. Use the primary task evidence for actual test coverage. Browser/native controllers, full renewal routes, protected device persistence and manual/browser/live qualification remain separately owned.

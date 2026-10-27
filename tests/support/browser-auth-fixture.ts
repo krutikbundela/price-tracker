@@ -16,7 +16,7 @@ import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
 import { buildApp } from '../../apps/api/src/build-app.js';
 
-export async function browserAuthFixture(options: { native?: boolean } = {}) {
+export async function browserAuthFixture(options: { native?: boolean; renewal?: boolean } = {}) {
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
   const server: Server = createServer((req, res) =>
@@ -38,7 +38,14 @@ export async function browserAuthFixture(options: { native?: boolean } = {}) {
   const files: string[] = [];
   try {
     owned = await abuseFixture(
-      ['session_access', 'session_renewal', 'browser_context', 'preauth_context', 'csrf'],
+      [
+        'session_access',
+        'session_renewal',
+        'browser_context',
+        'preauth_context',
+        'csrf',
+        ...(options.renewal ? (['renewal_replay', 'renewal_operation'] as const) : []),
+      ],
       { apiOrigin: origin },
     );
     const base = owned;

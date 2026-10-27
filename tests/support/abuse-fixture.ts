@@ -60,7 +60,8 @@ export async function abuseFixture(
     keys: purposes.map((purpose) => ({
       purpose,
       keyId: 'budget-' + purpose + '-1',
-      algorithm: purpose === 'account_mail' ? 'aes_256_gcm' : 'hmac_sha256',
+      algorithm:
+        purpose === 'account_mail' || purpose === 'renewal_replay' ? 'aes_256_gcm' : 'hmac_sha256',
       state: 'write',
       material: randomBytes(32).toString('base64url'),
     })),

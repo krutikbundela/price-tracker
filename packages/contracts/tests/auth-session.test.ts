@@ -6,11 +6,27 @@ import {
   WebSession,
   NativeSession,
   NativeSessionDiscovery,
+  RenewInput,
+  NativeRenewInput,
 } from '../src/auth.js';
 // Public, nonoperational zero-key scalar fixture; never a credential or account.
 const secret = 'A'.repeat(43),
   id = '123e4567-e89b-42d3-a456-426614174000',
   instant = '2026-10-25T00:00:00.000Z';
+test('renewal requires the canonical 256-bit operation identifier and only its transport fields', () => {
+  expect(RenewInput.safeParse({ operationId: secret }).success).toBe(true);
+  expect(NativeRenewInput.safeParse({ operationId: secret, renewalSecret: secret }).success).toBe(
+    true,
+  );
+  for (const operationId of ['', 'A'.repeat(22), secret + '=', 'A'.repeat(42) + 'B'])
+    expect(RenewInput.safeParse({ operationId }).success).toBe(false);
+  expect(RenewInput.safeParse({ operationId: secret, renewalSecret: secret }).success).toBe(false);
+  expect(NativeRenewInput.safeParse({ operationId: secret }).success).toBe(false);
+  expect(
+    NativeRenewInput.safeParse({ operationId: secret, renewalSecret: secret, accountId: id })
+      .success,
+  ).toBe(false);
+});
 const anonymous = {
   mode: 'anonymous',
   csrfToken: secret,

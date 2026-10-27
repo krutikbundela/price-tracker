@@ -99,6 +99,17 @@ export async function revokeSessionFamily(
      WHERE session_id=$1 AND state='current'`,
     [id, time],
   );
+  await transaction.client.query(
+    `UPDATE app.session_rotation_replays SET payload_crypto_version=NULL,
+    payload_key_id=NULL,payload_nonce=NULL,payload_ciphertext=NULL,payload_tag=NULL,payload_envelope_revision=NULL
+    WHERE session_id=$1 AND payload_ciphertext IS NOT NULL`,
+    [id],
+  );
+  await transaction.client.query(
+    `UPDATE app.reauth_grants SET invalidated_at=$2
+    WHERE session_id=$1 AND invalidated_at IS NULL AND consumed_at IS NULL`,
+    [id, time],
+  );
 }
 
 // Inert, API-scoped composition. No default keys, session cache, request-selected

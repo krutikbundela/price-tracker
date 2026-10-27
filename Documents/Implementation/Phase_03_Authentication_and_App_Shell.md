@@ -283,9 +283,9 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 
 ### P03-S02-T004 — Implement atomic rotation, settling and encrypted replay
 
-- [ ] **P03-S02-T004** — Implement atomic rotation, settling and encrypted replay.
+- [x] **P03-S02-T004** — Implement atomic rotation, settling and encrypted replay.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T002, P03-S02-T003.  
 **Read:** D19 §13; D25 §§6.2–6.3/18/20; D26 §4.3.  
 **Expected files:** server renewal service/replay repository and maintenance handler.
@@ -295,6 +295,10 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 **Acceptance:** No rotation extends absolute lifetime; current lifecycle/epoch always wins; replay cannot reinstall older rotation or resurrect revoked family; ordinary idempotency cache holds no credential response.
 
 **Verification/evidence:** PG controlled two-worker races and T28-RENEW-01–04; test exact deadline, cleanup within documented bound, wrong transport and lifecycle change during replay. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-27):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T004_Atomic_Rotation_And_Replay.md)
 
 ### P03-S02-T005 — Implement browser auth coordinator and multi-tab renewal
 
@@ -676,3 +680,5 @@ Current acceptance (2026-10-25): P03-S02-T001 DONE — Implement validated sessi
 Current acceptance (2026-10-25): P03-S02-T002 DONE — Implement browser bootstrap, cookies and operation fencing. [Primary evidence](Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md) owns exact checks and limits. Commit before P03-S02-T003; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-25): P03-S02-T003 DONE — Implement native issuance and strict transport separation. [Primary evidence](Evidence/P03/P03-S02-T003_Native_Transport_Separation.md) owns exact checks and limits. Commit before P03-S02-T004; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-27): P03-S02-T004 DONE — Implement atomic rotation, settling and encrypted replay. [Primary evidence](Evidence/P03/P03-S02-T004_Atomic_Rotation_And_Replay.md) owns exact checks and limits. Commit before P03-S02-T005; no additional native/live/manual/operational qualification is implied.

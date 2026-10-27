@@ -390,6 +390,9 @@ export const sessionRotationReplays = app.table(
     unique('uq_session_rotation_replays_owned').on(t.id, t.userId),
     unique('uq_session_rotation_replays_payload_nonce').on(t.payloadKeyId, t.payloadNonce),
     index('ix_session_rotation_replays_expiry').on(t.replayExpiresAt, t.id),
+    index('ix_session_rotation_replays_payload_cleanup')
+      .on(t.replayExpiresAt, t.id)
+      .where(sql`${t.payloadCiphertext} IS NOT NULL`),
     foreignKey({
       name: 'fk_session_rotation_replays_session',
       columns: [t.sessionId, t.userId],

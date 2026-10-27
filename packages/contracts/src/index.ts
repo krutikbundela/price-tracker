@@ -14,3 +14,4 @@ export {
   WebSession,
 } from './auth.js';
 export { NativeSession, NativeSessionDiscovery } from './auth.js';
+export { RenewInput, NativeRenewInput } from './auth.js';
