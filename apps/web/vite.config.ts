@@ -15,7 +15,11 @@ export default defineConfig({
       name: 'foundation-graph',
       configResolved(config) {
         graphName =
-          config.mode === 'gallery' ? 'web-gallery-build-graph.json' : 'web-build-graph.json';
+          config.mode === 'gallery'
+            ? 'web-gallery-build-graph.json'
+            : config.mode === 'auth-harness'
+              ? 'web-auth-harness-build-graph.json'
+              : 'web-build-graph.json';
       },
       generateBundle() {
         const root = resolve(import.meta.dirname, '../..');

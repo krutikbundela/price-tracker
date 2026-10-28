@@ -60,3 +60,4 @@ Documents/Implementation/Evidence
 **/*.dump.*
 **/*.backup.*
 **/dist-gallery
+**/dist-auth-harness

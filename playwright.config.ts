@@ -24,7 +24,7 @@ const browserName: 'chromium' | 'firefox' | 'webkit' =
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '*.spec.ts',
-  testIgnore: ['**/components/**'],
+  testIgnore: ['**/components/**', '**/auth/**'],
   fullyParallel: false,
   workers: 1,
   retries: 0,

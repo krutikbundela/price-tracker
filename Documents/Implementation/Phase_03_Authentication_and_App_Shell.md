@@ -302,9 +302,9 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 
 ### P03-S02-T005 — Implement browser auth coordinator and multi-tab renewal
 
-- [ ] **P03-S02-T005** — Implement browser auth coordinator and multi-tab renewal.
+- [x] **P03-S02-T005** — Implement browser auth coordinator and multi-tab renewal.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T004; P01-S03-T002.  
 **Read:** D07 §§4–6/11–12; D23 §§5–6/20/25; D26 §4.3.  
 **Expected files:** apps/web/src/features/auth/ coordinator; browser transport and query-scope factory.
@@ -314,6 +314,12 @@ Execution notes (2026-10-25): implement D25 section12 resource guards as the SMT
 **Acceptance:** No hidden keep-alive or automatic password/POST replay; old-owner drafts/cache never enter new scope; benign rotation conflict preserves possible valid cookies and revalidates.
 
 **Verification/evidence:** Multi-tab delayed-response tests, absent-lock fallback, account mismatch, BFCache/Back restoration, access expiry during outage and transport call counts; messages carry no secrets. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-28):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md)
+
+Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned runtime/evidence boundary and all deferred qualification.
 
 ### P03-S02-T006 — Implement serialized native credential and renewal controller
 
@@ -682,3 +688,6 @@ Current acceptance (2026-10-25): P03-S02-T002 DONE — Implement browser bootstr
 Current acceptance (2026-10-25): P03-S02-T003 DONE — Implement native issuance and strict transport separation. [Primary evidence](Evidence/P03/P03-S02-T003_Native_Transport_Separation.md) owns exact checks and limits. Commit before P03-S02-T004; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-27): P03-S02-T004 DONE — Implement atomic rotation, settling and encrypted replay. [Primary evidence](Evidence/P03/P03-S02-T004_Atomic_Rotation_And_Replay.md) owns exact checks and limits. Commit before P03-S02-T005; no additional native/live/manual/operational qualification is implied.
+
+
+Current acceptance (2026-10-28): P03-S02-T005 DONE — Implement browser auth coordinator and multi-tab renewal. [Primary evidence](Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) owns exact checks and limits. Commit before P03-S02-T006; no additional native/live/manual/operational qualification is implied.

@@ -5,6 +5,7 @@ export default tseslint.config(
     ignores: [
       '**/dist/**',
       '**/dist-gallery/**',
+      'apps/web/dist-auth-harness/**',
       '**/node_modules/**',
       '**/.expo/**',
       'scripts/feasibility/**',

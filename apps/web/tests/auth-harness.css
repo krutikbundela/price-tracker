@@ -1,0 +1,14 @@
+[data-private-hidden='true'] [data-private-content] {
+  visibility: hidden !important;
+}
+body {
+  font: 1rem/1.5 system-ui;
+  max-width: 50rem;
+  margin: 1rem;
+}
+button,
+input {
+  font: inherit;
+  margin: 0.5rem;
+  padding: 0.5rem;
+}

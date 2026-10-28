@@ -83,6 +83,8 @@ Use the structure from document 04:
 
 Specific auth-provider filenames can be settled in the owning implementation task; do not invent a competing repository layout.
 
+P03-S02-T005 implementation (2026-10-28): `features/auth/` owns the explicitly started browser coordinator/runtime and PrivateAuthBoundary; `app/query-client.ts` constructs one QueryClient per verified environment/owner/generation. Its private prefix is `['private', environment, ownerId, generation]`; feature-owned keys append their resource parameters later. No auth response, CSRF, operation secret or password enters the cache. Retry, automatic mount/focus/reconnect refetch and interval defaults are disabled; mutations use networkMode always with retry false, so this foundation cannot queue an offline sensitive write. Cancellation and cache clearing remain separate from server outcome. A same-owner new session/retired generation receives a fresh client; current verified same-family refresh retains its client. The owning P10 work still supplies complete query families, aggregate admission and application providers. [Primary evidence](Implementation/Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) records the tested scope and remaining integration.
+
 ## 5. Query-key contract
 
 Use deterministic serializable key factories. Private keys include environment and verified owner scope, followed by resource family and all parameters affecting the response. Query keys organize caches; backend ownership checks remain mandatory.

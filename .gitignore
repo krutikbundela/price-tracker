@@ -70,3 +70,4 @@ traces/
 *.dump.*
 *.backup.*
 **/dist-gallery/
+**/dist-auth-harness/

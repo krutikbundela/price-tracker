@@ -38,6 +38,8 @@
     "build:gallery:web": "pnpm --filter @price-tracker/web exec vite build --config vite.gallery.config.ts --mode gallery && tsx scripts/foundation/web-artifacts.ts gallery",
     "build:web": "pnpm tokens:check && pnpm --filter @price-tracker/web exec vite build && tsx scripts/foundation/web-artifacts.ts",
     "test:components:web": "playwright test --config playwright.gallery.config.ts",
+    "build:auth-harness:web": "pnpm --filter @price-tracker/web exec vite build --config vite.auth-harness.config.ts --mode auth-harness && tsx scripts/foundation/web-artifacts.ts auth-harness",
+    "test:auth:web": "pnpm build:auth-harness:web && playwright test --config playwright.auth.config.ts",
     "verify:web": "tsx scripts/foundation/web-gate.ts",
     "verify:design-system": "tsx scripts/foundation/design-system.ts"
   },

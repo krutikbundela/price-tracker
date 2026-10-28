@@ -7,6 +7,7 @@ export function createWebTransport(
     fetch,
     base: '/api/v1',
     credentials: 'same-origin',
+    timeoutMs: 20000,
     headers: async () => {
       const value = await headers();
       if (

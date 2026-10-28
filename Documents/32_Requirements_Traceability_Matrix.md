@@ -644,7 +644,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S02-T002 | DONE | [P03-S02-T002](Implementation/Evidence/P03/P03-S02-T002_Web_Bootstrap_Cookies_And_Fencing.md) |
 | P03-S02-T003 | DONE | [P03-S02-T003](Implementation/Evidence/P03/P03-S02-T003_Native_Transport_Separation.md) |
 | P03-S02-T004 | DONE | [P03-S02-T004](Implementation/Evidence/P03/P03-S02-T004_Atomic_Rotation_And_Replay.md) |
-| P03-S02-T005 | NOT STARTED | NOT RUN |
+| P03-S02-T005 | DONE | [P03-S02-T005](Implementation/Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) |
 | P03-S02-T006 | NOT STARTED | NOT RUN |
 | P03-S02-T007 | NOT STARTED | NOT RUN |
 | P03-S02-T008 | NOT STARTED | NOT RUN |
@@ -686,6 +686,8 @@ P03-S02-T002 contributes implement browser bootstrap, cookies and operation fenc
 P03-S02-T003 contributes implement native issuance and strict transport separation through [primary evidence](Implementation/Evidence/P03/P03-S02-T003_Native_Transport_Separation.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 P03-S02-T004 contributes implement atomic rotation, settling and encrypted replay through [primary evidence](Implementation/Evidence/P03/P03-S02-T004_Atomic_Rotation_And_Replay.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S02-T005 contributes implement browser auth coordinator and multi-tab renewal through [primary evidence](Implementation/Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 

@@ -82,7 +82,7 @@ Use standard PostgreSQL tables and indexes initially. MongoDB, a time-series ext
 | React | 19.2 family | Expo's checked matrix lists React 19.2.3 for SDK 57. Pin compatible patched versions; never force an unrelated React version into native. |
 | Vite | Supported stable release compatible with Node 24 and React | Freeze exact version after the web production build passes. |
 | Tailwind | 4 | Use the Vite integration; this is the web styling stack only. |
-| TanStack Query | 5 | Use the same compatible release in both clients. |
+| TanStack Query | 5; web pin 5.105.0 in P03-S02-T005 | React peer ^18 or ^19. Use this same compatible release when native query integration is implemented; no second state manager or persistence plugin. |
 | Zod | 4 | If using Fastify type-provider version 7 or newer, satisfy its Zod 4.2+ requirement. |
 | Drizzle ORM / Drizzle Kit | Compatible stable pair | Do not copy `@rc` tags from documentation into production manifests. |
 | pg-boss | Stable version compatible with Node 24 / PostgreSQL 18 | Freeze exact release and queue schema lifecycle in Phase 01. |
