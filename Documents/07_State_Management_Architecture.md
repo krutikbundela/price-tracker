@@ -223,6 +223,8 @@ Native credential rotation updates protected storage atomically under the docume
 
 ## 12. Logout and account isolation
 
+P03-S02-T006's injected native controller shares a FIFO actor across recreations using the same composed vault object. Storage operations check generation before and after awaits; late native writes settle before another owner may install. The single renewal envelope excludes access/private data, and durable non-restored intents fence replacement/erasure. Cold start and foreground resume always require online validation. The separate native lifecycle adapter masks on inactive/background/blur and ignores detached/retired callbacks. Actual native marker/clock and privacy behavior remain P11, so the inert shell does not activate this controller. See [D24](24_Mobile_Application_and_Distribution_Spec.md#p03-controller-implementation-boundary--2026-10-29) and [primary evidence](Implementation/Evidence/P03/P03-S02-T006_Native_Credential_Controller.md).
+
 When logout, account deletion, revoked-session detection, or identity replacement begins:
 
 1. Advance the ownership generation and hide/gate private views immediately.

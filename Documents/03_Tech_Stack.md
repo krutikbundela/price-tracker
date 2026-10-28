@@ -137,6 +137,10 @@ Native styling uses `StyleSheet` and shared token values. Web Radix components, 
 
 Use `expo-secure-store` for native session credentials. General app preferences may use ordinary local storage, but credentials must not be placed there. SecureStore is a device credential-storage mechanism, not the source of account truth or a backup system. [S16]
 
+P03-S02-T006 pins `expo-secure-store`57.0.4 and `expo-crypto`57.0.4 within the installed Expo57.0.27 dependency map, plus the existing Zod4.6.5 for the local envelope. The adapter uses asynchronous native random bytes; the pinned synchronous Crypto helper has a development fallback and is not used for credentials. Native lifecycle/backup qualification remains P11; no emulator is required for the injected controller checks. See [D24](24_Mobile_Application_and_Distribution_Spec.md#p03-controller-implementation-boundary--2026-10-29).
+
+The2026-10-29 online Expo checker recommends newer57-family patches for existing framework packages and returns nonzero. Preserve the assigned frozen pins; [BLK-008](Implementation/BLOCKERS_AND_OPEN_QUESTIONS.md#blk-008--remote-expo57-patch-recommendations-differ-from-the-frozen-baseline) records the exact differences and controlled revalidation condition. Installed-map compatibility and actual test/export evidence are separate from this unpassed online recommendation check.
+
 ### Distribution decision
 
 | Route | Decision for this budget |

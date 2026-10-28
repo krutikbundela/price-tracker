@@ -3,7 +3,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useThemeStyles, ThemePreference } from '../theme/ThemeProvider';
 import { Currency } from '@price-tracker/contracts';
 import { createNativeTransport } from '../transport';
+import { createNativeAuthPlatform } from '../features/auth/platform';
 createNativeTransport(fetch); // No request or credential-storage access at startup.
+createNativeAuthPlatform(); // Factories only; platform lifecycle ports remain required.
 export default function FoundationScreen() {
   const styles = useThemeStyles();
   return (

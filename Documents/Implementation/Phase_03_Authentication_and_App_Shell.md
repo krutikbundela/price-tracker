@@ -323,9 +323,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S02-T006 — Implement serialized native credential and renewal controller
 
-- [ ] **P03-S02-T006** — Implement serialized native credential and renewal controller.
+- [x] **P03-S02-T006** — Implement serialized native credential and renewal controller.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T004; P01-S03-T002.  
 **Read:** D24 §§7–12; D19 §§12–13; D07 §12.  
 **Expected files:** apps/mobile/src/features/auth/ controller; injected SecureStore/lifecycle adapter.
@@ -335,6 +335,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** Access remains memory-only; delayed write/delete cannot erase newer owner credentials; unavailable network does not destroy possibly valid renewal; cold private scope requires online validation.
 
 **Verification/evidence:** T28-RENEW-05–06 mocked/injected storage crash points and delayed writes; actual native bundle; declare device keychain/backup/process-kill evidence pending P11. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-29):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T006_Native_Credential_Controller.md)
 
 ### P03-S02-T007 — Expose typed auth routes and validate the operation inventory
 
@@ -691,3 +695,5 @@ Current acceptance (2026-10-27): P03-S02-T004 DONE — Implement atomic rotation
 
 
 Current acceptance (2026-10-28): P03-S02-T005 DONE — Implement browser auth coordinator and multi-tab renewal. [Primary evidence](Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) owns exact checks and limits. Commit before P03-S02-T006; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-29): P03-S02-T006 DONE — Implement serialized native credential and renewal controller. [Primary evidence](Evidence/P03/P03-S02-T006_Native_Credential_Controller.md) owns exact checks and limits. Commit before P03-S02-T007; no additional native/live/manual/operational qualification is implied.

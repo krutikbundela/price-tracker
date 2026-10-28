@@ -10,7 +10,10 @@ const config: ExpoConfig = {
   slug: 'personal-price-tracker',
   version: '0.1.0',
   scheme: 'price-tracker',
-  plugins: ['expo-router'],
+  plugins: [
+    'expo-router',
+    ['expo-secure-store', { faceIDPermission: false, configureAndroidBackup: true }],
+  ],
   android: { package: 'local.pricetracker.foundation' },
   extra: { apiOrigin: 'https://api.price-tracker.invalid', foundation: true },
 };

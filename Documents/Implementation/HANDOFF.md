@@ -1,12 +1,12 @@
 # Implementation Handoff
 
-> Snapshot date: 2026-10-28 (Asia/Calcutta)
+> Snapshot date: 2026-10-29 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S02-T005 passed, task commit pending; P03-S02-T006 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 13/30; overall 53/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 197ce0d4ed1604ef304904ee2651d03a17cd765d; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S02-T006 passed, task commit pending; P03-S02-T007 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 14/30; overall 54/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent ee6e09e60cd3ccb284875965ec90c5e292e5b3b8; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 13/30 accepted; overall53/423. P03-S02-T005 — Implement browser auth coordinator and multi-tab renewal passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
+Current: P03 14/30 accepted; overall54/423. P03-S02-T006 — Implement serialized native credential and renewal controller passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -94,8 +94,8 @@ Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
 
-## Current website-first execution — 2026-10-28
+## Current website-first execution — 2026-10-29
 
-P03-S02-T005 DONE; reviewed parent197ce0d4ed1604ef304904ee2651d03a17cd765d, task commit pending. P03 13/30, overall53/423. [Primary evidence](Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S02-T006 DONE; reviewed parentee6e09e60cd3ccb284875965ec90c5e292e5b3b8, task commit pending. P03 14/30, overall54/423. [Primary evidence](Evidence/P03/P03-S02-T006_Native_Credential_Controller.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Next after commit: P03-S02-T006 — Implement serialized native credential and renewal controller. Read D24 §§7–12; D19 §§12–13; D07 §12. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Next after commit: P03-S02-T007 — Expose typed auth routes and validate the operation inventory. Read D26 §§2–5/10/12; D28 API-01–02. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

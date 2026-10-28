@@ -4,7 +4,7 @@
 > Document version: 1.1.0
 > Snapshot date: 2026-10-28 (Asia/Calcutta)
 > Status: P00 positive checks BLOCKED; P02 Android component runtime pending
-> Accepted tasks: 53/423; P01 DONE; P02 4/22, P03 13/30 (see PROGRESS for current execution)
+> Accepted tasks: 54/423; P01 DONE; P02 4/22, P03 14/30 (see PROGRESS for current execution)
 > Live/device/deployment/recovery verification: NOT RUN
 
 ## 1. Purpose and authority
@@ -18,7 +18,7 @@ OPEN means the stated resolution evidence is absent; RESOLVED preserves dated cl
 | Category | Current record |
 |---|---|
 | Historical control gap | BLK-001 RESOLVED |
-| Concrete prerequisites | BLK-002–007 OPEN |
+| Concrete prerequisites | BLK-002–008 OPEN |
 | P00 | 15 DONE, 7 BLOCKED; six positive checks NOT RUN and closeout not executable |
 | Actual application/provider failures | None; public policy findings do not prove an attempted account denial |
 | Narrow accepted work | P00 inventories/assessments/harness/reports plus P01 local foundation, 21/21; no live qualification |
@@ -76,6 +76,14 @@ Amazon's conditions, Flipkart's unknown actual entitlement, unavailable retrieve
 **Resolution condition / next action:** When the user is ready for Android runtime verification, recheck free memory/storage/acceleration; provision only the approved task-owned API36 x86_64 emulator under `%LOCALAPPDATA%/PriceTracker/P02/`, with two CPUs and bounded memory, using official compatible tooling and Expo Go. Inspect both themes, live OS changes, chrome, safe areas, scrolling and large text; record actual results before accepting T005. Then create the galleries and supply guided assistive-technology review steps under their owning tasks. Do not alter BIOS/Hyper-V/global tooling or substitute a physical target without confirming it.
 
 **Decision impact:** DEC-029 records native deferral; DEC-030 and the approved website-first overlay permit independently verified web scopes and implementation milestone merges. No acceptance contract or 423-task denominator is changed. Preserve the native checkpoint and do not merge P02 as completed while its original obligations remain open.
+
+### BLK-008 — Remote Expo57 patch recommendations differ from the frozen baseline
+
+**State:** OPEN; first observed/reviewed2026-10-29. Resolver Codex for a controlled toolchain compatibility task; no external custodian required. Affects the online latest-recommendation check and future P11 native qualification, not independently ready website/backend work or the injected P03 controller's actual-bundle acceptance.
+
+**Observation:** `expo install --check` online returns nonzero for existing pins: metro-runtime57.0.16→~57.0.17, Expo57.0.27→~57.0.31, constants57.0.21→~57.0.22, linking57.0.12→~57.0.13, router57.0.25→~57.0.29, jest-expo57.0.5→~57.0.6. This is a current remote recommendation, not an observed runtime failure. The user-approved plan preserves verified P01 framework pins; no silent patch upgrade, forced peers or checker exclusion was applied. New SecureStore57.0.4/Crypto57.0.4 satisfy the installed57.0.27 map. [P03 controller evidence](Evidence/P03/P03-S02-T006_Native_Credential_Controller.md) records actual installation/test/export results separately; an offline map pass cannot close this online row.
+
+**Resolution:** review the exact same-family patch changes as a controlled maintenance scope, update the compatibility matrix/lock together if selected, and rerun required installation/static/Jest/Metro/runtime checks. Preserve prior attributed evidence; do not claim newest-patch compatibility or native device qualification meanwhile. Continue ready website/backend tasks without an emulator. Related implementation disposition: DEC-042; D03/D24 own affected documentation. No phase/task denominator changes.
 
 ## 4. Open qualification register
 
