@@ -233,7 +233,9 @@ test('a correct fifth reserved proof installs only its candidate, activates once
       expiresAt: data.flow.expiresAt,
     },
   });
-  expect(await proof.verify(await ticket(), data.input, ctx)).toEqual({ status: 'invalid' });
+  expect(await proof.verify(await ticket(), data.input, ctx)).toEqual({
+    status: 'already_committed',
+  });
 });
 
 test('a wrong fifth exhausts only the challenge and erases its candidate without activating or issuing a receipt', async () => {
@@ -357,7 +359,9 @@ test('lost completion acknowledgement is reconciled by the exact flow/key/transp
       'web',
     ),
   ).toEqual(wrong);
-  expect(await proof.verify(await ticket(), data.input, ctx)).toEqual({ status: 'invalid' });
+  expect(await proof.verify(await ticket(), data.input, ctx)).toEqual({
+    status: 'already_committed',
+  });
 });
 
 test('same-key reservation is in progress without another attempt and body changes conflict after resend', async () => {

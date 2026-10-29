@@ -5,7 +5,7 @@ import { Secret, Instant, Id, Revision, text } from './scalars.js';
 // required; parsing this DTO does not establish credential validity or eligibility.
 export const SignupInput = z.strictObject({
   email: z.string().min(1).max(1024),
-  password: z.string().min(1).max(2048),
+  password: z.string().min(1).max(2048).meta({ writeOnly: true }),
 });
 export const Flow = z
   .strictObject({
@@ -18,21 +18,25 @@ export const Flow = z
   .refine((value) => value.resendAvailableAt < value.expiresAt);
 export type SignupInput = z.infer<typeof SignupInput>;
 export type Flow = z.infer<typeof Flow>;
-export const ResendInput = z.strictObject({ flowHandle: Secret });
+export const ResendInput = z.strictObject({ flowHandle: Secret.meta({ writeOnly: true }) });
 export type ResendInput = z.infer<typeof ResendInput>;
 export const VerifyEmailInput = z.strictObject({
-  flowHandle: Secret,
+  flowHandle: Secret.meta({ writeOnly: true }),
   code: z
     .string()
     .length(8)
-    .regex(/^[0-9]{8}$/),
+    .regex(/^[0-9]{8}$/)
+    .meta({ writeOnly: true }),
 });
-export const ProofStatusInput = z.strictObject({ flowHandle: Secret, receiptKey: Secret });
+export const ProofStatusInput = z.strictObject({
+  flowHandle: Secret.meta({ writeOnly: true }),
+  receiptKey: Secret.meta({ writeOnly: true }),
+});
 export type VerifyEmailInput = z.infer<typeof VerifyEmailInput>;
 export type ProofStatusInput = z.infer<typeof ProofStatusInput>;
 export const LoginInput = z.strictObject({
   email: z.string().min(1).max(1024),
-  password: z.string().min(1).max(2048),
+  password: z.string().min(1).max(2048).meta({ writeOnly: true }),
   clientLabel: text(80).optional(),
 });
 export const WebLoginInput = LoginInput.extend({ expectedContextRevision: Revision });
@@ -125,7 +129,9 @@ export const NativeSession = z
   );
 export type NativeSessionDiscovery = z.infer<typeof NativeSessionDiscovery>;
 export type NativeSession = z.infer<typeof NativeSession>;
-export const RenewInput = z.strictObject({ operationId: Secret });
-export const NativeRenewInput = RenewInput.extend({ renewalSecret: Secret });
+export const RenewInput = z.strictObject({ operationId: Secret.meta({ writeOnly: true }) });
+export const NativeRenewInput = RenewInput.extend({
+  renewalSecret: Secret.meta({ writeOnly: true }),
+});
 export type RenewInput = z.infer<typeof RenewInput>;
 export type NativeRenewInput = z.infer<typeof NativeRenewInput>;

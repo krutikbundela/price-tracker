@@ -14,6 +14,7 @@ import { sessionFingerprints } from './session-tokens.js';
 import { webHeaders, webCookieNames } from './web-policy.js';
 import type { AuthHeaders } from './session-transport.js';
 import { accessPresentation } from './session-transport.js';
+import type { RenewalCredentials } from './renewal.js';
 import type { RequestAdmission, AbuseAdmission } from './abuse.js';
 
 // Header markers select transport, never owner identity. Public native actions
@@ -27,7 +28,12 @@ export function nativePresentation(
   if (rawCookie && rawCookie.length > 8192) throw new AuthServiceError(400, 'INVALID_REQUEST');
   if (
     [...values.keys()].some(
-      (key) => key === 'origin' || key === 'referer' || key.startsWith('sec-fetch-'),
+      (key) =>
+        key === 'origin' ||
+        key === 'referer' ||
+        key.startsWith('sec-fetch-') ||
+        key === 'x-csrf-token' ||
+        key === 'x-pt-web-request',
     ) ||
     rawCookie
       ?.split(';')
@@ -211,6 +217,39 @@ export class NativeAuthService {
         ...(await this.#projection(auth.principal, c.accessSecret)),
         accessSecret: c.accessSecret,
         renewalSecret: c.renewalSecret,
+      });
+    } catch (error) {
+      if (error instanceof AuthServiceError) throw error;
+      throw unavailable();
+    }
+  }
+  async completeRenewal(credentials: RenewalCredentials): Promise<NativeSession> {
+    if (credentials.transport !== 'native') throw unavailable();
+    try {
+      const auth = await this.sessions.authorize(
+        {
+          'x-pt-client': 'native',
+          authorization: 'Bearer ' + credentials.accessSecret,
+        },
+        { scope: 'native_discovery', activity: 'none' },
+      );
+      if (auth.status !== 'authorized')
+        throw auth.status === 'unavailable'
+          ? unavailable()
+          : new AuthServiceError(401, 'AUTH_REQUIRED');
+      const projection = await this.#projection(auth.principal, credentials.accessSecret);
+      if (
+        projection.user.id !== credentials.accountId ||
+        projection.session.id !== credentials.sessionId ||
+        projection.rotationVersion !== credentials.rotationVersion ||
+        projection.accessExpiresAt !== credentials.accessExpiresAt ||
+        projection.session.absoluteExpiresAt !== credentials.absoluteExpiresAt
+      )
+        throw new AuthServiceError(401, 'AUTH_REQUIRED');
+      return NativeSession.parse({
+        ...projection,
+        accessSecret: credentials.accessSecret,
+        renewalSecret: credentials.renewalSecret,
       });
     } catch (error) {
       if (error instanceof AuthServiceError) throw error;

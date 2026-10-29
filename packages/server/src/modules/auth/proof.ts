@@ -64,6 +64,7 @@ type Failure =
   | { status: 'invalid' }
   | { status: 'disabled' }
   | { status: 'conflict' }
+  | { status: 'already_committed' }
   | { status: 'in_progress'; retryAfterSeconds: number };
 export type ProofReservation = { status: 'reserved'; permit: ProofPermit } | Failure;
 export type ProofResult = { status: 'verified'; acknowledgement: Acknowledgement } | Failure;
@@ -176,6 +177,38 @@ export class EmailProofService {
         if (!now || !this.#admission.isLive(ticket)) throw new Error('Proof admission unavailable');
         const admittedAt = this.#admission.operationTime(ticket);
         if (!admittedAt || time(now) < time(admittedAt)) throw new Error('Proof clock unavailable');
+        // Class S never replays a secret-bearing mutation. A matching narrow
+        // receipt may acknowledge its original completed safe outcome instead.
+        // Unknown/decoy attempts do the same bounded receipt lookup, using
+        // their synthetic owner binding rather than skipping database work.
+        const saved = await findReceipt(
+          tx,
+          this.#crypto,
+          owner,
+          operation,
+          context.transport,
+          context.receiptKey,
+          true,
+        );
+        if (
+          row?.user_id === owner &&
+          row.purpose === 'registration' &&
+          time(row.expires_at) > time(now)
+        ) {
+          if (
+            saved &&
+            saved.resource_id === row.id &&
+            time(saved.expires_at) === time(row.expires_at) &&
+            time(saved.expires_at) > time(now)
+          ) {
+            const expected = fingerprints.find((p) => p.keyId === saved.fingerprint_key_id);
+            if (!expected) throw new Error('Required fingerprint key unavailable');
+            if (!constantDigestEqual(expected.digest, saved.request_fingerprint))
+              return { status: 'conflict' };
+            if (saved.state === 'completed' && saved.response_status === 200)
+              return { status: 'already_committed' };
+          }
+        }
         // Unknown/ineligible flows still take bounded selection/lookup/HMAC work.
         const codes = this.#crypto.fingerprints(
           'email_code',

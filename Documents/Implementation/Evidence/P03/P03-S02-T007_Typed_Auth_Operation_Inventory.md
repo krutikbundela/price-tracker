@@ -1,0 +1,51 @@
+# P03-S02-T007 — Typed auth operation composition
+
+IN PROGRESS; owner Codex,2026-10-29. Reviewed parent5acf8088870f0b7621f809fbe42e9509bd0ea1b7; fixed phase entry1f7690c75e3f0cc1d66ac447a366872758a40d08. Clean checkout and predecessor post-commit records PASS:423tasks,54accepted,77primary records,16scoped passes,489links,24protected samples. P03 14/30 accepted. No emulator, provider, deployment or remote action.
+
+Read D26 sections2–5/10/12 and T28-API-01–02; preserve exact implemented operation inventory, DTOs, transport-specific origin/CSRF/native-marker rules and N/S/T recovery. Existing API exposes only bootstrap/login/logout and native login/discovery by explicit composition. Add only already implemented signup/resend/email-proof/proof-status and web/native renewal; recovery, grants, native logout and account operations remain their owning S03 tasks. Renewal must receive a network-only ticket, classify the actual verified family and explicitly serialize safe transport DTOs; browser JSON never contains credentials. Default process activation/private readiness remain closed without required controls. Verification remains pending.
+
+## Execution updates — 2026-10-29
+
+Implemented15 concrete optional auth routes: existing bootstrap, web login/logout, native login/discovery, plus web/native signup, resend, verify-email, proof-status and renewal. No recovery/reset/grant/native-logout/account endpoint is registered early. Default composition stays disabled/not-ready. Public browser calls use current origin/CSRF validation without granting private authority. Native public/renewal rejects browser metadata/CSRF/web markers and prior bearer. Renewal uses a network-only ticket until actual-family classification; its replay metadata and safe current user/session projection are explicitly serialized. Browser credentials stay only in Secure/HttpOnly/host-only cookies, while native returns its separate pair DTO.
+
+Added portable injected flow helpers and native renewal, with fixed transport/base, per-call CSRF/receipt context, exact expected success status, strict response validation and no automatic N/S request retry. Web/native constructors remain inert. OpenAPI now expands only the15 implemented operations with distinct IDs, explicit headers/recovery descriptions and write-only secret request fields; raw native outputs remain separately named schemas. No dependency, persisted schema, migration or new state manager was added.
+
+While composing classS, found the existing primitive returned PROOF_INVALID for a repeated original request even when the matching live narrow receipt proved its completed safe outcome. It now reports already_committed→409OPERATION_ALREADY_COMMITTED, without consuming proof again or issuing a session. This requires original flow, transport, receipt namespace/key and body fingerprint. Different body conflicts, wrong key remains generic invalid; unknown/decoy attempts perform the same bounded receipt lookup. Receipt status still exposes no owner/resource IDs. Existing fifth-attempt and lost-acknowledgment regressions are updated only for this documented disposition; their consumption/count/erasure assertions remain unchanged.
+
+Initial API/PG/TLS suite:9/10 PASS; the final controller recovery assertion used an incorrect table name. Corrected the test to existing app.session_rotation_replays; no model/migration was invented. Its preceding actual request/recovery assertions passed. First focused portable/schema/native-presentation run PASS30 tests/3files in21.56s,start22:43:23 IST. The broader actual PG regression run is in progress. It identified another old same-receipt fifth-proof expectation, updated to the documented already-committed disposition while retaining single-use/no-session assertions. No whole-task PASS is claimed yet.
+
+A transient Windows UNKNOWN occurred while Prettier opened native-auth.ts; the original source remained intact and a normal retry passed. No ACL/global configuration change or truncation workaround was used. User-deferred manual/Narrator/Android runtime remain open; BLK-008's online newest-Expo-patch recommendation is not retried or upgraded in this route task. No provider message or real account was used.
+
+## Final task verification — 2026-10-29
+
+Task-owned implementation acceptance PASS. The corrected/extended actual PG18/TLS operation+proof rerun PASS24 tests/2files in70.64s,start22:49:52 IST. Reuse the unchanged browser14/native9/renewal15 passes from the preceding133.51s five-file run; its sole failure was the old same-receipt fifth-proof expected status, now corrected and rerun with all14 proof cases. Thus62 distinct relevant actual PostgreSQL cases have passing evidence across the five files; no fresh all62 simultaneous pass is invented. New route coverage includes actual native/web signup, bounded decoy resend, proof+minimized receipt, normal login, exact renewal replay/current metadata, old access rejection, conflicts/settling, raw TLS malformed inputs, and typed native client+recreated injected storage recovery after a real server commit. The native controller remains a mock-storage test against real API/PG, not physical process death/keychain evidence.
+
+check:static PASS: format, lint, strict package/API/worker/web/native/root compilation and positive/negative/inert/manifest boundaries. Full unit suite PASS303 tests/37files/34.25s,start22:53:31 IST. No skipped missing script, empty discovery, blanket source exclusion or forced peer was used. The30-case earlier focused schema/client/native-header result is additional attributed evidence, not added again to the303 denominator.
+
+`build` PASS, emitting all shared packages and separate API/worker Node roots without starting them or mutating a database. Production Vite build PASS130modules/1.78s,index-D3HAlwas.js and unchanged token CSS; actual production graph/assets scanner PASS, excluding galleries/fixtures/harness controls. Auth harness build PASS175modules/0.234s,auth-harness-BFSnS2BN.js;6 coordination cases PASS/15.2s in managed Chromium156.0.8078.4. Five built production smoke checks PASS/3.1s. Native Jest PASS4suites/12tests/54.235s, including no startup request/storage activation after typed-client construction.
+
+Actual Android JavaScript export PASS,1worker/no bytecode,1370bundled modules/14.713s,entry-f2a4100dacb5d04dee2a6f265d84020b.js with source map. Final emitted/actual-client graph boundary check PASS129web/1377Metro. This establishes current consumer compilation only; no emulator, signed binary, device install or native HTTP/runtime claim. BLK-008's online patch recommendation remains open; the frozen pins and installed-map route were preserved.
+
+Owned fixture databases/listeners/pools were cleaned by their verified handles. Before build/client suites, guarded stopCluster confirmed and stopped only the tracked local test cluster; no unrelated process/service was selected. There was no provider transport/send, live email, production account, global certificate trust change, push or deployment. Complete UI/account journeys, real-browser/version/manual qualification, native device lifecycle and actual host/mail prerequisites retain their own acceptance.
+
+Final independent review PASS:16 applied migration/history artifacts byte unchanged; lockfile/toolchain/package pins and root/native compiler configuration unchanged from reviewed parent5acf8088870f0b7621f809fbe42e9509bd0ea1b7. Token comparison of auth schemas after removing writeOnly metadata and layout/trailing-comma trivia confirms runtime schema expressions unchanged. Actual DTO/transport tests independently cover behavior. Final source SHA256: API operations9bf6a7c17dca99cf3a4b219a7f38b366b4c1306ee2b54517c0d3050f3f2e8f4f; proof service13139ae16eb6be2a0eafa2d8054ce2052b9941eeb3d9e780e90da70a3f80e5f4; portable flow client59b873bf04819f37a6081146cc0683ba6b7255a77d139bcf478cac2c165b6830; API integration test e8453a255c7a004dbf9a64789c4fb6cb38a1e09903b48b577b70a8b4fa765edf.
+
+All task-owned code/checks pass. Synchronize/stage the original task evidence/records, audit provisional task-commit coverage and commit with Task:P03-S02-T007 before selecting T008. This is not phase completion or the complete website account milestone; no local merge is due yet.
+
+The provisional records update hit a transient Windows UNKNOWN opening D32. Its original90,476-byte file and header remained intact; the normal idempotent retry synchronized the phase/PROGRESS/HANDOFF/D32/README/blocker counts before staging. No data was truncated, no unrelated file was reset and no permission/global setting was changed. Final atomic counts are provisionally55/423 and P03 15/30, pending the required task commit; original gates remain open as described above.
+
+Final explicit schema inspection PASS: password/code/receipt/renewal request fields are writeOnly; Flow output handle and NativeSession pair fields remain visible in their separately named output schemas. Reproducible commands use the pinned wrapper:
+
+```powershell
+./scripts/pnpm.ps1 exec vitest run --config vitest.integration.config.ts tests/auth-operations.integration.test.ts packages/server/tests/proof.integration.test.ts
+./scripts/pnpm.ps1 run check:static
+./scripts/pnpm.ps1 run test:unit
+./scripts/pnpm.ps1 run build
+./scripts/pnpm.ps1 run test:auth:web
+./scripts/pnpm.ps1 run test:web-e2e
+./scripts/pnpm.ps1 run test:mobile
+```
+
+For test:auth:web, the actual recorded target is managed Chromium with one worker/no retries. Native export uses CI=1/EXPO_OFFLINE=1, fixed nonoperational API origin and `expo export --platform android --no-bytecode --source-maps --max-workers 1 --output-dir dist` from the mobile workspace. Keep engines/device/manual/provider rows separately attributed.
+
+Final staged records audit PASS:423tasks,55accepted,78primary records,16scoped passes,498links,24protected samples; reviewed setup SHA256 cb7b11baba030b35501194aca36e2cde950244da2706f441b29b2d51d1c1fa38. Fixed contract/phase-entry baselines and protected P00 identities retained. Explicit staged paths/whitespace and singular D32 contribution agree; no unstaged file before this final note. Commit with the original Task trailer before T008; actual task identity is recorded by the next task/handoff rather than fabricated here.

@@ -11,12 +11,18 @@ import {
   PasswordBlocklist,
   TrustedProxyPolicy,
   NativeAuthService,
+  RegistrationService,
+  RegistrationPolicy,
+  EmailProofService,
+  RenewalService,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
 import { buildApp } from '../../apps/api/src/build-app.js';
 
-export async function browserAuthFixture(options: { native?: boolean; renewal?: boolean } = {}) {
+export async function browserAuthFixture(
+  options: { native?: boolean; renewal?: boolean; flows?: boolean } = {},
+) {
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
   const server: Server = createServer((req, res) =>
@@ -44,7 +50,18 @@ export async function browserAuthFixture(options: { native?: boolean; renewal?: 
         'browser_context',
         'preauth_context',
         'csrf',
-        ...(options.renewal ? (['renewal_replay', 'renewal_operation'] as const) : []),
+        ...(options.renewal || options.flows
+          ? (['renewal_replay', 'renewal_operation'] as const)
+          : []),
+        ...(options.flows
+          ? ([
+              'email_flow',
+              'email_code',
+              'account_mail',
+              'idempotency_key',
+              'idempotency_fingerprint',
+            ] as const)
+          : []),
       ],
       { apiOrigin: origin },
     );
@@ -74,12 +91,55 @@ export async function browserAuthFixture(options: { native?: boolean; renewal?: 
       }),
       browser = new BrowserAuthService(base.db, base.crypto, base.gate, sessions),
       native = new NativeAuthService(base.db, base.crypto, base.gate, sessions);
+    const policy = options.flows
+      ? new RegistrationPolicy({
+          schemaVersion: 1,
+          environment: base.db.config.environment,
+          deploymentId: base.db.config.deploymentId,
+          configRevision: base.db.config.configRevision,
+          registrationEnabled: true,
+          registrationAllowlist: [
+            'flow-one@example.invalid',
+            'flow-two@example.invalid',
+            'flow-resend@example.invalid',
+          ],
+        })
+      : null;
+    const flows = policy
+      ? {
+          registration: new RegistrationService({
+            db: base.db,
+            crypto: base.crypto,
+            admission: base.gate,
+            passwords: service,
+            policy,
+          }),
+          proof: new EmailProofService({
+            db: base.db,
+            crypto: base.crypto,
+            admission: base.gate,
+            policy,
+          }),
+          renewal: new RenewalService(base.db, base.crypto, base.gate),
+        }
+      : null;
     instance = buildApp({
       clock: () => new Date(),
       ready: async () => false,
       webAuth: { browser, admission: base.gate, proxies: new TrustedProxyPolicy([]) },
-      ...(options.native
+      ...(options.native || options.flows
         ? { nativeAuth: { native, admission: base.gate, proxies: new TrustedProxyPolicy([]) } }
+        : {}),
+      ...(flows
+        ? {
+            authOperations: {
+              ...flows,
+              browser,
+              native,
+              admission: base.gate,
+              proxies: new TrustedProxyPolicy([]),
+            },
+          }
         : {}),
     });
     // Harness-only same-origin entry; absent from every production composition.
@@ -166,6 +226,7 @@ export async function browserAuthFixture(options: { native?: boolean; renewal?: 
       sessions,
       browser,
       native,
+      flows,
       phrase,
       account,
       hookAfterVerification(hook: () => Promise<void>) {
@@ -191,7 +252,7 @@ export async function browserAuthFixture(options: { native?: boolean; renewal?: 
           remoteAddress: '198.51.100.' + sequence++,
         });
       },
-      wire(path: string, headers: Record<string, string>, body?: string) {
+      wire(path: string, headers: Record<string, string>, body?: string | Buffer) {
         allowOwnedPort(port);
         return new Promise<{
           status: number;

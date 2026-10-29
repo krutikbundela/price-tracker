@@ -18,6 +18,8 @@ test.each([
   { referer: 'https://example.invalid' },
   { 'sec-fetch-site': 'same-origin' },
   { 'sec-fetch-mode': 'cors' },
+  { 'x-csrf-token': secret },
+  { 'x-pt-web-request': '1' },
   { cookie: '__Host-pt-access=bad' },
   { cookie: '__Host-pt-renewal=bad' },
   { cookie: '__Host-pt-preauth=bad' },

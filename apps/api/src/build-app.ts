@@ -5,6 +5,10 @@ import type { Clock } from '@price-tracker/server';
 import { ProtocolError } from './protocol-error.js';
 import { registerWebAuth, type WebAuthDependencies } from './plugins/web-auth.js';
 import { registerNativeAuth, type NativeAuthDependencies } from './plugins/native-auth.js';
+import {
+  registerAuthOperations,
+  type AuthOperationDependencies,
+} from './plugins/auth-operations.js';
 
 function query(text: string): Record<string, string> {
   const result: Record<string, string> = Object.create(null) as Record<string, string>;
@@ -46,6 +50,7 @@ export function buildApp(dependencies: {
   ready: () => Promise<boolean>;
   webAuth?: Omit<WebAuthDependencies, 'clock'>;
   nativeAuth?: Omit<NativeAuthDependencies, 'clock'>;
+  authOperations?: Omit<AuthOperationDependencies, 'clock'>;
 }) {
   let draining = false;
   const app = Fastify({
@@ -71,6 +76,8 @@ export function buildApp(dependencies: {
     registerWebAuth(app, { ...dependencies.webAuth, clock: dependencies.clock });
   if (dependencies.nativeAuth)
     registerNativeAuth(app, { ...dependencies.nativeAuth, clock: dependencies.clock });
+  if (dependencies.authOperations)
+    registerAuthOperations(app, { ...dependencies.authOperations, clock: dependencies.clock });
   app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_request, body, done) => {
     try {
@@ -125,6 +132,7 @@ export function buildApp(dependencies: {
       reply.header('Retry-After', String(error.retryAfterSeconds));
     reply
       .code(status)
+      .header('Vary', 'Origin, X-PT-Client')
       .header('Cache-Control', 'no-store')
       .header('Pragma', 'no-cache')
       .header('X-Request-ID', request.id)

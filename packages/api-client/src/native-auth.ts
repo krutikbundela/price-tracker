@@ -3,8 +3,10 @@ import {
   NativeSession,
   NativeSessionDiscovery,
   Secret,
+  NativeRenewInput,
 } from '@price-tracker/contracts';
 import { createClient, type FetchTransport, type Result } from './transport.js';
+import { createAuthFlowClient } from './auth-flows.js';
 export function createNativeAuthClient(options: {
   fetch: FetchTransport;
   base: string;
@@ -16,6 +18,19 @@ export function createNativeAuthClient(options: {
   // Validate configuration now; no credentials, timers, connection or request.
   client({ 'X-PT-Client': 'native' });
   return {
+    flows: createAuthFlowClient({ ...options, transport: 'native' }),
+    async renew(input: NativeRenewInput, signal?: AbortSignal): Promise<Result<NativeSession>> {
+      const parsed = NativeRenewInput.safeParse(input);
+      if (!parsed.success) return { kind: 'protocol', uncertain: false };
+      return client({ 'X-PT-Client': 'native' }).request({
+        method: 'POST',
+        path: '/auth/native/renew',
+        body: parsed.data,
+        decoder: NativeSession,
+        expectedStatus: 200,
+        ...(signal ? { signal } : {}),
+      });
+    },
     async login(input: LoginInput, signal?: AbortSignal): Promise<Result<NativeSession>> {
       const parsed = LoginInput.safeParse(input);
       if (!parsed.success) return { kind: 'protocol', uncertain: false };

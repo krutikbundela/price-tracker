@@ -1,4 +1,15 @@
-import { createClient, type FetchTransport } from '@price-tracker/api-client';
+import {
+  createClient,
+  createNativeAuthClient,
+  type FetchTransport,
+} from '@price-tracker/api-client';
+export function createNativeAuthTransport(fetch: FetchTransport) {
+  return createNativeAuthClient({
+    fetch,
+    base: 'https://api.price-tracker.invalid/api/v1',
+    timeoutMs: 20000,
+  });
+}
 export function createNativeTransport(
   fetch: FetchTransport,
   headers: () => Promise<Readonly<Record<string, string>>> = async () => ({}),

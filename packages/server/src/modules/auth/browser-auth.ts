@@ -17,6 +17,7 @@ import { sessionFingerprints } from './session-tokens.js';
 import { newOpaqueSecret } from './random.js';
 import { WebPolicy, webHeaders, webCookie, clearWebCookie, type WebCookies } from './web-policy.js';
 import type { AuthHeaders } from './session-transport.js';
+import type { RenewalCredentials } from './renewal.js';
 
 import { AuthServiceError as BrowserAuthError } from './auth-error.js';
 export { AuthServiceError as BrowserAuthError } from './auth-error.js';
@@ -38,6 +39,7 @@ interface Projection {
   accessExpiresAt: string;
   epoch: string;
   csrfRevision: string;
+  rotationVersion: string;
 }
 interface State {
   transaction: Transaction;
@@ -261,6 +263,7 @@ export class BrowserAuthService {
       ).toISOString(),
       epoch: family.security_epoch,
       csrfRevision: family.csrf_revision,
+      rotationVersion: family.rotation_version,
     };
   }
   async #checkCsrf(
@@ -391,6 +394,77 @@ export class BrowserAuthService {
             accessExpiresAt: current?.accessExpiresAt ?? null,
           }),
           set,
+        );
+      });
+    } catch (error) {
+      if (error instanceof BrowserAuthError) throw error;
+      throw fault();
+    }
+  }
+  /** Public flow boundary only; grants no account/catalog authority. */
+  async authorizePublic(headers: AuthHeaders): Promise<void> {
+    const cookies = this.policy.validate(headers, 'unsafe');
+    try {
+      await this.#state(cookies, async (state) => {
+        await this.#checkCsrf(headers, state, await this.#current(state));
+      });
+    } catch (error) {
+      if (error instanceof BrowserAuthError) throw error;
+      throw fault();
+    }
+  }
+  async completeRenewal(
+    headers: AuthHeaders,
+    credentials: RenewalCredentials,
+  ): Promise<WebAuthResponse<WebSession>> {
+    const cookies = this.policy.validate(headers, 'unsafe');
+    if (credentials.transport !== 'web') throw fault();
+    try {
+      return await this.#state({ ...cookies, access: credentials.accessSecret }, async (state) => {
+        const current = await this.#current(state);
+        if (
+          !current ||
+          !state.context ||
+          current.user.id !== credentials.accountId ||
+          current.session.id !== credentials.sessionId ||
+          current.rotationVersion !== credentials.rotationVersion ||
+          current.accessExpiresAt !== credentials.accessExpiresAt ||
+          current.session.absoluteExpiresAt !== credentials.absoluteExpiresAt
+        )
+          throw new BrowserAuthError(401, 'AUTH_REQUIRED');
+        const csrf = this.#csrf(null, current)[0];
+        if (!csrf) throw fault();
+        const at = await clock(state.transaction);
+        return response(
+          WebSession.parse({
+            user: current.user,
+            session: current.session,
+            accessExpiresAt: credentials.accessExpiresAt,
+            rotationVersion: credentials.rotationVersion,
+            csrfToken: csrf.digest.toString('base64url'),
+            csrfExpiresAt: new Date(
+              Math.min(
+                Date.parse(current.session.idleExpiresAt),
+                Date.parse(current.session.absoluteExpiresAt),
+                state.context.expires_at.getTime(),
+              ),
+            ).toISOString(),
+            contextRevision: state.context.operation_revision,
+          }),
+          [
+            webCookie(
+              'access',
+              credentials.accessSecret,
+              new Date(credentials.accessExpiresAt),
+              at,
+            ),
+            webCookie(
+              'renewal',
+              credentials.renewalSecret,
+              new Date(credentials.renewalExpiresAt),
+              at,
+            ),
+          ],
         );
       });
     } catch (error) {

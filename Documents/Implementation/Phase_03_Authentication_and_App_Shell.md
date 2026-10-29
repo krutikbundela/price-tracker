@@ -342,9 +342,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S02-T007 — Expose typed auth routes and validate the operation inventory
 
-- [ ] **P03-S02-T007** — Expose typed auth routes and validate the operation inventory.
+- [x] **P03-S02-T007** — Expose typed auth routes and validate the operation inventory.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T005, P03-S02-T006.  
 **Read:** D26 §§2–5/10/12; D28 API-01–02.  
 **Expected files:** packages/contracts/ auth schemas; packages/api-client/ operations; API route composition/OpenAPI.
@@ -354,6 +354,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** No ORM/secret leaks or undocumented transport fallback; public route cannot reveal real/decoy identity; login loss requires deliberate fresh action rather than automatic replay.
 
 **Verification/evidence:** Schema/OpenAPI and raw-wire coverage inventory, invalid/unknown/duplicate keys and content types; explicit cross-consumer typecheck/build and API contract tests. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-29):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md)
 
 ### P03-S02-T008 — Verify session, renewal and owner-isolation gate
 
@@ -697,3 +701,6 @@ Current acceptance (2026-10-27): P03-S02-T004 DONE — Implement atomic rotation
 Current acceptance (2026-10-28): P03-S02-T005 DONE — Implement browser auth coordinator and multi-tab renewal. [Primary evidence](Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) owns exact checks and limits. Commit before P03-S02-T006; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-29): P03-S02-T006 DONE — Implement serialized native credential and renewal controller. [Primary evidence](Evidence/P03/P03-S02-T006_Native_Credential_Controller.md) owns exact checks and limits. Commit before P03-S02-T007; no additional native/live/manual/operational qualification is implied.
+
+
+Current acceptance (2026-10-29): P03-S02-T007 DONE — Expose typed auth routes and validate the operation inventory. [Primary evidence](Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md) owns exact checks and limits. Commit before P03-S02-T008; no additional native/live/manual/operational qualification is implied.

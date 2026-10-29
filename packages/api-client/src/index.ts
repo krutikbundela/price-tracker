@@ -7,6 +7,7 @@ export {
   type Result,
 } from './transport.js';
 export { createNativeAuthClient } from './native-auth.js';
+export { createAuthFlowClient, type AuthFlowContext } from './auth-flows.js';
 export {
   credentialDeadline,
   deadlineRemaining,

@@ -44,11 +44,77 @@ const body = (name: string) => ({
   content: { 'application/json': { schema: ref(name) } },
 });
 
+function additionalAuthPaths(): Record<string, object> {
+  const paths: Record<string, object> = {};
+  for (const transport of ['web', 'native'] as const) {
+    const suffix = transport === 'web' ? 'Web' : 'Native';
+    for (const [path, stem, input, output, status, recovery] of [
+      ['signup', 'requestSignup', 'SignupInput', 'Flow', '202', 'N: deliberate new action only'],
+      ['resend', 'resendProof', 'ResendInput', 'Flow', '202', 'N: no automatic resend'],
+      [
+        'verify-email',
+        'verifyEmail',
+        'VerifyEmailInput',
+        'Acknowledgement',
+        '200',
+        'S: single proof consumption; use narrow proof-status after uncertainty',
+      ],
+      [
+        'proof-status',
+        'readProofOutcome',
+        'ProofStatusInput',
+        'MutationReceipt',
+        '200',
+        'Narrow flow+receipt capability; no identity or resource IDs',
+      ],
+      [
+        'renew',
+        'renewSession',
+        transport === 'web' ? 'RenewInput' : 'NativeRenewInput',
+        transport === 'web' ? 'WebSession' : 'NativeSession',
+        '200',
+        'T: one saved operation, bounded 60-second encrypted replay, no ordinary idempotency or access fallback',
+      ],
+    ]) {
+      if (!path || !stem || !input || !output || !status || !recovery)
+        throw Error('Auth operation inventory');
+      paths[`/auth/${transport}/${path}`] = {
+        post: {
+          operationId: stem + suffix,
+          requestBody: body(input),
+          parameters: [
+            transport === 'web'
+              ? header('X-CSRF-Token', ref('Secret'))
+              : header('X-PT-Client', { type: 'string', const: 'native' }),
+            ...(path === 'verify-email' ? [header('Idempotency-Key', ref('Secret'))] : []),
+          ],
+          description: `${recovery}. Explicit ${transport} transport only; no-store including failures. ${
+            transport === 'web'
+              ? 'Same-origin JSON and current bootstrap/session CSRF; raw credentials are cookies only.'
+              : 'No browser metadata, app cookies or prior bearer on public/renewal operations.'
+          }`,
+          responses: {
+            [status]: json(output),
+            '400': failure,
+            '403': failure,
+            '409': failure,
+            '429': failure,
+            '503': failure,
+            ...(path === 'renew' ? { '401': failure } : {}),
+          },
+        },
+      };
+    }
+  }
+  return paths;
+}
+
 export const openapi = {
   openapi: '3.1.1',
   info: { title: 'Price Tracker — foundation schemas', version: '0.1.0' },
   servers: [{ url: '/api/v1' }],
   paths: {
+    ...additionalAuthPaths(),
     '/auth/native/login': {
       post: {
         operationId: 'loginNative',

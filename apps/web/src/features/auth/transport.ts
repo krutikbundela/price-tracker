@@ -7,7 +7,12 @@ import {
   Id,
   type LoginInput,
 } from '@price-tracker/contracts';
-import type { FetchTransport, Result, Request } from '@price-tracker/api-client';
+import {
+  createAuthFlowClient,
+  type FetchTransport,
+  type Result,
+  type Request,
+} from '@price-tracker/api-client';
 import { createWebTransport } from '../../transport.js';
 export interface WebAuthPort {
   bootstrap(signal: AbortSignal): Promise<Result<WebBootstrap>>;
@@ -21,10 +26,13 @@ export interface WebAuthPort {
   privateRequest<T>(input: Request<T>, owner: string, csrf: string): Promise<Result<T>>;
 }
 /** All auth context is per call and memory-only. Construction performs no request. */
-export function createWebAuthTransport(fetch: FetchTransport): WebAuthPort {
+export function createWebAuthTransport(fetch: FetchTransport): WebAuthPort & {
+  flows: ReturnType<typeof createAuthFlowClient>;
+} {
   const client = (headers: Readonly<Record<string, string>>) =>
     createWebTransport(fetch, async () => headers);
   return {
+    flows: createAuthFlowClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
     bootstrap(signal) {
       return client({ 'X-PT-Web-Request': '1' }).request({
         method: 'GET',

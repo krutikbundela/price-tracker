@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import {
   AuthServiceError,
   WebBoundaryError,
+  IdentityInputError,
   type AbuseAdmission,
   type TrustedProxyPolicy,
   type RequestAdmission,
@@ -17,6 +18,7 @@ export function authRoutes(
   app: FastifyInstance,
   dependencies: AuthRouteDependencies,
   paths: readonly string[],
+  networkOnly: readonly string[] = [],
 ) {
   const tickets = new WeakMap<FastifyRequest, RequestAdmission>(),
     routes = new Set(paths);
@@ -36,10 +38,12 @@ export function authRoutes(
         result.status === 'limited' ? 'RATE_LIMITED' : 'SERVICE_UNAVAILABLE',
         result.status === 'limited' ? result.retryAfterSeconds : null,
       );
-    const classified = await dependencies.admission.classify(result.ticket, {
-      accountId: null,
-      sessionId: null,
-    });
+    const classified = networkOnly.includes(request.url.split('?')[0] ?? '')
+      ? { status: 'admitted' as const }
+      : await dependencies.admission.classify(result.ticket, {
+          accountId: null,
+          sessionId: null,
+        });
     if (classified.status !== 'admitted')
       throw new ProtocolError(
         classified.status === 'limited' ? 429 : 503,
@@ -72,18 +76,19 @@ export function authRoutes(
       if (!value) throw new ProtocolError(503, 'SERVICE_UNAVAILABLE');
       return value;
     },
-    meta(request: FastifyRequest) {
+    meta(request: FastifyRequest, replayed = false) {
       return {
         requestId: request.id,
         serverTime: dependencies.clock().toISOString(),
         apiVersion: 'v1' as const,
-        replayed: false,
+        replayed,
       };
     },
     async guarded<T>(reply: FastifyReply, run: () => Promise<T>): Promise<T> {
       try {
         return await run();
       } catch (error) {
+        if (error instanceof IdentityInputError) throw new ProtocolError(400, 'INVALID_REQUEST');
         if (error instanceof AuthServiceError || error instanceof WebBoundaryError) {
           const retry = error instanceof AuthServiceError ? error.retryAfterSeconds : null;
           if (retry !== null) reply.header('Retry-After', String(retry));

@@ -167,6 +167,8 @@ P03 internal issuance/authorization implementation is tracked in [S02-T001 evide
 
 Secret-bearing login responses are not ordinary idempotency-cache entries. If a response is lost, an explicit new login can create a new family within the cap; clients do not automatically replay login or password mutations. A browser login replaces its coordination context's previous family as section 11 specifies. Rate limits and family admission bound the effect. No production default credentials, unconditional operator login or retail-account credential reuse.
 
+P03-S02-T007 composes the implemented public proof/flow and renewal operations through the exact D26 inventory, with explicit DTO projection and transport admission. A repeated original proof plus its matching unexpired narrow receipt returns409OPERATION_ALREADY_COMMITTED, never another consumption or implicit login; a changed body conflicts and a wrong receipt remains generic invalid. Unknown/decoy submissions take the same bounded receipt lookup. Clients recover through proof-status and never automatically resubmit a password/code. [Primary evidence](Implementation/Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md) owns actual results; complete account UI and real email lifecycle receipt remain separate acceptance.
+
 ## 10. Session lifetime and validation
 
 | Setting | Initial shared policy |
