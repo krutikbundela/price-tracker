@@ -647,7 +647,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S02-T005 | DONE | [P03-S02-T005](Implementation/Evidence/P03/P03-S02-T005_Browser_Auth_Coordinator.md) |
 | P03-S02-T006 | DONE | [P03-S02-T006](Implementation/Evidence/P03/P03-S02-T006_Native_Credential_Controller.md) |
 | P03-S02-T007 | DONE | [P03-S02-T007](Implementation/Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md) |
-| P03-S02-T008 | NOT STARTED | NOT RUN |
+| P03-S02-T008 | DONE | [P03-S02-T008](Implementation/Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md) |
 | P03-S03-T001 | NOT STARTED | NOT RUN |
 | P03-S03-T002 | NOT STARTED | NOT RUN |
 | P03-S03-T003 | NOT STARTED | NOT RUN |
@@ -692,6 +692,8 @@ P03-S02-T005 contributes implement browser auth coordinator and multi-tab renewa
 P03-S02-T006 contributes implement serialized native credential and renewal controller through [primary evidence](Implementation/Evidence/P03/P03-S02-T006_Native_Credential_Controller.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 P03-S02-T007 contributes expose typed auth routes and validate the operation inventory through [primary evidence](Implementation/Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S02-T008 contributes verify session, renewal and owner-isolation gate through [primary evidence](Implementation/Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 

@@ -361,9 +361,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S02-T008 — Verify session, renewal and owner-isolation gate
 
-- [ ] **P03-S02-T008** — Verify session, renewal and owner-isolation gate.
+- [x] **P03-S02-T008** — Verify session, renewal and owner-isolation gate.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T007.  
 **Read:** D28 §§9–10/14; D19 §21.  
 **Expected files:** Evidence/P03 session gate and fixes.
@@ -373,6 +373,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** Revocation is durable across replicas/restart; invalid authority cannot be restored by local state; generation guards and server fences both have evidence.
 
 **Verification/evidence:** Run T28-AUTH-04/06/07, RENEW-01–06 and OWN-03 applicable cases; record storage mocks separately from physical-device results. Record evidence and execution updates under section 3.
+
+**Execution state (2026-10-29):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md)
 
 ## 6. Sprint P03-S03 — Recovery, sensitive actions and account shutdown
 
@@ -704,3 +708,5 @@ Current acceptance (2026-10-29): P03-S02-T006 DONE — Implement serialized nati
 
 
 Current acceptance (2026-10-29): P03-S02-T007 DONE — Expose typed auth routes and validate the operation inventory. [Primary evidence](Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md) owns exact checks and limits. Commit before P03-S02-T008; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-10-29): P03-S02-T008 DONE — Verify session, renewal and owner-isolation gate. [Primary evidence](Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md) owns exact checks and limits. Commit before P03-S03-T001; no additional native/live/manual/operational qualification is implied.

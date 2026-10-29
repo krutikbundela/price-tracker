@@ -1,6 +1,7 @@
 import { fork, type ChildProcess } from 'node:child_process';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import { z } from 'zod';
 import { privateRoot, type TestRun } from '@price-tracker/test-support/node';
 
@@ -25,6 +26,14 @@ export async function launch(file: string, env: NodeJS.ProcessEnv, args: string[
     env: withEgress(env, [55432]),
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
     windowsHide: true,
+    // Node's native type stripping does not map .js source specifiers to
+    // maintained .ts files. Use the already pinned project loader explicitly;
+    // do not depend on whichever flags the parent test runner inherited.
+    ...(file.endsWith('.ts')
+      ? {
+          execArgv: ['--import', pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href],
+        }
+      : {}),
   });
   // No inherited terminal and no secret-bearing child output is forwarded.
   child.stdout?.resume();

@@ -69,6 +69,8 @@ Use the Expo-compatible Jest preset and native testing setup for the selected Ex
 
 Follow document 04's paths. The following describes planned placement; this document creates none of these modules.
 
+P03-S02-T008 execution finding (2026-10-29): owned `.ts` process harnesses explicitly use the project's pinned tsx4.23.15 through child execArgv. Node's native type stripping does not resolve maintained `.js` source specifiers to `.ts`; inherited parent-runner flags are not a reproducible runtime contract. Emitted `.js` process launch flags remain unchanged. Preserve child-only egress restrictions, protected run/role/config validation, bounded startup/exit, tracked handles and safe IPC; no credential-bearing stdout/stderr is forwarded. The actual auth replica and queue-worker restart checks are recorded in the [session gate](Implementation/Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md). Test-only principal probes/barriers stay outside application contracts and production graphs.
+
 | Location | Contents |
 |---|---|
 | Colocated `*.test.ts` / `*.test.tsx` | Portable/domain, API-injection and component tests |

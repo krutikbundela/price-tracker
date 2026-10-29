@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-10-29 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S02-T007 passed, task commit pending; P03-S02-T008 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 15/30; overall 55/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 5acf8088870f0b7621f809fbe42e9509bd0ea1b7; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S02-T008 passed, task commit pending; P03-S03-T001 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 16/30; overall 56/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent fc98de2988fd645d4e308875ab9da278aa5c3d39; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 15/30 accepted; overall55/423. P03-S02-T007 — Expose typed auth routes and validate the operation inventory passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
+Current: P03 16/30 accepted; overall56/423. P03-S02-T008 — Verify session, renewal and owner-isolation gate passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -96,6 +96,6 @@ Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; tw
 
 ## Current website-first execution — 2026-10-29
 
-P03-S02-T007 DONE; reviewed parent5acf8088870f0b7621f809fbe42e9509bd0ea1b7, task commit pending. P03 15/30, overall55/423. [Primary evidence](Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S02-T008 DONE; reviewed parentfc98de2988fd645d4e308875ab9da278aa5c3d39, task commit pending. P03 16/30, overall56/423. [Primary evidence](Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Next after commit: P03-S02-T008 — Verify session, renewal and owner-isolation gate. Read D28 §§9–10/14; D19 §21. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Next after commit: P03-S03-T001 — Implement action-bound reauthentication grants. Read D19 §15; D25 §6.8; D26 §§3.3/4–5. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

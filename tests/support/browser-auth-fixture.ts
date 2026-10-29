@@ -19,9 +19,10 @@ import {
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
 import { buildApp } from '../../apps/api/src/build-app.js';
+import { registerOwnedPrincipalProbe } from './auth-principal-probe.js';
 
 export async function browserAuthFixture(
-  options: { native?: boolean; renewal?: boolean; flows?: boolean } = {},
+  options: { native?: boolean; renewal?: boolean; flows?: boolean; gate?: boolean } = {},
 ) {
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
@@ -123,6 +124,8 @@ export async function browserAuthFixture(
           renewal: new RenewalService(base.db, base.crypto, base.gate),
         }
       : null;
+    let responseBarrier: ((body: string, cookies: readonly string[]) => Promise<void>) | null =
+      null;
     instance = buildApp({
       clock: () => new Date(),
       ready: async () => false,
@@ -142,6 +145,26 @@ export async function browserAuthFixture(
           }
         : {}),
     });
+    if (options.gate) {
+      registerOwnedPrincipalProbe(instance.app, sessions);
+      instance.app.addHook('onSend', async (request, reply, payload) => {
+        if (
+          responseBarrier &&
+          request.url === '/api/v1/auth/web/login' &&
+          reply.statusCode === 200 &&
+          typeof payload === 'string'
+        ) {
+          const barrier = responseBarrier;
+          responseBarrier = null;
+          const raw = reply.getHeader('set-cookie');
+          await barrier(
+            payload,
+            Array.isArray(raw) ? raw.map(String) : typeof raw === 'string' ? [raw] : [],
+          );
+        }
+        return payload;
+      });
+    }
     // Harness-only same-origin entry; absent from every production composition.
     instance.app.get('/__owned_auth_harness', async (_req, reply) =>
       reply
@@ -227,6 +250,10 @@ export async function browserAuthFixture(
       browser,
       native,
       flows,
+      holdNextLoginResponse(barrier: (body: string, cookies: readonly string[]) => Promise<void>) {
+        if (!options.gate || responseBarrier) throw Error('Owned response barrier unavailable');
+        responseBarrier = barrier;
+      },
       phrase,
       account,
       hookAfterVerification(hook: () => Promise<void>) {
