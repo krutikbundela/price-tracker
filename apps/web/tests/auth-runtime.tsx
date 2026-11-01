@@ -3,14 +3,24 @@ import { createRoot } from 'react-dom/client';
 import { z } from 'zod';
 import { createBrowserAuthRuntime, coordinationKey } from '../src/features/auth/browser-runtime.js';
 import { PrivateAuthBoundary } from '../src/features/auth/PrivateAuthBoundary.js';
+import { createBrowserLogoutController } from '../src/features/auth/logout.js';
+import { createWebAuthTransport } from '../src/features/auth/transport.js';
 import './auth-harness.css';
 // SYNTHETIC_AUTH_COORDINATOR_HARNESS: built only by its explicit test configuration.
+let logout: ReturnType<typeof createBrowserLogoutController> | null = null;
 const runtime = createBrowserAuthRuntime({
   target: window,
-  pendingLogout: () => false,
+  pendingLogout: () => logout?.pending() ?? true,
   maskPrivate: () => {
     document.documentElement.dataset.privateHidden = 'true';
   },
+});
+logout = createBrowserLogoutController({
+  local: () => window.localStorage,
+  session: () => window.sessionStorage,
+  randomId: () => crypto.randomUUID(),
+  port: createWebAuthTransport(window.fetch.bind(window)),
+  coordinator: runtime.coordinator,
 });
 runtime.coordinator.subscribe(() => {
   if (runtime.coordinator.getSnapshot().mode === 'active')
@@ -80,6 +90,20 @@ function App() {
         }}
       >
         Recheck synthetic session
+      </button>
+      <button
+        onClick={() => {
+          void logout?.logout();
+        }}
+      >
+        Sign out synthetic session
+      </button>
+      <button
+        onClick={() => {
+          void logout?.retry();
+        }}
+      >
+        Retry synthetic logout
       </button>
       <button
         onClick={() => {

@@ -3,6 +3,7 @@ import {
   WebSession,
   WebLoginInput,
   RenewInput,
+  WebLogoutInput,
   Secret,
   Id,
   type LoginInput,
@@ -26,16 +27,38 @@ export interface WebAuthPort {
   ): Promise<Result<WebSession>>;
   privateRequest<T>(input: Request<T>, owner: string, csrf: string): Promise<Result<T>>;
 }
+export interface WebLogoutPort {
+  bootstrap(signal: AbortSignal): Promise<Result<WebBootstrap>>;
+  logout(revision: string, csrf: string, signal: AbortSignal): Promise<Result<never>>;
+}
 /** All auth context is per call and memory-only. Construction performs no request. */
-export function createWebAuthTransport(fetch: FetchTransport): WebAuthPort & {
-  flows: ReturnType<typeof createAuthFlowClient>;
-  reauth: ReturnType<typeof createReauthClient>;
-} {
+export function createWebAuthTransport(fetch: FetchTransport): WebAuthPort &
+  WebLogoutPort & {
+    flows: ReturnType<typeof createAuthFlowClient>;
+    reauth: ReturnType<typeof createReauthClient>;
+  } {
   const client = (headers: Readonly<Record<string, string>>) =>
     createWebTransport(fetch, async () => headers);
   return {
     flows: createAuthFlowClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
     reauth: createReauthClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
+    logout(revision, csrf, signal) {
+      const value = WebLogoutInput.safeParse({ expectedContextRevision: revision });
+      if (!value.success || !Secret.safeParse(csrf).success)
+        return Promise.resolve({ kind: 'protocol', uncertain: false });
+      return client({ 'X-CSRF-Token': csrf }).request({
+        method: 'POST',
+        path: '/auth/web/logout',
+        body: value.data,
+        expectedStatus: 204,
+        decoder: {
+          parse(): never {
+            throw Error('Logout must be empty');
+          },
+        },
+        signal,
+      });
+    },
     bootstrap(signal) {
       return client({ 'X-PT-Web-Request': '1' }).request({
         method: 'GET',

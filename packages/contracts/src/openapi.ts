@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { Id, Instant, Revision, Minor, Quantity, Currency, Secret } from './scalars.js';
-import { Meta, Failure, Acknowledgement, MutationReceipt } from './protocol.js';
+import { Id, Instant, Revision, Minor, Quantity, Currency, Secret, Cursor } from './scalars.js';
+import { Meta, Failure, Acknowledgement, MutationReceipt, page } from './protocol.js';
 import {
   SignupInput,
   Flow,
@@ -26,6 +26,7 @@ import {
   ProfilePatch,
   PasswordChangeInput,
   OperationStatusInput,
+  SessionControlInput,
 } from './auth.js';
 
 const ref = (name: string) => ({ $ref: '#/components/schemas/' + name });
@@ -141,6 +142,90 @@ export const openapi = {
   info: { title: 'Price Tracker — foundation schemas', version: '0.1.0' },
   servers: [{ url: '/api/v1' }],
   paths: {
+    '/auth/native/logout': {
+      post: {
+        operationId: 'logoutNative',
+        security: [{ nativeAccess: [] }],
+        parameters: [header('X-PT-Client', { type: 'string', const: 'native' })],
+        requestBody: body('EmptyInput'),
+        description:
+          'L-class current-family revocation only. Valid unknown, expired or already-revoked access acknowledgement grants no access; no Idempotency-Key.',
+        responses: {
+          '204': { description: 'Revocation acknowledged; empty body' },
+          '400': failure,
+          '401': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    '/me/sessions': {
+      get: {
+        operationId: 'listSessions',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: [
+          ...accountHeaders(false, false),
+          {
+            name: 'limit',
+            in: 'query',
+            required: false,
+            schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+          },
+          { name: 'cursor', in: 'query', required: false, schema: ref('Cursor') },
+        ],
+        description:
+          'Owned safe summaries only; issuedAt/ID descending, fixed cutoff, owner/operation/limit-bound 15-minute cursor. Read does not keep sessions alive.',
+        responses: {
+          '200': json('SessionPage'),
+          '400': failure,
+          '401': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    '/me/sessions/{sessionId}/revoke': {
+      post: {
+        operationId: 'revokeOtherSession',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: [
+          ...accountHeaders(true, true),
+          { name: 'sessionId', in: 'path', required: true, schema: ref('Id') },
+        ],
+        requestBody: body('SessionControlInput'),
+        description:
+          'S-class granted noncurrent owned-family revocation. Repeated committed intent acknowledges outcome without replaying response.',
+        responses: {
+          '200': json('SessionSummary'),
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '404': failure,
+          '409': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    '/me/logout-all': {
+      post: {
+        operationId: 'logoutAllSessions',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: accountHeaders(true, true),
+        requestBody: body('SessionControlInput'),
+        description:
+          'S-class granted all-family revocation including caller; fresh login before ordinary safe outcome lookup.',
+        responses: {
+          '204': { description: 'Revocation committed; empty body' },
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '409': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
     ...Object.fromEntries(
       ['web', 'native'].map((transport) => [
         `/auth/${transport}/reauth`,
@@ -371,6 +456,10 @@ export const openapi = {
         OperationStatusInput,
         Acknowledgement,
         MutationReceipt,
+        Cursor,
+        SessionControlInput,
+        SessionPage: page(SessionSummary),
+        EmptyInput: z.strictObject({}),
       }).map(([name, schema]) => [
         name,
         z.toJSONSchema(schema, { target: 'draft-2020-12', unrepresentable: 'throw' }),

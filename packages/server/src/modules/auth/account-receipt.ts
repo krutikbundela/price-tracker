@@ -6,8 +6,14 @@ import { findReceipt, receiptBinding, type ReceiptRow } from './proof-persistenc
 import { constantDigestEqual } from './keyring.js';
 import { SafeMetadataV1 } from './safe-metadata.js';
 import { AuthServiceError } from './auth-error.js';
-export type AccountOperation = 'updateMe' | 'changePassword';
-export const accountOperations: readonly string[] = Object.freeze(['updateMe', 'changePassword']);
+export type AccountOperation =
+  'updateMe' | 'changePassword' | 'revokeOtherSession' | 'logoutAllSessions';
+export const accountOperations: readonly string[] = Object.freeze([
+  'updateMe',
+  'changePassword',
+  'revokeOtherSession',
+  'logoutAllSessions',
+]);
 export function accountPrints(
   crypto: AuthCrypto,
   owner: string,
@@ -50,7 +56,11 @@ function metadata(
       state === 'completed'
         ? operation === 'updateMe'
           ? 'profile_updated'
-          : 'password_changed'
+          : operation === 'changePassword'
+            ? 'password_changed'
+            : operation === 'revokeOtherSession'
+              ? 'session_revoked'
+              : 'sessions_revoked'
         : 'account_mutation_pending',
     status: state,
     version: 'account_mutation_v1',
@@ -58,7 +68,7 @@ function metadata(
     correlationId: grantId,
     outcome: state === 'completed' ? 'completed' : null,
     diagnosticCodes: [],
-    httpStatus: state === 'completed' ? 200 : null,
+    httpStatus: state === 'completed' ? (operation === 'logoutAllSessions' ? 204 : 200) : null,
   });
 }
 export const readAccountReceipt = (
@@ -107,7 +117,7 @@ export async function completeAccountReceipt(
   grantId: string | null,
 ): Promise<void> {
   const updated = await tx.client.query(
-    `UPDATE app.api_idempotency_records SET state='completed',response_status=200,resource_revision=$4,
+    `UPDATE app.api_idempotency_records SET state='completed',response_status=$7,resource_revision=$4,
     safe_result=$5,updated_at=$6,revision=revision+1 WHERE id=$1 AND user_id=$2 AND operation=$3 AND state='in_progress' AND expires_at>$6 RETURNING id`,
     [
       id,
@@ -116,6 +126,7 @@ export async function completeAccountReceipt(
       revision,
       JSON.stringify(metadata(owner, operation, 'completed', grantId)),
       at,
+      operation === 'logoutAllSessions' ? 204 : 200,
     ],
   );
   if (updated.rowCount !== 1) throw new AuthServiceError(503, 'SERVICE_UNAVAILABLE');
@@ -156,13 +167,16 @@ export async function accountReceiptDto(
       expiresAt: null,
     });
   if (!row || !receiptLive(row, at)) return missing();
-  if (row.state === 'completed' && row.response_status === 200)
+  if (
+    row.state === 'completed' &&
+    row.response_status === (operation === 'logoutAllSessions' ? 204 : 200)
+  )
     return MutationReceipt.parse({
       operation,
       resourceId: operation === 'updateMe' ? row.resource_id : null,
       resourceRevision: operation === 'updateMe' ? row.resource_revision : null,
       state: 'completed',
-      originalStatus: 200,
+      originalStatus: row.response_status,
       expiresAt: row.expires_at.toISOString(),
     });
   if (await receiptPending(tx, row, at))

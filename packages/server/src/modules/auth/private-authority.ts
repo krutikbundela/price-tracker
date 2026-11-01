@@ -1,5 +1,6 @@
 import type { Database } from '../../database/connection.js';
 import type { AuthCrypto } from './crypto.js';
+import type { CryptoPurpose } from './keyring.js';
 import type { SessionService } from './sessions.js';
 import type { BrowserAuthService } from './browser-auth.js';
 import { accessPresentation, type AuthHeaders } from './session-transport.js';
@@ -98,6 +99,7 @@ export function withPrivateAuthority<T>(
   authority: GrantAuthority,
   receipt: boolean,
   operation: (scope: AuthScope) => Promise<T>,
+  purposes: readonly CryptoPurpose[] = [],
 ): Promise<T> {
   return withAuthScope(
     db,
@@ -111,6 +113,7 @@ export function withPrivateAuthority<T>(
             ? (['csrf', 'browser_context'] as const)
             : []),
           ...(receipt ? (['idempotency_key', 'idempotency_fingerprint'] as const) : []),
+          ...purposes,
         ]),
     },
     async (scope) => {

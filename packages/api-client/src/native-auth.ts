@@ -21,6 +21,22 @@ export function createNativeAuthClient(options: {
   return {
     flows: createAuthFlowClient({ ...options, transport: 'native' }),
     reauth: createReauthClient({ ...options, transport: 'native' }),
+    async logout(accessSecret: string, signal?: AbortSignal): Promise<Result<never>> {
+      const value = Secret.safeParse(accessSecret);
+      if (!value.success) return { kind: 'protocol', uncertain: false };
+      return client({ 'X-PT-Client': 'native', Authorization: 'Bearer ' + value.data }).request({
+        method: 'POST',
+        path: '/auth/native/logout',
+        body: {},
+        expectedStatus: 204,
+        decoder: {
+          parse(): never {
+            throw Error('Logout must be empty');
+          },
+        },
+        ...(signal ? { signal } : {}),
+      });
+    },
     async renew(input: NativeRenewInput, signal?: AbortSignal): Promise<Result<NativeSession>> {
       const parsed = NativeRenewInput.safeParse(input);
       if (!parsed.success) return { kind: 'protocol', uncertain: false };

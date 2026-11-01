@@ -173,6 +173,16 @@ const server = createServer(async (request, response) => {
       else failure(response, 409, 'ROTATION_CONFLICT');
       return;
     }
+    if (request.method === 'POST' && url.pathname === '/api/v1/auth/web/logout') {
+      if (request.headers['x-csrf-token'] !== csrf) {
+        failure(response, 403, 'CSRF_INVALID');
+        return;
+      }
+      active = false;
+      response.writeHead(204);
+      response.end();
+      return;
+    }
     if (request.method === 'GET' && url.pathname === '/api/v1/me') {
       if (!active) {
         failure(response, 401, 'AUTH_REQUIRED');

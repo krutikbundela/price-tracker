@@ -43,6 +43,7 @@ export interface NativeAuthPorts {
   login(input: LoginInput): Promise<Result<NativeSession>>;
   renew(input: NativeRenewInput): Promise<Result<NativeSession>>;
   revokeIssued(access: string, family: string): Promise<void>;
+  logout?(access: string): Promise<Result<never>>;
   schedule(delayMs: number, callback: () => void): () => void;
   clearPrivate(): void;
 }
@@ -309,6 +310,28 @@ export function createNativeCredentialController(ports: NativeAuthPorts) {
       if (busy === expected) busy = null;
     }
   }
+  async function clearLocal() {
+    const expected = fence();
+    try {
+      await serial(expected, async () => {
+        const journal = await marker();
+        await saveMarker({
+          ...journal,
+          intent: { id: Id.parse(await io(() => ports.randomId())), kind: 'logout' },
+        });
+        await clearVault();
+        check(expected);
+        const current = await marker();
+        await saveMarker({ ...current, intent: null });
+      });
+      check(expected);
+      gate('sign-in');
+      return { expected, cleared: true };
+    } catch {
+      if (current(expected)) gate('retry');
+      return { expected, cleared: false };
+    }
+  }
   return {
     get state(): NativeAuthState {
       if (!current(generation)) return 'gated';
@@ -389,27 +412,29 @@ export function createNativeCredentialController(ports: NativeAuthPorts) {
         if (busy === expected) busy = null;
       }
     },
-    // Low-level durable local erasure. Remote logout and user-facing session
-    // controls belong to S03-T004; this method makes no server-revocation claim.
-    async clearLocal() {
-      const expected = fence();
-      try {
-        await serial(expected, async () => {
-          const journal = await marker();
-          await saveMarker({
-            ...journal,
-            intent: { id: Id.parse(await io(() => ports.randomId())), kind: 'logout' },
-          });
-          await clearVault();
-          check(expected);
-          const current = await marker();
-          await saveMarker({ ...current, intent: null });
-        });
-        check(expected);
-        gate('sign-in');
-      } catch {
-        if (current(expected)) gate('retry');
+    clearLocal,
+    async logout() {
+      const captured = access?.secret ?? null;
+      // Fence/clear synchronously before storage or network yields. No renewal retry queue.
+      const local = await clearLocal();
+      let confirmed = false;
+      if (captured && ports.logout) {
+        try {
+          confirmed = (await ports.logout(captured)).kind === 'empty';
+        } catch {
+          /* Unknown remote outcome remains explicit. */
+        }
       }
+      return {
+        localCleared: local.cleared,
+        serverRevocationConfirmed: confirmed,
+        current: current(local.expected),
+        message: !local.cleared
+          ? 'Sign-out storage could not be confirmed. This application remains locked.'
+          : confirmed
+            ? 'Signed out on this device.'
+            : 'Signed out on this device; server revocation was not confirmed.',
+      };
     },
   };
 }

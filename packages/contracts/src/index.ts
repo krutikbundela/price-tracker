@@ -17,4 +17,9 @@ export { NativeSession, NativeSessionDiscovery } from './auth.js';
 export { RenewInput, NativeRenewInput } from './auth.js';
 export { GrantTarget, ReauthInput, ActionGrant } from './auth.js';
 export { RecoveryInput, ResetPasswordInput } from './auth.js';
-export { ProfilePatch, PasswordChangeInput, OperationStatusInput } from './auth.js';
+export {
+  ProfilePatch,
+  PasswordChangeInput,
+  OperationStatusInput,
+  SessionControlInput,
+} from './auth.js';

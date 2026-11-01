@@ -91,6 +91,10 @@ describe('D25/D26 portable foundation', () => {
         '/me',
         '/me/password-change',
         '/me/operation-status',
+        '/me/sessions',
+        '/me/sessions/{sessionId}/revoke',
+        '/me/logout-all',
+        '/auth/native/logout',
       ].sort(),
     );
     expect(openapi.components.schemas['Minor']).toMatchObject({ type: 'string' });

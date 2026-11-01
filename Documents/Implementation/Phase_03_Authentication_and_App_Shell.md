@@ -439,9 +439,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S03-T004 — Implement owned session controls and online/offline logout
 
-- [ ] **P03-S03-T004** — Implement owned session controls and online/offline logout.
+- [x] **P03-S03-T004** — Implement owned session controls and online/offline logout.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S03-T001.  
 **Read:** D19 §16; D23 §20; D24 §12; D26 §§4.2–4.3/5.  
 **Expected files:** session inventory/revoke/logout-all routes; platform logout controllers.
@@ -451,6 +451,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** Other-account session IDs return safe not-found; native unknown/revoked logout grants no access; browser reload cannot silently resume pending logout; logout-all revokes current too.
 
 **Verification/evidence:** PG/API ownership and grant/revision cases; offline reload and delayed login/renewal/storage tests; retained receipt/status behavior after re-login. Record evidence and execution updates under section 3.
+
+**Execution state (2026-11-01):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md)
 
 ### P03-S03-T005 — Implement deletion admission, effect gate and narrow status receipt
 
@@ -728,3 +732,5 @@ Current acceptance (2026-11-01): P03-S03-T001 DONE — Implement action-bound re
 Current acceptance (2026-11-01): P03-S03-T002 DONE — Implement recovery issuance and atomic password reset. [Primary evidence](Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md) owns exact checks and limits. Commit before P03-S03-T003; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-11-01): P03-S03-T003 DONE — Implement authenticated password change and safe profile editing. [Primary evidence](Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md) owns exact checks and limits. Commit before P03-S03-T004; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-11-01): P03-S03-T004 DONE — Implement owned session controls and online/offline logout. [Primary evidence](Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) owns exact checks and limits. Commit before P03-S03-T005; no additional native/live/manual/operational qualification is implied.

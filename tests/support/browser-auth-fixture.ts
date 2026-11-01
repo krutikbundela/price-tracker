@@ -17,6 +17,7 @@ import {
   RenewalService,
   GrantService,
   AccountService,
+  SessionControlService,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
@@ -31,6 +32,7 @@ export async function browserAuthFixture(
     gate?: boolean;
     grants?: boolean;
     account?: boolean;
+    controls?: boolean;
   } = {},
 ) {
   let instance: ReturnType<typeof buildApp> | undefined,
@@ -60,6 +62,7 @@ export async function browserAuthFixture(
         'browser_context',
         'preauth_context',
         'csrf',
+        ...(options.controls ? (['api_cursor'] as const) : []),
         ...(options.grants ? (['reauth_grant'] as const) : []),
         ...(options.renewal || options.flows
           ? (['renewal_replay', 'renewal_operation'] as const)
@@ -164,6 +167,22 @@ export async function browserAuthFixture(
       clock: () => new Date(),
       ready: async () => false,
       webAuth: { browser, admission: base.gate, proxies: new TrustedProxyPolicy([]) },
+      ...(options.controls && grants
+        ? {
+            sessionControls: {
+              controls: new SessionControlService({
+                db: base.db,
+                crypto: base.crypto,
+                sessions,
+                browser,
+                grants,
+                admission: base.gate,
+              }),
+              admission: base.gate,
+              proxies: new TrustedProxyPolicy([]),
+            },
+          }
+        : {}),
       ...(accountService
         ? {
             account: {

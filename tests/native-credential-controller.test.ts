@@ -137,6 +137,75 @@ function fixture() {
     },
   };
 }
+
+test('native online/offline logout clears private state and vault before a single captured-family attempt', async () => {
+  for (const acknowledged of [true, false]) {
+    const f = fixture(),
+      c = f.controller();
+    await c.login({
+      email: 'synthetic@example.invalid',
+      password: 'Synthetic example password 729!',
+    });
+    expect(c.state).toBe('signed-in');
+    const old = c.generation;
+    f.ports.logout = vi.fn(async (access: string): Promise<Result<never>> => {
+      expect(access).toBe(f.issued.accessSecret);
+      expect(c.access(a, old)).toBeNull();
+      expect(f.stored).toBeNull();
+      return acknowledged ? { kind: 'empty' } : { kind: 'uncertain', reason: 'network' };
+    });
+    const result = await c.logout();
+    expect(result).toMatchObject({
+      localCleared: true,
+      serverRevocationConfirmed: acknowledged,
+      current: true,
+    });
+    expect(c.state).toBe('sign-in');
+    expect(f.ports.logout).toHaveBeenCalledTimes(1);
+    expect(f.journal?.intent).toBeNull();
+    expect(f.stored).toBeNull();
+  }
+});
+test('native late logout response cannot delete a newly installed credential generation', async () => {
+  const f = fixture(),
+    c = f.controller(),
+    delayed = deferred<Result<never>>();
+  await c.login({
+    email: 'synthetic@example.invalid',
+    password: 'Synthetic example password 729!',
+  });
+  const logout = vi.fn(() => delayed.promise);
+  f.ports.logout = logout;
+  const old = c.logout();
+  await until(() => logout.mock.calls.length === 1);
+  await c.login({
+    email: 'synthetic@example.invalid',
+    password: 'Synthetic example password 729!',
+  });
+  const installed = f.stored,
+    generation = c.generation;
+  delayed.resolve({ kind: 'empty' });
+  expect(await old).toMatchObject({ current: false });
+  expect(f.stored).toBe(installed);
+  expect(c.access(a, generation)).toBe(f.issued.accessSecret);
+});
+test('native failed erasure retains durable nonsecret logout intent and refuses reuse after reconstruction', async () => {
+  const f = fixture(),
+    c = f.controller();
+  await c.login({
+    email: 'synthetic@example.invalid',
+    password: 'Synthetic example password 729!',
+  });
+  vi.mocked(f.ports.vault.remove).mockRejectedValue(Error('Owned storage refusal'));
+  const result = await c.logout();
+  expect(result.localCleared).toBe(false);
+  expect(result.serverRevocationConfirmed).toBe(false);
+  expect(f.journal?.intent?.kind).toBe('logout');
+  expect(c.state).toBe('retry');
+  const rebuilt = f.controller();
+  await rebuilt.resume();
+  expect(rebuilt.state).not.toBe('signed-in');
+});
 const login = { email: 'synthetic@example.invalid', password: 'Synthetic-only-password' };
 
 test('construction is inert; fresh installation clears surviving credentials before creating marker', async () => {

@@ -21,6 +21,7 @@ export function authRoutes(
   paths: readonly string[],
   networkOnly: readonly string[] = [],
   keyed: readonly string[] = [],
+  queries: Readonly<Record<string, readonly string[]>> = {},
 ) {
   const tickets = new WeakMap<FastifyRequest, RequestAdmission>(),
     routes = new Set(paths);
@@ -33,7 +34,12 @@ export function authRoutes(
     )
   )
     throw Error('Invalid route idempotency assignment');
-  const owns = (request: FastifyRequest) => routes.has(request.url.split('?')[0] ?? '');
+  const route = (request: FastifyRequest) =>
+    request.routeOptions.url ?? request.url.split('?')[0] ?? '';
+  const owns = (request: FastifyRequest) => routes.has(route(request));
+  app.addHook('onRoute', (options) => {
+    if (routes.has(options.url)) options.bodyLimit = 8192;
+  });
   app.addHook('onRequest', async (request) => {
     if (!owns(request)) return;
     let network;
@@ -49,7 +55,7 @@ export function authRoutes(
         result.status === 'limited' ? 'RATE_LIMITED' : 'SERVICE_UNAVAILABLE',
         result.status === 'limited' ? result.retryAfterSeconds : null,
       );
-    const classified = networkOnly.includes(request.url.split('?')[0] ?? '')
+    const classified = networkOnly.includes(route(request))
       ? { status: 'admitted' as const }
       : await dependencies.admission.classify(result.ticket, {
           accountId: null,
@@ -71,11 +77,16 @@ export function authRoutes(
   app.addHook('preValidation', async (request) => {
     if (owns(request)) {
       const raw = request.headers['idempotency-key'];
-      const required = keyed.includes(request.method + ' ' + (request.url.split('?')[0] ?? ''));
+      const required = keyed.includes(request.method + ' ' + route(request));
       if (required ? !Secret.safeParse(raw).success : raw !== undefined)
         throw new ProtocolError(400, 'INVALID_REQUEST');
     }
-    if (owns(request) && Object.keys(request.query ?? {}).length > 0)
+    if (
+      owns(request) &&
+      Object.keys(request.query ?? {}).some(
+        (key) => request.method !== 'GET' || !queries[route(request)]?.includes(key),
+      )
+    )
       throw new ProtocolError(400, 'INVALID_REQUEST');
     if (
       owns(request) &&

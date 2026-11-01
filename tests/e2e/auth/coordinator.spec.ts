@@ -128,7 +128,7 @@ test('storage event fallback carries only bounded nonsecret hints and cannot ins
     '123e4567-e89b-42d3-a456-426614174002',
   );
 });
-test('blocked optional messaging storage does not substitute for the injected logout gate or current server verification', async ({
+test('blocked storage requires confirmed logout before restoration and uses the tab fallback without a durable origin claim', async ({
   context,
 }) => {
   await context.addInitScript(() => {
@@ -141,9 +141,42 @@ test('blocked optional messaging storage does not substitute for the injected lo
   });
   const page = await context.newPage();
   await page.goto('/auth-harness.html');
+  await expect(page.getByLabel('Auth state')).toHaveText('ending_session');
+  await page.getByRole('button', { name: 'Retry synthetic logout' }).click();
   await expect(page.getByLabel('Auth state')).toHaveText('signed_out');
   await page.getByRole('button', { name: 'Demand synthetic session' }).click();
   await expect(page.getByLabel('Auth state')).toHaveText('active');
   await page.getByRole('button', { name: 'Read synthetic private data' }).click();
   await expect(page.getByLabel('Synthetic private result')).toHaveText('synthetic owner A result');
+});
+
+test('actual persistent logout marker gates a reloaded document until explicit confirmed revocation', async ({
+  page,
+  context,
+  request,
+}) => {
+  await page.goto('/auth-harness.html');
+  await page.getByRole('button', { name: 'Demand synthetic session' }).click();
+  await expect(page.getByLabel('Auth state')).toHaveText('active');
+  await page.getByLabel('Synthetic private draft').fill('Synthetic private draft before logout');
+  await context.route('**/api/v1/auth/web/logout', (route) => route.abort());
+  await page.getByRole('button', { name: 'Sign out synthetic session' }).click();
+  await expect(page.getByLabel('Auth state')).toHaveText('ending_session');
+  await expect(page.getByLabel('Synthetic private draft')).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('pt.web.logout-pending.v1')))
+    .not.toBeNull();
+  await page.reload();
+  await expect(page.getByLabel('Auth state')).toHaveText('ending_session');
+  const before = await (await request.get('/__synthetic/status')).json();
+  await page.getByRole('button', { name: 'Demand synthetic session' }).click();
+  expect((await (await request.get('/__synthetic/status')).json()).renewals).toBe(before.renewals);
+  await context.unroute('**/api/v1/auth/web/logout');
+  await page.getByRole('button', { name: 'Retry synthetic logout' }).click();
+  await expect(page.getByLabel('Auth state')).toHaveText('signed_out');
+  expect(
+    await page.evaluate(() => localStorage.getItem('pt.web.logout-confirmed.v1')),
+  ).not.toBeNull();
+  await page.reload();
+  await expect(page.getByLabel('Auth state')).toHaveText('signed_out');
 });

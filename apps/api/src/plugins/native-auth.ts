@@ -9,6 +9,7 @@ export function registerNativeAuth(app: FastifyInstance, dependencies: NativeAut
   const { ticket, meta, guarded } = authRoutes(app, dependencies, [
     '/api/v1/auth/native/login',
     '/api/v1/auth/native/session',
+    '/api/v1/auth/native/logout',
   ]);
   app.post('/api/v1/auth/native/login', async (request, reply) =>
     guarded(reply, async () => {
@@ -20,6 +21,12 @@ export function registerNativeAuth(app: FastifyInstance, dependencies: NativeAut
     guarded(reply, async () => {
       const data = await dependencies.native.discover(ticket(request), request.headers);
       return success(NativeSessionDiscovery).parse({ data, meta: meta(request) });
+    }),
+  );
+  app.post('/api/v1/auth/native/logout', async (request, reply) =>
+    guarded(reply, async () => {
+      await dependencies.native.logout(ticket(request), request.headers, request.body);
+      return reply.code(204).send();
     }),
   );
 }

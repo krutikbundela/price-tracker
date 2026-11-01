@@ -651,7 +651,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S03-T001 | DONE | [P03-S03-T001](Implementation/Evidence/P03/P03-S03-T001_Action_Bound_Grants.md) |
 | P03-S03-T002 | DONE | [P03-S03-T002](Implementation/Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md) |
 | P03-S03-T003 | DONE | [P03-S03-T003](Implementation/Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md) |
-| P03-S03-T004 | NOT STARTED | NOT RUN |
+| P03-S03-T004 | DONE | [P03-S03-T004](Implementation/Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) |
 | P03-S03-T005 | NOT STARTED | NOT RUN |
 | P03-S03-T006 | NOT STARTED | NOT RUN |
 | P03-S03-T007 | NOT STARTED | NOT RUN |
@@ -700,6 +700,8 @@ P03-S03-T001 contributes implement action-bound reauthentication grants through 
 P03-S03-T002 contributes implement recovery issuance and atomic password reset through [primary evidence](Implementation/Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 P03-S03-T003 contributes implement authenticated password change and safe profile editing through [primary evidence](Implementation/Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S03-T004 contributes implement owned session controls and online/offline logout through [primary evidence](Implementation/Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 

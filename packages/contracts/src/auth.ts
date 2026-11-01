@@ -96,6 +96,11 @@ export type WebLoginInput = z.infer<typeof WebLoginInput>;
 export type WebLogoutInput = z.infer<typeof WebLogoutInput>;
 export type User = z.infer<typeof User>;
 export type SessionSummary = z.infer<typeof SessionSummary>;
+export const SessionControlInput = z.strictObject({
+  expectedRevision: Revision,
+  grant: Secret.meta({ writeOnly: true }),
+});
+export type SessionControlInput = z.infer<typeof SessionControlInput>;
 export type WebBootstrap = z.infer<typeof WebBootstrap>;
 export type WebSession = z.infer<typeof WebSession>;
 export const NativeSessionDiscovery = z

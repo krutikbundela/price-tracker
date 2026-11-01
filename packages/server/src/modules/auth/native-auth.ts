@@ -7,13 +7,14 @@ import {
 } from '@price-tracker/contracts';
 import type { Database } from '../../database/connection.js';
 import type { AuthCrypto } from './crypto.js';
-import { SessionService, type SessionPrincipal } from './sessions.js';
+import { SessionService, revokeSessionFamily, type SessionPrincipal } from './sessions.js';
 import { AuthServiceError } from './auth-error.js';
 import { withAuthScope } from './persistence.js';
 import { sessionFingerprints } from './session-tokens.js';
 import { webHeaders, webCookieNames } from './web-policy.js';
 import type { AuthHeaders } from './session-transport.js';
 import { accessPresentation } from './session-transport.js';
+import { assertOutsideTransaction } from '../../database/connection.js';
 import type { RenewalCredentials } from './renewal.js';
 import type { RequestAdmission, AbuseAdmission } from './abuse.js';
 
@@ -271,6 +272,76 @@ export class NativeAuthService {
           ? unavailable()
           : new AuthServiceError(401, 'AUTH_REQUIRED');
       return await this.#projection(auth.principal, secret);
+    } catch (error) {
+      if (error instanceof AuthServiceError) throw error;
+      throw unavailable();
+    }
+  }
+  /** L-class: a matching secret can only revoke its own family, never authorize a read. */
+  async logout(ticket: RequestAdmission, headers: AuthHeaders, raw: unknown): Promise<void> {
+    assertOutsideTransaction();
+    const secret = nativePresentation(headers, 'access');
+    if (
+      !secret ||
+      !raw ||
+      typeof raw !== 'object' ||
+      Array.isArray(raw) ||
+      Object.keys(raw).length !== 0
+    )
+      throw new AuthServiceError(400, 'INVALID_REQUEST');
+    if (this.admission.consumeRead(ticket).status !== 'admitted') throw unavailable();
+    try {
+      const prints = sessionFingerprints(this.crypto, 'access', 'native', secret);
+      const ids = prints.map((v) => v.keyId),
+        digests = prints.map((v) => v.digest);
+      const lookup = `SELECT t.user_id,t.session_id FROM app.session_tokens t JOIN unnest($1::text[],$2::bytea[]) d(key_id,digest) ON t.digest_key_id=d.key_id AND t.token_digest=d.digest WHERE t.kind='access' AND t.transport='native'`;
+      const found = await this.db.connection(
+        async (client) =>
+          (await client.query<{ user_id: string; session_id: string }>(lookup, [ids, digests]))
+            .rows,
+      );
+      if (found.length > 1) throw unavailable();
+      const reference = found[0];
+      await withAuthScope(
+        this.db,
+        {
+          browserContextId: null,
+          accountIds: reference ? [reference.user_id] : [],
+          lockCrypto: (tx) => this.crypto.lockSelection(tx, ['session_access']),
+        },
+        async (scope) => {
+          if (!this.admission.isLive(ticket)) throw unavailable();
+          if (!reference) return;
+          const current = (
+            await scope.transaction.client.query<{ user_id: string; session_id: string }>(lookup, [
+              ids,
+              digests,
+            ])
+          ).rows;
+          if (
+            current.length !== 1 ||
+            current[0]?.user_id !== reference.user_id ||
+            current[0].session_id !== reference.session_id
+          )
+            throw unavailable();
+          const family = (
+            await scope.transaction.client.query(
+              "SELECT id FROM app.sessions WHERE id=$1 AND user_id=$2 AND transport='native' AND browser_context_id IS NULL FOR UPDATE",
+              [reference.session_id, reference.user_id],
+            )
+          ).rows[0];
+          if (!family) throw unavailable();
+          const at = (
+            await scope.transaction.client.query<{ at: Date }>(
+              "SELECT date_trunc('milliseconds',clock_timestamp()) AS at",
+            )
+          ).rows[0]?.at;
+          if (!at) throw unavailable();
+          await revokeSessionFamily(scope.transaction, reference.session_id, 'logout', at);
+          if (!this.admission.isLive(ticket)) throw unavailable();
+        },
+      );
+      if (!this.admission.isLive(ticket)) throw unavailable();
     } catch (error) {
       if (error instanceof AuthServiceError) throw error;
       throw unavailable();

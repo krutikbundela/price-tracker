@@ -182,23 +182,29 @@ test('incorrect success status or extra secret/owner response fields is protocol
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-test('twenty-one concrete implemented OpenAPI operations have distinct IDs and no future endpoint claims', async () => {
+test('twenty-five concrete implemented OpenAPI operations have distinct IDs and no future endpoint claims', async () => {
   const entries = Object.entries(openapi.paths),
     ids: string[] = [];
-  expect(entries).toHaveLength(20);
+  expect(entries).toHaveLength(24);
   for (const [path, definition] of entries) {
-    expect(path).not.toContain('{');
+    if (path.includes('{')) expect(path).toBe('/me/sessions/{sessionId}/revoke');
     for (const operation of Object.values(definition) as { operationId: string }[])
       ids.push(operation.operationId);
   }
-  expect(new Set(ids).size).toBe(21);
+  expect(new Set(ids).size).toBe(25);
   expect(ids).toContain('readProofOutcomeWeb');
   expect(ids).toContain('renewSessionNative');
+  for (const definition of Object.values(openapi.paths))
+    for (const operation of Object.values(definition) as {
+      security?: Record<string, unknown>[];
+    }[]) {
+      for (const alternative of operation.security ?? [])
+        for (const name of Object.keys(alternative))
+          expect(Object.hasOwn(openapi.components.securitySchemes, name)).toBe(true);
+    }
   for (const id of ['getMe', 'updateMe', 'changePassword', 'getOperationStatus'])
     expect(ids).toContain(id);
-  expect(
-    entries.some(([path]) => /recovery|reset-password|deletion|native\/logout/.test(path)),
-  ).toBe(false);
+  expect(entries.some(([path]) => /recovery|reset-password|deletion/.test(path))).toBe(false);
   expect(openapi.components.schemas['SignupInput']).toMatchObject({
     properties: { password: { writeOnly: true } },
   });
@@ -213,4 +219,32 @@ test('twenty-one concrete implemented OpenAPI operations have distinct IDs and n
   } finally {
     await built.app.close();
   }
+});
+
+test('native logout client sends only the captured access with exact empty204 and no automatic retry', async () => {
+  const fetch = vi.fn<FetchTransport>(async () => ({
+    status: 204,
+    headers: new Headers(),
+    arrayBuffer: async () => new ArrayBuffer(0),
+  }));
+  const client = createNativeAuthClient({
+    fetch,
+    base: 'https://api.price-tracker.invalid/api/v1',
+  });
+  expect(fetch).not.toHaveBeenCalled();
+  expect((await client.logout(secret)).kind).toBe('empty');
+  const call = fetch.mock.calls[0];
+  if (!call) throw Error('Expected native logout dispatch');
+  const [url, init] = call;
+  expect(url).toBe('https://api.price-tracker.invalid/api/v1/auth/native/logout');
+  expect(init.body).toBe('{}');
+  expect(init.credentials).toBe('omit');
+  const h = new Headers(init.headers);
+  expect(h.get('Authorization')).toBe('Bearer ' + secret);
+  expect(h.get('X-PT-Client')).toBe('native');
+  expect(h.get('Idempotency-Key')).toBeNull();
+  expect(h.get('X-PT-Account-ID')).toBeNull();
+  fetch.mockRejectedValueOnce(Error('Owned lost acknowledgement'));
+  expect((await client.logout(secret)).kind).toBe('uncertain');
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

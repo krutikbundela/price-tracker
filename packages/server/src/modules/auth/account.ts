@@ -28,6 +28,7 @@ import { normalizePassword } from './identity.js';
 import { revokeAccountAuthority, cancelAccountProofs } from './account-revocation.js';
 import {
   accountOperations,
+  type AccountOperation,
   accountPrints,
   readAccountReceipt,
   receiptLive,
@@ -221,7 +222,7 @@ export class AccountService {
         value = parsed(OperationStatusInput, raw);
       if (!accountOperations.includes(value.operation))
         throw new AuthServiceError(400, 'INVALID_REQUEST');
-      const operation = value.operation as 'updateMe' | 'changePassword';
+      const operation = value.operation as AccountOperation;
       return await this.#scope(ticket, a, true, async (scope) =>
         accountReceiptDto(
           scope.transaction,
