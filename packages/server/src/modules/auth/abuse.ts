@@ -241,6 +241,25 @@ export class AbuseAdmission {
     this.#emit('read', result);
     return result;
   }
+  /** One private request may compose receipt and grant guards under the same
+   * already charged actual owner/family. This never extends its deadline or
+   * rebinds an anonymous/different principal ticket. It grants no identity. */
+  async admitPrivate(
+    ticket: RequestAdmission,
+    principal: { accountId: string; sessionId: string },
+  ): Promise<AdmissionOutcome> {
+    if (!Id.safeParse(principal.accountId).success || !Id.safeParse(principal.sessionId).success)
+      return unavailable();
+    const current = this.#tickets.get(ticket);
+    if (!current || this.#closing || current.deadline <= performance.now()) return unavailable();
+    if (current.phase === 'consumed' || current.phase === 'classified') {
+      if (current.accountId !== principal.accountId || current.sessionId !== principal.sessionId)
+        return unavailable();
+      return current.phase === 'consumed' ? { status: 'admitted' } : this.consumeRead(ticket);
+    }
+    const result = await this.classify(ticket, principal);
+    return result.status === 'admitted' ? this.consumeRead(ticket) : result;
+  }
   /** Confirmed durable endpoint-admission time; no client or wall-clock input. */
   operationTime(ticket: RequestAdmission): Date | null {
     const value = this.#get(ticket, 'consumed')?.admittedAt;

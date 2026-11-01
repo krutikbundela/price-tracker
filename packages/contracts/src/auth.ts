@@ -170,3 +170,18 @@ export const ResetPasswordInput = VerifyEmailInput.extend({
 });
 export type RecoveryInput = z.infer<typeof RecoveryInput>;
 export type ResetPasswordInput = z.infer<typeof ResetPasswordInput>;
+export const ProfilePatch = z
+  .strictObject({ expectedRevision: Revision, displayName: text(80).nullable().optional() })
+  .refine((value) => value.displayName !== undefined);
+export const PasswordChangeInput = z.strictObject({
+  expectedRevision: Revision,
+  grant: Secret.meta({ writeOnly: true }),
+  newPassword: SignupInput.shape.password,
+});
+export const OperationStatusInput = z.strictObject({
+  operation: z.string().min(1).max(80),
+  idempotencyKey: Secret.meta({ writeOnly: true }),
+});
+export type ProfilePatch = z.infer<typeof ProfilePatch>;
+export type PasswordChangeInput = z.infer<typeof PasswordChangeInput>;
+export type OperationStatusInput = z.infer<typeof OperationStatusInput>;

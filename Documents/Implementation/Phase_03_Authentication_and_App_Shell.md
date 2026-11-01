@@ -420,9 +420,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S03-T003 — Implement authenticated password change and safe profile editing
 
-- [ ] **P03-S03-T003** — Implement authenticated password change and safe profile editing.
+- [x] **P03-S03-T003** — Implement authenticated password change and safe profile editing.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S03-T001.  
 **Read:** D19 §§3/14; D25 §5; D26 §§4–5.  
 **Expected files:** server password-change/profile services and /me routes.
@@ -432,6 +432,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** All sessions including caller are revoked on password replacement; profile cannot change email, role, verification or another owner; routine change does not silently pause price alerts.
 
 **Verification/evidence:** PG stale-hash/revision and simultaneous-change tests, R-class profile replay versus S-class proof receipt, secret audit and re-login validation. Record evidence and execution updates under section 3.
+
+**Execution state (2026-11-01):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md)
 
 ### P03-S03-T004 — Implement owned session controls and online/offline logout
 
@@ -722,3 +726,5 @@ Current acceptance (2026-10-29): P03-S02-T008 DONE — Verify session, renewal a
 Current acceptance (2026-11-01): P03-S03-T001 DONE — Implement action-bound reauthentication grants. [Primary evidence](Evidence/P03/P03-S03-T001_Action_Bound_Grants.md) owns exact checks and limits. Commit before P03-S03-T002; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-11-01): P03-S03-T002 DONE — Implement recovery issuance and atomic password reset. [Primary evidence](Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md) owns exact checks and limits. Commit before P03-S03-T003; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-11-01): P03-S03-T003 DONE — Implement authenticated password change and safe profile editing. [Primary evidence](Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md) owns exact checks and limits. Commit before P03-S03-T004; no additional native/live/manual/operational qualification is implied.

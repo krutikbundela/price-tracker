@@ -88,6 +88,9 @@ describe('D25/D26 portable foundation', () => {
         '/auth/web/bootstrap',
         '/auth/web/login',
         '/auth/web/logout',
+        '/me',
+        '/me/password-change',
+        '/me/operation-status',
       ].sort(),
     );
     expect(openapi.components.schemas['Minor']).toMatchObject({ type: 'string' });

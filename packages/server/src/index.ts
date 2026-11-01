@@ -78,6 +78,7 @@ export {
 export { IdentityInputError } from './modules/auth/identity.js';
 export { RecoveryService, type RecoveryResult } from './modules/auth/recovery.js';
 export { PasswordResetService } from './modules/auth/password-reset.js';
+export { AccountService } from './modules/auth/account.js';
 export { maintainRenewalReplays } from './modules/auth/renewal-maintenance.js';
 export { RenewalService, type RenewalCredentials } from './modules/auth/renewal.js';
 export { NativeAuthService, nativePresentation } from './modules/auth/native-auth.js';
@@ -86,7 +87,12 @@ export {
   BrowserAuthError,
   type WebAuthResponse,
 } from './modules/auth/browser-auth.js';
-export { WebPolicy, WebBoundaryError, webCookieNames } from './modules/auth/web-policy.js';
+export {
+  WebPolicy,
+  WebBoundaryError,
+  webCookieNames,
+  clearWebCookie,
+} from './modules/auth/web-policy.js';
 export {
   SessionService,
   type BrowserLoginPermit,

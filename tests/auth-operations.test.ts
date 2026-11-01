@@ -182,18 +182,20 @@ test('incorrect success status or extra secret/owner response fields is protocol
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-test('seventeen concrete implemented OpenAPI operations have distinct IDs and no future endpoint claims', async () => {
+test('twenty-one concrete implemented OpenAPI operations have distinct IDs and no future endpoint claims', async () => {
   const entries = Object.entries(openapi.paths),
     ids: string[] = [];
-  expect(entries).toHaveLength(17);
+  expect(entries).toHaveLength(20);
   for (const [path, definition] of entries) {
     expect(path).not.toContain('{');
     for (const operation of Object.values(definition) as { operationId: string }[])
       ids.push(operation.operationId);
   }
-  expect(new Set(ids).size).toBe(17);
+  expect(new Set(ids).size).toBe(21);
   expect(ids).toContain('readProofOutcomeWeb');
   expect(ids).toContain('renewSessionNative');
+  for (const id of ['getMe', 'updateMe', 'changePassword', 'getOperationStatus'])
+    expect(ids).toContain(id);
   expect(
     entries.some(([path]) => /recovery|reset-password|deletion|native\/logout/.test(path)),
   ).toBe(false);

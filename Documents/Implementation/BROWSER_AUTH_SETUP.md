@@ -80,3 +80,22 @@ PasswordResetService reuses reserve/finish/verify/status with recovery-only elig
 ```
 
 The recovery-mail harness activates a synthetic account through actual registration proof, creates the actual recovery intent and runs the worker against an injected fake SMTP ledger. Transport acceptance is distinct from inbox receipt. The other harness exercises real PG transactions plus actual native/web login, session revocation, a bounded synthetic expiry seed, concurrent/reset-login races and pre/post-commit acknowledgement faults. No fixture bypass is in production composition. Recovery/reset/resend HTTP/client integration remains S03-T007; no new endpoint or current-user browser route is inferred from portable components. Actual mailbox/host and full browser/manual/native-device qualification remain open.
+
+## Private profile, password and safe outcomes
+
+P03-S03-T003 adds explicit optional AccountService composition for GET/PATCH /api/v1/me, POST /api/v1/me/password-change and POST /api/v1/me/operation-status. Default process roots still omit it. All derive the current owner from actual access authority and require the expected account header. Cookie unsafe requests need exact origin/current family CSRF; native needs marker/current bearer and no browser credentials. Private cookie reads retain no credentialed CORS and reject explicit foreign metadata. GetMe/status reads do not keep an otherwise idle family alive.
+
+Only displayName is writable in ProfilePatch. Normalize NFC within existing bounds; null clears, absent/undefined-only patch is invalid, and identity/role/verification/server fields refuse. PATCH requires its original Idempotency-Key. R replay reconstructs the current authorized User and sets meta.replayed=true; it does not replay private JSON or repeat the edit. The original resource revision remains safe status metadata. A new semantic intent uses a fresh key.
+
+Password change requires expected account revision, an exact-action grant and a different policy-valid new password. Grant inspection can reserve only bounded safe metadata/current SQL facts, without consuming proof or holding locks during verification/hash work. Final use rechecks all captured authority/credential/target/deadline/receipt bindings, then commits password/epoch/revocation/proof cancellation/outcome atomically. Browser success clears applicable credential cookies while retaining the coordination cookie; all transports need normal sign-in afterward. Unknown commit acknowledgement must use status after fresh authorization; never automatically resend password/grant. Definite pre-final failures abandon their own pending intent when possible, and unresolved admission is bounded by the original grant expiry.
+
+Current private operation-status allowlist is updateMe/changePassword. The original key is in its bounded body, without an Idempotency-Key header; no key alone is authority. Shared private receipt namespace is owner/operation, so the same owner's other authorized transport can recover an intent. Status exposes only safe owned references/outcome, with null private references for password change. Both private mutation receipts retain exactly24 hours from DB admission. Existing public proof receipts remain transport-bound and expire with the original challenge.
+
+The common method/path guard now rejects unexpected Idempotency-Key on N/T/L/Read, including existing auth routes, and requires valid keys on implemented R/S. No generic all-POST replay policy exists. Nested private receipt/grant checks share one charged actual-owner/family ticket without rebinding or extending its deadline. The opaque ticket is not authentication.
+
+```powershell
+./scripts/pnpm.ps1 exec vitest run --config vitest.integration.config.ts tests/account.integration.test.ts tests/auth-operations.integration.test.ts tests/grants.integration.test.ts
+./scripts/pnpm.ps1 exec vitest run --config vitest.config.ts tests/account.test.ts
+```
+
+These are actual owned PG/API/TLS guards, with synthetic actors, bounded race connections and pre/post-commit faults. They are not the complete website screens, full browser/manual qualification, physical native coverage, live SMTP or deployment. Complete typed client/controller integration remains its owning tasks; no additional auth/catalog route is activated by publishing a component.

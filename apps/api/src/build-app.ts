@@ -4,6 +4,7 @@ import { Failure, parseJson } from '@price-tracker/contracts';
 import type { Clock } from '@price-tracker/server';
 import { ProtocolError } from './protocol-error.js';
 import { registerReauthentication, type ReauthDependencies } from './plugins/reauth.js';
+import { registerAccountRoutes, type AccountDependencies } from './plugins/account.js';
 import { registerWebAuth, type WebAuthDependencies } from './plugins/web-auth.js';
 import { registerNativeAuth, type NativeAuthDependencies } from './plugins/native-auth.js';
 import {
@@ -53,6 +54,7 @@ export function buildApp(dependencies: {
   nativeAuth?: Omit<NativeAuthDependencies, 'clock'>;
   authOperations?: Omit<AuthOperationDependencies, 'clock'>;
   reauth?: Omit<ReauthDependencies, 'clock'>;
+  account?: Omit<AccountDependencies, 'clock'>;
 }) {
   let draining = false;
   const app = Fastify({
@@ -82,6 +84,8 @@ export function buildApp(dependencies: {
     registerAuthOperations(app, { ...dependencies.authOperations, clock: dependencies.clock });
   if (dependencies.reauth)
     registerReauthentication(app, { ...dependencies.reauth, clock: dependencies.clock });
+  if (dependencies.account)
+    registerAccountRoutes(app, { ...dependencies.account, clock: dependencies.clock });
   app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_request, body, done) => {
     try {

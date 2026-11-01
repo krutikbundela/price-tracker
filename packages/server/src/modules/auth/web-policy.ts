@@ -61,7 +61,7 @@ export class WebPolicy {
       throw new Error('Canonical HTTPS web origin required');
     this.origin = origin;
   }
-  validate(input: AuthHeaders, operation: 'bootstrap' | 'unsafe'): WebCookies {
+  validate(input: AuthHeaders, operation: 'bootstrap' | 'unsafe' | 'private_read'): WebCookies {
     const headers = webHeaders(input),
       cookies = readWebCookies(input),
       origin = headers.get('origin'),
@@ -86,6 +86,11 @@ export class WebPolicy {
         headers.get('x-pt-web-request') !== '1' ||
         (site !== undefined ? site !== 'same-origin' : origin !== this.origin && !sameReferer())
       )
+        throw new WebBoundaryError(403, 'ORIGIN_REJECTED');
+    } else if (operation === 'private_read') {
+      // Private reads require the verified access cookie and non-simple owner
+      // header at the session boundary. No credentialed CORS is granted.
+      if (site !== undefined && site !== 'same-origin')
         throw new WebBoundaryError(403, 'ORIGIN_REJECTED');
     } else {
       if ((origin !== this.origin && !sameReferer()) || site === 'cross-site')

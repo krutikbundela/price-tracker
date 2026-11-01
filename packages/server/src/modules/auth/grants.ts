@@ -15,6 +15,7 @@ import { newOpaqueSecret } from './random.js';
 import { grantTime, lockGrantAuthority, type GrantAuthority } from './grant-authority.js';
 import { constantDigestEqual } from './keyring.js';
 import { WebBoundaryError } from './web-policy.js';
+import { lockAccountFamilies, lockAccountProofs } from './account-revocation.js';
 
 const unavailable = () => new AuthServiceError(503, 'SERVICE_UNAVAILABLE');
 const invalid = () => new AuthServiceError(403, 'ACTION_PROOF_INVALID');
@@ -64,11 +65,22 @@ export interface IssuedActionGrant {
   readonly data: ActionGrant;
   toJSON(): never;
 }
+export interface GrantProofReference {
+  readonly id: string;
+  readonly expiresAt: string;
+}
+type GrantedOperation<T> = (
+  scope: AuthScope,
+  target: GrantTarget,
+  proof: GrantProofReference,
+) => Promise<T>;
 interface Use {
   authority: GrantAuthority;
   target: GrantTarget;
   secret: string;
   ticket: RequestAdmission;
+  receipt: boolean;
+  inspected: boolean;
 }
 export class GrantService {
   #uses = new WeakMap<GrantUsePermit, Use>();
@@ -185,7 +197,11 @@ export class GrantService {
     } else if (value.revision !== accountRevision) fail(409, 'REVISION_CONFLICT');
     return value;
   }
-  #scope<T>(authority: GrantAuthority, operation: (scope: AuthScope) => Promise<T>) {
+  #scope<T>(
+    authority: GrantAuthority,
+    operation: (scope: AuthScope) => Promise<T>,
+    receipt = false,
+  ) {
     return withAuthScope(
       this.input.db,
       {
@@ -195,6 +211,7 @@ export class GrantService {
           this.input.crypto.lockSelection(tx, [
             'session_access',
             'reauth_grant',
+            ...(receipt ? (['idempotency_key', 'idempotency_fingerprint'] as const) : []),
             ...(authority.principal.transport === 'web'
               ? (['csrf', 'browser_context'] as const)
               : []),
@@ -334,6 +351,7 @@ export class GrantService {
     headers: AuthHeaders,
     secret: unknown,
     rawTarget: unknown,
+    options: { receipt?: boolean } = {},
   ): Promise<GrantUsePermit> {
     assertOutsideTransaction();
     try {
@@ -343,12 +361,11 @@ export class GrantService {
       if (!target.success || !proof.success) throw invalid();
       const p = authority.principal;
       admit(
-        await this.input.admission.classify(ticket, {
+        await this.input.admission.admitPrivate(ticket, {
           accountId: p.accountId,
           sessionId: p.sessionId,
         }),
       );
-      admit(this.input.admission.consumeRead(ticket));
       claim(p.accountId, target.data);
       const permit = Object.freeze({
         grantUsePermit: true as const,
@@ -361,6 +378,8 @@ export class GrantService {
         target: Object.freeze(target.data),
         secret: proof.data,
         ticket,
+        receipt: options.receipt === true,
+        inspected: false,
       });
       return permit;
     } catch (error) {
@@ -371,105 +390,134 @@ export class GrantService {
   }
   /** The callback must perform only short SQL effects in this same transaction.
    * No hash/provider work, nested transaction or automatic mutation retry. */
-  async withGrant<T>(
-    permit: GrantUsePermit,
-    effect: (scope: AuthScope, target: GrantTarget) => Promise<T>,
-  ): Promise<T> {
+  async withGrant<T>(permit: GrantUsePermit, effect: GrantedOperation<T>): Promise<T> {
     assertOutsideTransaction();
     const use = this.#uses.get(permit);
     if (!use) throw invalid();
     this.#uses.delete(permit);
+    return this.#runUse(use, effect, true);
+  }
+  /** One nonconsuming precheck/reservation before expensive work. The trusted
+   * callback may record only its bounded intent and capture current SQL facts;
+   * the sensitive effect still requires withGrant's complete final recheck. */
+  async inspectGrant<T>(permit: GrantUsePermit, inspect: GrantedOperation<T>): Promise<T> {
+    assertOutsideTransaction();
+    const use = this.#uses.get(permit);
+    if (!use || use.inspected) throw invalid();
+    use.inspected = true;
+    return this.#runUse(use, inspect, false);
+  }
+  async #runUse<T>(use: Use, effect: GrantedOperation<T>, consume: boolean): Promise<T> {
     try {
-      const result = await this.#scope(use.authority, async (scope) => {
-        const at = await lockGrantAuthority(
-          scope,
-          this.input.crypto,
-          use.authority,
-          use.target.action === 'session_revoke' ? use.target.sessionId : null,
-        );
-        const p = use.authority.principal,
-          expected = claim(p.accountId, use.target);
-        const prints = this.input.crypto.fingerprints(
-          'reauth_grant',
-          binding(use.authority, use.target),
-          use.secret,
-        );
-        const row = (
-          await scope.transaction.client.query<{
-            id: string;
-            user_id: string;
-            session_id: string;
-            security_epoch: string;
-            action: string;
-            digest_key_id: string;
-            grant_digest: Buffer;
-            bound_record_id: string | null;
-            bound_revision: string | null;
-            issued_at: Date;
-            expires_at: Date;
-            consumed_at: Date | null;
-            invalidated_at: Date | null;
-          }>(
-            `SELECT g.*,g.security_epoch::text,g.bound_revision::text FROM app.reauth_grants g
+      const result = await this.#scope(
+        use.authority,
+        async (scope) => {
+          if (use.receipt) {
+            await scope.transaction.client.query(
+              'SELECT user_id FROM app.password_credentials WHERE user_id=$1 FOR UPDATE',
+              [use.authority.principal.accountId],
+            );
+            await lockAccountFamilies(scope.transaction, use.authority.principal.accountId);
+            await lockAccountProofs(scope.transaction, use.authority.principal.accountId);
+          }
+          const at = await lockGrantAuthority(
+            scope,
+            this.input.crypto,
+            use.authority,
+            use.target.action === 'session_revoke' ? use.target.sessionId : null,
+          );
+          const p = use.authority.principal,
+            expected = claim(p.accountId, use.target);
+          const prints = this.input.crypto.fingerprints(
+            'reauth_grant',
+            binding(use.authority, use.target),
+            use.secret,
+          );
+          const row = (
+            await scope.transaction.client.query<{
+              id: string;
+              user_id: string;
+              session_id: string;
+              security_epoch: string;
+              action: string;
+              digest_key_id: string;
+              grant_digest: Buffer;
+              bound_record_id: string | null;
+              bound_revision: string | null;
+              issued_at: Date;
+              expires_at: Date;
+              consumed_at: Date | null;
+              invalidated_at: Date | null;
+            }>(
+              `SELECT g.*,g.security_epoch::text,g.bound_revision::text FROM app.reauth_grants g
           JOIN unnest($1::text[],$2::bytea[]) d(key_id,digest) ON g.digest_key_id=d.key_id AND g.grant_digest=d.digest
           WHERE g.user_id=$3 AND g.session_id=$4 FOR UPDATE OF g`,
-            [prints.map((x) => x.keyId), prints.map((x) => x.digest), p.accountId, p.sessionId],
+              [prints.map((x) => x.keyId), prints.map((x) => x.digest), p.accountId, p.sessionId],
+            )
+          ).rows[0];
+          const current = await grantTime(scope);
+          if (!this.input.admission.isLive(use.ticket)) throw unavailable();
+          if (
+            !row ||
+            row.user_id !== p.accountId ||
+            row.session_id !== p.sessionId ||
+            row.security_epoch !== p.securityEpoch ||
+            row.action !== use.target.action ||
+            row.bound_record_id !== expected.record ||
+            row.bound_revision !== expected.revision ||
+            row.issued_at > current ||
+            row.expires_at <= current ||
+            row.expires_at.getTime() - row.issued_at.getTime() !== 300000 ||
+            row.consumed_at !== null ||
+            row.invalidated_at !== null ||
+            !prints.some(
+              (x) =>
+                x.keyId === row.digest_key_id && constantDigestEqual(x.digest, row.grant_digest),
+            )
           )
-        ).rows[0];
-        const current = await grantTime(scope);
-        if (!this.input.admission.isLive(use.ticket)) throw unavailable();
-        if (
-          !row ||
-          row.user_id !== p.accountId ||
-          row.session_id !== p.sessionId ||
-          row.security_epoch !== p.securityEpoch ||
-          row.action !== use.target.action ||
-          row.bound_record_id !== expected.record ||
-          row.bound_revision !== expected.revision ||
-          row.issued_at > current ||
-          row.expires_at <= current ||
-          row.expires_at.getTime() - row.issued_at.getTime() !== 300000 ||
-          row.consumed_at !== null ||
-          row.invalidated_at !== null ||
-          !prints.some(
-            (x) => x.keyId === row.digest_key_id && constantDigestEqual(x.digest, row.grant_digest),
-          )
-        )
-          throw invalid();
-        const owner = scope.accounts.find((value) => value.id === p.accountId);
-        if (!owner) throw invalid();
-        await this.#target(
-          scope.transaction.client,
-          use.authority,
-          use.target,
-          owner.revision,
-          current,
-          'consume',
-        );
-        const finalTime = await lockGrantAuthority(
-          scope,
-          this.input.crypto,
-          use.authority,
-          use.target.action === 'session_revoke' ? use.target.sessionId : null,
-        );
-        if (finalTime < at || row.issued_at > finalTime || row.expires_at <= finalTime)
-          throw invalid();
-        const updated = await scope.transaction.client.query(
-          'UPDATE app.reauth_grants SET consumed_at=$2 WHERE id=$1 AND consumed_at IS NULL AND invalidated_at IS NULL RETURNING id',
-          [row.id, finalTime],
-        );
-        if (updated.rowCount !== 1) throw invalid();
-        const value = await effect(scope, use.target);
-        const completedAt = await grantTime(scope);
-        if (completedAt < finalTime) throw unavailable();
-        if (row.expires_at <= completedAt) throw invalid();
-        // The effect may intentionally revoke this very family. Its held
-        // authority rows cannot change concurrently; only time is rechecked.
-        if (completedAt.getTime() >= Date.parse(use.authority.expiresAt))
-          throw new AuthServiceError(401, 'AUTH_REQUIRED');
-        if (!this.input.admission.isLive(use.ticket)) throw unavailable();
-        return value;
-      });
+            throw invalid();
+          const owner = scope.accounts.find((value) => value.id === p.accountId);
+          if (!owner) throw invalid();
+          await this.#target(
+            scope.transaction.client,
+            use.authority,
+            use.target,
+            owner.revision,
+            current,
+            'consume',
+          );
+          const finalTime = await lockGrantAuthority(
+            scope,
+            this.input.crypto,
+            use.authority,
+            use.target.action === 'session_revoke' ? use.target.sessionId : null,
+          );
+          if (finalTime < at || row.issued_at > finalTime || row.expires_at <= finalTime)
+            throw invalid();
+          if (consume) {
+            const updated = await scope.transaction.client.query(
+              'UPDATE app.reauth_grants SET consumed_at=$2 WHERE id=$1 AND consumed_at IS NULL AND invalidated_at IS NULL RETURNING id',
+              [row.id, finalTime],
+            );
+            if (updated.rowCount !== 1) throw invalid();
+          }
+          const value = await effect(
+            scope,
+            use.target,
+            Object.freeze({ id: row.id, expiresAt: row.expires_at.toISOString() }),
+          );
+          const completedAt = await grantTime(scope);
+          if (completedAt < finalTime) throw unavailable();
+          if (row.expires_at <= completedAt) throw invalid();
+          // The effect may intentionally revoke this very family. Its held
+          // authority rows cannot change concurrently; only time is rechecked.
+          if (completedAt.getTime() >= Date.parse(use.authority.expiresAt))
+            throw new AuthServiceError(401, 'AUTH_REQUIRED');
+          if (!this.input.admission.isLive(use.ticket)) throw unavailable();
+          return value;
+        },
+        use.receipt,
+      );
       if (!this.input.admission.isLive(use.ticket)) throw unavailable();
       return result;
     } catch (error) {

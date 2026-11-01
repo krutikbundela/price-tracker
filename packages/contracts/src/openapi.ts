@@ -23,6 +23,9 @@ import {
   ActionGrant,
   RecoveryInput,
   ResetPasswordInput,
+  ProfilePatch,
+  PasswordChangeInput,
+  OperationStatusInput,
 } from './auth.js';
 
 const ref = (name: string) => ({ $ref: '#/components/schemas/' + name });
@@ -44,6 +47,25 @@ const failure = {
   content: { 'application/json': { schema: ref('Failure') } },
 };
 const header = (name: string, schema: object) => ({ name, in: 'header', required: true, schema });
+const accountHeaders = (keyed: boolean, unsafe: boolean) => [
+  header('X-PT-Account-ID', ref('Id')),
+  {
+    ...header('X-PT-Client', { type: 'string', const: 'native' }),
+    required: false,
+    description: 'Required for native bearer transport; absent for web cookie transport.',
+  },
+  ...(unsafe
+    ? [
+        {
+          ...header('X-CSRF-Token', ref('Secret')),
+          required: false,
+          description:
+            'Required for web cookie transport together with exact same-origin evidence; absent for native.',
+        },
+      ]
+    : []),
+  ...(keyed ? [header('Idempotency-Key', ref('Secret'))] : []),
+];
 const body = (name: string) => ({
   required: true,
   content: { 'application/json': { schema: ref(name) } },
@@ -150,6 +172,80 @@ export const openapi = {
       ]),
     ),
     ...additionalAuthPaths(),
+    '/me': {
+      get: {
+        operationId: 'getMe',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: accountHeaders(false, false),
+        description:
+          'Current verified owner only. Native marker or same-origin host cookies; no request owner, token cache or idempotency header.',
+        responses: {
+          '200': json('User'),
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+      patch: {
+        operationId: 'updateMe',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: accountHeaders(true, true),
+        requestBody: body('ProfilePatch'),
+        description:
+          'R-class display-name-only patch. Web requires same-origin JSON/family CSRF; native requires marker/current bearer without browser credentials. Reconstruct current owned User on replay; no original private DTO cache.',
+        responses: {
+          '200': json('User'),
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '409': failure,
+          '415': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    '/me/password-change': {
+      post: {
+        operationId: 'changePassword',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: accountHeaders(true, true),
+        requestBody: body('PasswordChangeInput'),
+        description:
+          'S-class exact-action grant and a different policy-valid password. Web requires origin/family CSRF; native marker/current bearer. Revokes all families, clears applicable web credentials and requires normal sign-in. No password/grant retry or session output.',
+        responses: {
+          '200': json('Acknowledgement'),
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '409': failure,
+          '415': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    '/me/operation-status': {
+      post: {
+        operationId: 'getOperationStatus',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: accountHeaders(false, true),
+        requestBody: body('OperationStatusInput'),
+        description:
+          'Current-owner safe outcome only for implemented updateMe/changePassword operations. No Idempotency-Key header; key is in bounded body. Unsafe web transport still requires origin/family CSRF. Password change requires fresh sign-in before this read.',
+        responses: {
+          '200': json('MutationReceipt'),
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '415': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
     '/auth/native/login': {
       post: {
         operationId: 'loginNative',
@@ -270,6 +366,9 @@ export const openapi = {
         ActionGrant,
         RecoveryInput,
         ResetPasswordInput,
+        ProfilePatch,
+        PasswordChangeInput,
+        OperationStatusInput,
         Acknowledgement,
         MutationReceipt,
       }).map(([name, schema]) => [

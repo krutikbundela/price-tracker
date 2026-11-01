@@ -13,7 +13,7 @@ export const proofOperation = (
 export function receiptBinding(
   owner: string,
   operation: string,
-  transport: ProofTransport,
+  transport: ProofTransport | null,
 ): DigestBinding {
   return {
     ownerId: owner,
@@ -37,13 +37,15 @@ export interface ReceiptRow {
   resource_revision: string | null;
   response_status: number | null;
   expires_at: Date;
+  created_at: Date;
+  safe_result: unknown;
 }
 export async function findReceipt(
   tx: Transaction,
   crypto: AuthCrypto,
   owner: string,
   operation: string,
-  transport: ProofTransport,
+  transport: ProofTransport | null,
   key: string,
   lock: boolean,
 ): Promise<ReceiptRow | null> {
@@ -56,7 +58,7 @@ export async function findReceipt(
     .map((_, index) => `(key_id=$${index * 2 + 3} AND key_digest=$${index * 2 + 4})`)
     .join(' OR ');
   const rows = await tx.client.query<ReceiptRow>(
-    `SELECT id,user_id,operation,key_id,key_digest,request_fingerprint,fingerprint_key_id,state,resource_id,resource_revision::text,response_status,expires_at
+    `SELECT id,user_id,operation,key_id,key_digest,request_fingerprint,fingerprint_key_id,state,resource_id,resource_revision::text,response_status,expires_at,created_at,safe_result
     FROM app.api_idempotency_records WHERE user_id=$1 AND operation=$2 AND (${clauses}) ORDER BY id LIMIT 3${lock ? ' FOR UPDATE' : ''}`,
     [owner, operation, ...aliases.flatMap((alias) => [alias.keyId, alias.digest])],
   );

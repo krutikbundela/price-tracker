@@ -16,6 +16,7 @@ import {
   EmailProofService,
   RenewalService,
   GrantService,
+  AccountService,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
@@ -29,6 +30,7 @@ export async function browserAuthFixture(
     flows?: boolean;
     gate?: boolean;
     grants?: boolean;
+    account?: boolean;
   } = {},
 ) {
   let instance: ReturnType<typeof buildApp> | undefined,
@@ -111,6 +113,19 @@ export async function browserAuthFixture(
           passwords: { verifyCurrent: verifyWithHook },
         })
       : null;
+    if (options.account && !grants) throw Error('Owned account composition requires grants');
+    const accountService =
+      options.account && grants
+        ? new AccountService({
+            db: base.db,
+            crypto: base.crypto,
+            admission: base.gate,
+            sessions,
+            browser,
+            grants,
+            passwords: service,
+          })
+        : null;
     const policy = options.flows
       ? new RegistrationPolicy({
           schemaVersion: 1,
@@ -149,6 +164,15 @@ export async function browserAuthFixture(
       clock: () => new Date(),
       ready: async () => false,
       webAuth: { browser, admission: base.gate, proxies: new TrustedProxyPolicy([]) },
+      ...(accountService
+        ? {
+            account: {
+              account: accountService,
+              admission: base.gate,
+              proxies: new TrustedProxyPolicy([]),
+            },
+          }
+        : {}),
       ...(options.native || options.flows || options.grants
         ? { nativeAuth: { native, admission: base.gate, proxies: new TrustedProxyPolicy([]) } }
         : {}),
@@ -273,6 +297,7 @@ export async function browserAuthFixture(
       native,
       flows,
       grants,
+      accountService,
       passwords: service,
       holdNextLoginResponse(barrier: (body: string, cookies: readonly string[]) => Promise<void>) {
         if (!options.gate || responseBarrier) throw Error('Owned response barrier unavailable');
@@ -287,7 +312,7 @@ export async function browserAuthFixture(
         options:
           | string
           | {
-              method: 'GET' | 'POST';
+              method: 'GET' | 'POST' | 'PATCH';
               url: string;
               headers?: Record<string, string | undefined>;
               payload?: Record<string, unknown> | string;

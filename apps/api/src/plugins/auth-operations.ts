@@ -62,10 +62,13 @@ export function registerAuthOperations(
   dependencies: AuthOperationDependencies,
 ) {
   const paths = ['web', 'native'].flatMap((t) => operations.map((op) => `/api/v1/auth/${t}/${op}`));
-  const { ticket, meta, guarded } = authRoutes(app, dependencies, paths, [
-    '/api/v1/auth/web/renew',
-    '/api/v1/auth/native/renew',
-  ]);
+  const { ticket, meta, guarded } = authRoutes(
+    app,
+    dependencies,
+    paths,
+    ['/api/v1/auth/web/renew', '/api/v1/auth/native/renew'],
+    ['POST /api/v1/auth/web/verify-email', 'POST /api/v1/auth/native/verify-email'],
+  );
   for (const transport of ['web', 'native'] as const) {
     for (const operation of operations) {
       app.post(`/api/v1/auth/${transport}/${operation}`, async (request, reply) =>

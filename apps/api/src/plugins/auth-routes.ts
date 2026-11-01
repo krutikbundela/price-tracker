@@ -9,6 +9,7 @@ import {
 } from '@price-tracker/server';
 import { requestClientNetwork } from './client-address.js';
 import { ProtocolError } from '../protocol-error.js';
+import { Secret } from '@price-tracker/contracts';
 export interface AuthRouteDependencies {
   admission: AbuseAdmission;
   proxies: TrustedProxyPolicy;
@@ -19,9 +20,19 @@ export function authRoutes(
   dependencies: AuthRouteDependencies,
   paths: readonly string[],
   networkOnly: readonly string[] = [],
+  keyed: readonly string[] = [],
 ) {
   const tickets = new WeakMap<FastifyRequest, RequestAdmission>(),
     routes = new Set(paths);
+  if (
+    new Set(keyed).size !== keyed.length ||
+    keyed.some(
+      (value) =>
+        !/^(POST|PATCH|PUT|DELETE) /.test(value) ||
+        !routes.has(value.slice(value.indexOf(' ') + 1)),
+    )
+  )
+    throw Error('Invalid route idempotency assignment');
   const owns = (request: FastifyRequest) => routes.has(request.url.split('?')[0] ?? '');
   app.addHook('onRequest', async (request) => {
     if (!owns(request)) return;
@@ -52,12 +63,18 @@ export function authRoutes(
       );
     tickets.set(request, result.ticket);
     if (
-      request.method === 'POST' &&
+      ['POST', 'PATCH', 'PUT', 'DELETE'].includes(request.method) &&
       !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers['content-type'] ?? '')
     )
       throw new ProtocolError(415, 'UNSUPPORTED_MEDIA_TYPE');
   });
   app.addHook('preValidation', async (request) => {
+    if (owns(request)) {
+      const raw = request.headers['idempotency-key'];
+      const required = keyed.includes(request.method + ' ' + (request.url.split('?')[0] ?? ''));
+      if (required ? !Secret.safeParse(raw).success : raw !== undefined)
+        throw new ProtocolError(400, 'INVALID_REQUEST');
+    }
     if (owns(request) && Object.keys(request.query ?? {}).length > 0)
       throw new ProtocolError(400, 'INVALID_REQUEST');
     if (

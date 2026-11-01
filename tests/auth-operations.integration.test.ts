@@ -19,7 +19,7 @@ const secret = () => randomBytes(32).toString('base64url');
 const json = { 'content-type': 'application/json' },
   native = { ...json, 'x-pt-client': 'native' };
 beforeAll(async () => {
-  f = await browserAuthFixture({ flows: true });
+  f = await browserAuthFixture({ flows: true, grants: true });
 }, 120000);
 afterAll(async () => {
   await f?.dispose();
@@ -27,6 +27,53 @@ afterAll(async () => {
 function envelope<T>(schema: { parse(input: unknown): T }, body: string): T {
   return schema.parse(JSON.parse(body).data);
 }
+
+test('N/T/L/Read auth operations reject an unexpected idempotency key before any account/proof effect', async () => {
+  const counts = async () =>
+    (
+      await f.owner.query(
+        'SELECT (SELECT count(*) FROM app.users)::text AS users,(SELECT count(*) FROM app.sessions)::text AS sessions,(SELECT count(*) FROM app.auth_challenges)::text AS challenges,(SELECT count(*) FROM app.auth_proof_attempts)::text AS attempts',
+      )
+    ).rows[0];
+  const before = await counts();
+  for (const transport of ['web', 'native']) {
+    for (const operation of ['login', 'signup', 'resend', 'proof-status', 'renew', 'reauth']) {
+      const response = await f.inject({
+        method: 'POST',
+        url: `/api/v1/auth/${transport}/${operation}`,
+        headers: { 'content-type': 'application/json', 'idempotency-key': secret() },
+        payload: {},
+      });
+      expect(response.statusCode).toBe(400);
+      expect(response.json().error.code).toBe('INVALID_REQUEST');
+    }
+  }
+  for (const [method, path] of [
+    ['GET', '/api/v1/auth/web/bootstrap'],
+    ['GET', '/api/v1/auth/native/session'],
+    ['POST', '/api/v1/auth/web/logout'],
+  ] as const) {
+    const response = await f.inject({
+      method,
+      url: path,
+      headers: { 'content-type': 'application/json', 'idempotency-key': secret() },
+      ...(method === 'POST' ? { payload: {} } : {}),
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error.code).toBe('INVALID_REQUEST');
+  }
+  for (const transport of ['web', 'native']) {
+    const missing = await f.inject({
+      method: 'POST',
+      url: `/api/v1/auth/${transport}/verify-email`,
+      headers: { 'content-type': 'application/json' },
+      payload: {},
+    });
+    expect(missing.statusCode).toBe(400);
+    expect(missing.json().error.code).toBe('INVALID_REQUEST');
+  }
+  expect(await counts()).toEqual(before);
+});
 async function bootstrap() {
   const response = await f.inject({
     method: 'GET',
