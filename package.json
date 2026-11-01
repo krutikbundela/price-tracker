@@ -28,6 +28,7 @@
     "db:queue:migrate": "tsx scripts/database/commands.ts queue",
     "db:mail:provision": "tsx scripts/database/commands.ts mail-route",
     "db:queue:account-mail": "tsx scripts/database/commands.ts queue-account-mail",
+    "db:queue:auth-cleanup": "tsx scripts/database/commands.ts queue-auth-cleanup",
     "db:test:provision": "tsx scripts/database/commands.ts provision",
     "db:test:cleanup": "tsx scripts/database/commands.ts cleanup",
     "verify:checks": "tsx scripts/foundation/check-integrity.ts",

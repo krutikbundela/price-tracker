@@ -4,6 +4,7 @@ import { loadConfiguration, probeWorker } from '@price-tracker/server';
 import { startWorker } from './worker.js';
 import { accountMailMaintenanceLoop } from './account-mail-loop.js';
 import { renewalReplayMaintenanceLoop } from './renewal-loop.js';
+import { authCleanupLoop } from './auth-cleanup-loop.js';
 export { startWorker, type WorkerLoop } from './worker.js';
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -21,6 +22,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       const worker = await startWorker(config, credentials, [
         accountMailMaintenanceLoop(),
         renewalReplayMaintenanceLoop(),
+        authCleanupLoop(),
       ]);
       process.send?.({
         type: 'started',

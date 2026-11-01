@@ -81,6 +81,9 @@ export const users = app.table(
     check('ck_users_control_revision', sql`${t.controlRevision}>=1`),
     check('ck_users_revision', sql`${t.revision}>=1`),
     unique('uq_users_email').on(t.canonicalEmail),
+    index('ix_users_pending_cleanup')
+      .on(t.pendingExpiresAt, t.id)
+      .where(sql`${t.status}='pending_verification'`),
     check(
       'ck_users_row',
       sql`(((${t.status}='deleted' AND ${t.emailAddress} IS NULL AND ${t.canonicalEmail} IS NULL AND ${t.displayName} IS NULL) OR (${t.status}<>'deleted' AND ${t.emailAddress} IS NOT NULL AND ${t.canonicalEmail} IS NOT NULL)) AND (${t.canonicalEmail} IS NULL OR ${t.canonicalEmail}=lower(${t.emailAddress})) AND (${t.status}<>'active' OR ${t.emailVerifiedAt} IS NOT NULL) AND (${t.status}='active' OR NOT ${t.externalEffectsEnabled}))`,
@@ -1353,6 +1356,12 @@ export const deletionRequests = app.table(
     unique('uq_deletion_requests_account').on(t.userId),
     unique('uq_deletion_requests_operation').on(t.requestOperationId),
     unique('uq_deletion_requests_owned').on(t.id, t.userId),
+    index('ix_deletion_requests_due')
+      .on(t.requestedAt, t.id)
+      .where(sql`${t.state}<>'completed'`),
+    index('ix_deletion_requests_retention')
+      .on(t.completedAt, t.id)
+      .where(sql`${t.state}='completed'`),
     foreignKey({
       name: 'fk_deletion_requests_user',
       columns: [t.userId],

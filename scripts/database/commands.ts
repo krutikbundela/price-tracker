@@ -30,13 +30,20 @@ try {
     const policy = await AccountMailPolicy.load(args[0], process.cwd(), config);
     await provisionMailRoute(config, credentials, policy);
     console.log('Explicit mail route guard verified; no message sent');
-  } else if ((command === 'queue' || command === 'queue-account-mail') && args.length === 0) {
+  } else if (
+    (command === 'queue' || command === 'queue-account-mail' || command === 'queue-auth-cleanup') &&
+    args.length === 0
+  ) {
     const { config, credentials } = await loadConfiguration(process.env, process.cwd());
     if (config.role !== 'queue_migrator') throw new Error('Queue migrator required');
     const queue = new Queue(
       config,
       credentials,
-      command === 'queue-account-mail' ? ['account_mail'] : [],
+      command === 'queue-account-mail'
+        ? ['account_mail']
+        : command === 'queue-auth-cleanup'
+          ? ['delete_account']
+          : [],
     );
     try {
       await queue.start();
@@ -44,7 +51,9 @@ try {
       console.log(
         command === 'queue-account-mail'
           ? 'Reviewed account-mail queue provisioned; no sender enabled'
-          : 'Reviewed queue schema provisioned; no domain queues registered',
+          : command === 'queue-auth-cleanup'
+            ? 'Reviewed auth-cleanup queue provisioned; no external effect enabled'
+            : 'Reviewed queue schema provisioned; no domain queues registered',
       );
     } finally {
       await queue.close();

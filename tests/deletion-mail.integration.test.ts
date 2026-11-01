@@ -12,6 +12,8 @@ import {
   newOpaqueSecret,
   type MailTransport,
   type MailOutcome,
+  claimAccountCleanup,
+  stepAccountCleanup,
 } from '@price-tracker/server';
 import { mailFixture } from './support/mail-fixture.js';
 let f: Awaited<ReturnType<typeof mailFixture>>,
@@ -147,6 +149,14 @@ test('deletion committed before actual worker authorization prevents any fake-pr
       )
     ).rows[0]?.n,
   ).toBe(0);
+  const claim = (await claimAccountCleanup(f.workerDb, randomUUID()))[0];
+  if (!claim) throw Error('Owned first cleanup claim missing');
+  let result = '';
+  for (let n = 0; n < 30; n++) {
+    result = await stepAccountCleanup(f.workerDb, claim, 1);
+    if (['completed', 'blocked', 'stale'].includes(result)) break;
+  }
+  expect(result).toBe('completed');
 });
 test('a previously authorized fake send may finish after deletion; its actual outcome remains and no new send occurs', async () => {
   const a = await actor('delete-after');
@@ -168,6 +178,25 @@ test('a previously authorized fake send may finish after deletion; its actual ou
       ).rows[0]?.outcome,
     ).toBe('authorized');
     expect((await remove(a)).state).toBe('requested');
+    const claim = (await claimAccountCleanup(f.workerDb, randomUUID()))[0];
+    if (!claim) throw Error('Owned deletion cleanup claim missing');
+    expect(await stepAccountCleanup(f.workerDb, claim)).toBe('mail');
+    expect(await stepAccountCleanup(f.workerDb, claim)).toBe('blocked');
+    expect(
+      (
+        await f.owner.query('SELECT canonical_email FROM app.users WHERE id=$1', [
+          a.session.user.id,
+        ])
+      ).rows[0]?.canonical_email,
+    ).not.toBe(null);
+    expect(
+      (
+        await f.owner.query(
+          'SELECT outcome FROM app.account_message_attempts WHERE delivery_id=$1',
+          [a.delivery.id],
+        )
+      ).rows[0]?.outcome,
+    ).toBe('authorized');
   } finally {
     if (release) release({ outcome: 'provider_accepted', reason: 'smtp_accepted' });
   }
@@ -190,4 +219,25 @@ test('a previously authorized fake send may finish after deletion; its actual ou
   ).toMatchObject({ state: 'cancelled', payload_ciphertext: null });
   expect(await service.dispatch(a.delivery.id)).toEqual({ status: 'skipped' });
   expect(send).toHaveBeenCalledTimes(1);
+  // Retry only the durable cleanup after the actual saved attempt settles.
+  await f.owner.query(
+    "UPDATE app.deletion_requests SET updated_at=updated_at-interval '6 seconds' WHERE user_id=$1",
+    [a.session.user.id],
+  );
+  const claim = (await claimAccountCleanup(f.workerDb, randomUUID()))[0];
+  if (!claim) throw Error('Owned reconciled cleanup claim missing');
+  let stage = '';
+  for (let n = 0; n < 30; n++) {
+    stage = await stepAccountCleanup(f.workerDb, claim, 1);
+    if (['completed', 'blocked', 'stale'].includes(stage)) break;
+  }
+  expect(stage).toBe('completed');
+  expect(
+    (
+      await f.owner.query(
+        "SELECT count(*)::int AS n FROM app.audit_events WHERE action='deletion_mail_outcome' AND metadata->>'outcome'='provider_accepted' AND metadata->>'correlationId'=$1",
+        [a.delivery.id],
+      )
+    ).rows[0]?.n,
+  ).toBe(1);
 });

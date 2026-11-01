@@ -45,7 +45,7 @@ test('separate tracked worker process, inert harness work, crash/restart and sta
     const app = await runConfiguration(run, 'application_migrator');
     await migrate(app.config, app.credentials, resolve('packages/server/migrations'));
     const qm = await runConfiguration(run, 'queue_migrator'),
-      owner = new Queue(qm.config, qm.credentials, [name]);
+      owner = new Queue(qm.config, qm.credentials, [name, 'delete_account']);
     try {
       await owner.start();
       await owner.provision();

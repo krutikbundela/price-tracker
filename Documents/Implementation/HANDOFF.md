@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S03-T005 passed, task commit pending; P03-S03-T006 next
+> Active task: None; P03-S03-T006 BLOCKED on Q-008; partial checkpoint
 > Accepted: P00 15/22; P01 21/21; P02 4/22; P03 21/30; overall 61/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 4bf525bb3dffa266cfc88fcbac2a471033309cde; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 0ee8437897bfeb29cecfc7009fe687c86910e18c; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 21/30 accepted; overall61/423. P03-S03-T005 — Implement deletion admission, effect gate and narrow status receipt passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
+Current: P03 21/30 accepted; overall61/423. P03-S03-T006 has a tested partial auth cleanup/expiry/quarantine implementation, with context-proof retention unresolved. Phase remains open and unmerged; complete account web journeys are still pending.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -94,8 +94,10 @@ Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
 
+
+
 ## Current website-first execution — 2026-11-01
 
-P03-S03-T005 DONE; reviewed parent4bf525bb3dffa266cfc88fcbac2a471033309cde, task commit pending. P03 21/30, overall61/423. [Primary evidence](Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S03-T006 BLOCKED on Q-008. Current auth cleanup, bounded expiry, real default-worker crash/restart recovery and isolated restore-quarantine checks are implemented; [primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records exact outcomes and limitations. P03 21/30, overall61/423. Branch phase/03-authentication-and-app-shell, fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08; reviewed parent0ee8437897bfeb29cecfc7009fe687c86910e18c. Partial checkpoint commit identity will be recorded after commit. No phase or website milestone merge is justified.
 
-Next after commit: P03-S03-T006 — Implement resumable auth cleanup and future-module contracts. Read D19 §§4/18–19; D25 §§22–23; D30 purge/reconciliation. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Exact next action: obtain Q-008’s explicit erased-context tombstone versus early-family-purge decision, synchronize D25/D30, append a forward migration and actual expiry/restore tests; rerun affected checks, accept/commit T006, then T007. Do not modify committed0008 later; use forward history. Existing phase branches/work and all423 tasks remain preserved. No emulator, push, deployment, live mail or notification. Narrator and Android runtime remain explicitly deferred.

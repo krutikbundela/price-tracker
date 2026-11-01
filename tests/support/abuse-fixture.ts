@@ -119,6 +119,15 @@ export async function abuseFixture(
   const telemetry: AuthAdmissionTelemetry[] = [],
     gate = new AbuseAdmission(db, crypto, (event) => telemetry.push(event));
   const extra: Database[] = [];
+  let connectionsClosed = false;
+  async function closeConnections() {
+    if (connectionsClosed) return;
+    gate.close();
+    for (const resource of extra) await resource.close();
+    await db.close();
+    await owner.end();
+    connectionsClosed = true;
+  }
   return {
     run,
     owner,
@@ -128,7 +137,9 @@ export async function abuseFixture(
     telemetry,
     directory,
     env,
+    closeConnections,
     async replica() {
+      if (connectionsClosed) throw Error('Owned fixture connections closed');
       const loaded = await loadConfiguration(env(), process.cwd());
       if (!loaded.keyring) throw new Error('Missing replica material');
       const resource = new Database(loaded.config, loaded.credentials);
@@ -137,6 +148,7 @@ export async function abuseFixture(
       return { db: resource, crypto: keys, gate: new AbuseAdmission(resource, keys) };
     },
     async rotateEmail() {
+      if (connectionsClosed) throw Error('Owned fixture connections closed');
       const selected = document.selections.find((value) => value.purpose === 'abuse_email');
       const old = document.keys.find((value) => value.purpose === 'abuse_email');
       if (!selected || !old) throw new Error('Missing old lookup key');
@@ -203,10 +215,7 @@ export async function abuseFixture(
       return file;
     },
     async dispose() {
-      gate.close();
-      for (const resource of extra) await resource.close();
-      await db.close();
-      await owner.end();
+      await closeConnections();
       await cleanupRun(run);
       for (const file of files) {
         const path = relative(resolve(directory), resolve(file));

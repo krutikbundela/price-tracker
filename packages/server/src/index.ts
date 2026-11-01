@@ -81,6 +81,21 @@ export { PasswordResetService } from './modules/auth/password-reset.js';
 export { AccountService } from './modules/auth/account.js';
 export { SessionControlService } from './modules/auth/session-controls.js';
 export { DeletionService } from './modules/auth/deletion.js';
+export { quarantineRestoredAuth } from './modules/auth/restore-guard.js';
+export {
+  authCleanupVersion,
+  futureAccountCleanupRequirements,
+  authCleanupSchemaSupported,
+  expirePendingAccounts,
+  claimAccountCleanup,
+  stepAccountCleanup,
+  maintainAuthMetadata,
+  pruneDeletionTombstones,
+  pruneExpiredAuthProofs,
+  pruneExpiredAuthFamilies,
+  type AuthCleanupClaim,
+  type AccountCleanupModuleContract,
+} from './modules/auth/cleanup.js';
 export { maintainRenewalReplays } from './modules/auth/renewal-maintenance.js';
 export { RenewalService, type RenewalCredentials } from './modules/auth/renewal.js';
 export { NativeAuthService, nativePresentation } from './modules/auth/native-auth.js';

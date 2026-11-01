@@ -57,6 +57,13 @@
       "when": 1793111609919,
       "tag": "0007_renewal_replay_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1793540303514,
+      "tag": "0008_auth_cleanup_guards",
+      "breakpoints": true
     }
   ]
 }

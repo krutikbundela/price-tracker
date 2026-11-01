@@ -68,4 +68,13 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
     await client.query(
       `GRANT EXECUTE ON FUNCTION app.auth_expire_renewal_replays(integer) TO ${worker}`,
     );
+  const cleanup = await client.query<{ present: boolean }>(
+    "SELECT to_regprocedure('app.auth_cleanup_step(uuid,uuid,bigint,integer)') IS NOT NULL AS present",
+  );
+  if (cleanup.rows[0]?.present) {
+    await client.query(`REVOKE UPDATE ON app.deletion_requests FROM ${worker}`);
+    await client.query(
+      `GRANT EXECUTE ON FUNCTION app.auth_cleanup_schema_supported(),app.auth_expire_pending_accounts(integer),app.auth_claim_deletions(uuid,integer),app.auth_cleanup_step(uuid,uuid,bigint,integer),app.auth_prune_expired_metadata(integer),app.auth_prune_deletion_tombstones(integer),app.auth_prune_expired_proofs(integer),app.auth_prune_expired_families(integer) TO ${worker}`,
+    );
+  }
 }
