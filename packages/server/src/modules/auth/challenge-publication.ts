@@ -4,7 +4,7 @@ import { insertOutbox } from '../../jobs/outbox.js';
 import { passwordPolicyVersion, blocklistVersion } from './passwords.js';
 import { expireProofWork } from './proof-persistence.js';
 
-export interface RegistrationPublication {
+export interface EmailChallengePublication {
   candidateId: string;
   challengeId: string;
   deliveryId: string;
@@ -13,7 +13,9 @@ export interface RegistrationPublication {
   codeDigest: { keyId: string; digest: Buffer };
   expectedEpoch: string;
   expectedRevision: string;
-  phc: string;
+  phc?: string;
+  purpose?: 'registration' | 'password_recovery';
+  credentialRevision?: string;
   issued: Date;
   expiry: Date;
   now: Date;
@@ -21,9 +23,9 @@ export interface RegistrationPublication {
   expectedPriorId?: string;
 }
 // Caller owns selection/publication guards, account locks and current eligibility.
-export async function publishRegistrationChallenge(
+export async function publishEmailChallenge(
   transaction: Transaction,
-  input: RegistrationPublication,
+  input: EmailChallengePublication,
 ): Promise<void> {
   const {
     candidateId,
@@ -40,11 +42,18 @@ export async function publishRegistrationChallenge(
     now,
     envelope,
   } = input;
+  const purpose = input.purpose ?? 'registration';
+  if (
+    purpose === 'registration'
+      ? !phc || input.credentialRevision !== undefined
+      : phc !== undefined || !input.credentialRevision
+  )
+    throw Error('Invalid challenge publication profile');
   const old = await transaction.client.query<{ id: string }>(
     `UPDATE app.auth_challenges SET state='superseded',code_key_id=NULL,code_digest=NULL,
           candidate_password_phc=NULL,password_policy_version=NULL,blocklist_version=NULL,updated_at=$2,revision=revision+1
-          WHERE user_id=$1 AND purpose='registration' AND state='issued' RETURNING id`,
-    [candidateId, now],
+          WHERE user_id=$1 AND purpose=$3 AND state='issued' RETURNING id`,
+    [candidateId, now, purpose],
   );
   const previous = old.rows.map((row) => row.id);
   if (
@@ -57,8 +66,8 @@ export async function publishRegistrationChallenge(
   await expireProofWork(transaction, candidateId, previous, now);
   await transaction.client.query(
     `INSERT INTO app.auth_challenges(id,user_id,flow_key_id,flow_digest,purpose,state,security_epoch,account_revision,
-          code_key_id,code_digest,candidate_password_phc,password_policy_version,blocklist_version,issued_at,expires_at,created_at,updated_at)
-          VALUES($1,$2,$3,$4,'registration','issued',$5,$6,$7,$8,$9,$10,$11,$12,$13,$12,$12)`,
+          code_key_id,code_digest,candidate_password_phc,password_policy_version,blocklist_version,issued_at,expires_at,created_at,updated_at,credential_revision)
+          VALUES($1,$2,$3,$4,$14,'issued',$5,$6,$7,$8,$9,$10,$11,$12,$13,$12,$12,$15)`,
     [
       challengeId,
       candidateId,
@@ -68,11 +77,13 @@ export async function publishRegistrationChallenge(
       expectedRevision,
       codeDigest.keyId,
       codeDigest.digest,
-      phc,
-      passwordPolicyVersion,
-      blocklistVersion,
+      phc ?? null,
+      purpose === 'registration' ? passwordPolicyVersion : null,
+      purpose === 'registration' ? blocklistVersion : null,
       issued,
       expiry,
+      purpose,
+      input.credentialRevision ?? null,
     ],
   );
   if (previous.length)
@@ -83,7 +94,7 @@ export async function publishRegistrationChallenge(
   await transaction.client.query(
     `INSERT INTO app.account_message_deliveries(id,user_id,challenge_id,message_identity,purpose,not_before,expires_at,account_revision,security_epoch,
           payload_crypto_version,payload_key_id,payload_nonce,payload_ciphertext,payload_tag,payload_envelope_revision,created_at,updated_at)
-          VALUES($1,$2,$3,$4,'registration',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$5,$5)`,
+          VALUES($1,$2,$3,$4,$15,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$5,$5)`,
     [
       deliveryId,
       candidateId,
@@ -99,6 +110,7 @@ export async function publishRegistrationChallenge(
       envelope.ciphertext,
       envelope.tag,
       envelope.envelopeRevision,
+      purpose,
     ],
   );
   await insertOutbox(transaction, {

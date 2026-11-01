@@ -21,6 +21,8 @@ import {
   GrantTarget,
   ReauthInput,
   ActionGrant,
+  RecoveryInput,
+  ResetPasswordInput,
 } from './auth.js';
 
 const ref = (name: string) => ({ $ref: '#/components/schemas/' + name });
@@ -266,6 +268,8 @@ export const openapi = {
         GrantTarget,
         ReauthInput,
         ActionGrant,
+        RecoveryInput,
+        ResetPasswordInput,
         Acknowledgement,
         MutationReceipt,
       }).map(([name, schema]) => [

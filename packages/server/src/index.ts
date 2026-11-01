@@ -76,6 +76,8 @@ export {
   type IssuedActionGrant,
 } from './modules/auth/grants.js';
 export { IdentityInputError } from './modules/auth/identity.js';
+export { RecoveryService, type RecoveryResult } from './modules/auth/recovery.js';
+export { PasswordResetService } from './modules/auth/password-reset.js';
 export { maintainRenewalReplays } from './modules/auth/renewal-maintenance.js';
 export { RenewalService, type RenewalCredentials } from './modules/auth/renewal.js';
 export { NativeAuthService, nativePresentation } from './modules/auth/native-auth.js';

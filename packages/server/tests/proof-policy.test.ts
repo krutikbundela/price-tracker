@@ -4,6 +4,8 @@ import {
   ProofStatusInput,
   Acknowledgement,
   MutationReceipt,
+  RecoveryInput,
+  ResetPasswordInput,
 } from '@price-tracker/contracts';
 import { usableProof } from '../src/modules/auth/proof.js';
 import type { ChallengeRow } from '../src/modules/auth/challenge-lookup.js';
@@ -44,6 +46,30 @@ test('proof DTOs preserve leading zeros and reject secrets, owner fields or inva
       originalStatus: 200,
       expiresAt: null,
     }).success,
+  ).toBe(false);
+});
+
+test('recovery/reset DTOs preserve the exact secret channels and reject candidate hashes, owners and implicit sessions', () => {
+  const request = {
+    flowHandle: 'A'.repeat(43),
+    code: '00001234',
+    newPassword: 'A synthetic new password 8125!',
+  };
+  expect(RecoveryInput.parse({ email: 'synthetic@example.invalid' })).toEqual({
+    email: 'synthetic@example.invalid',
+  });
+  expect(ResetPasswordInput.parse(request).code).toBe('00001234');
+  for (const value of [
+    { ...request, code: 1234 },
+    { ...request, newPassword: null },
+    { ...request, newPassword: '' },
+    { ...request, ownerId: 'user' },
+    { ...request, candidatePasswordHash: 'forbidden' },
+    { ...request, session: 'forbidden' },
+  ])
+    expect(ResetPasswordInput.safeParse(value).success).toBe(false);
+  expect(
+    RecoveryInput.safeParse({ email: 'synthetic@example.invalid', password: 'unassigned' }).success,
   ).toBe(false);
 });
 
@@ -88,4 +114,42 @@ test('proof eligibility expires exactly at either deadline and does not independ
   expect(usableProof({ ...row, purpose: 'password_recovery' }, account, start)).toBe(false);
   expect(usableProof(row, account, new Date(start.getTime() - 1))).toBe(false);
   expect(() => usableProof(row, account, new Date(NaN))).toThrow('clock');
+  const recovery: ChallengeRow = {
+    ...row,
+    purpose: 'password_recovery',
+    credential_revision: '3',
+    candidate_password_phc: null,
+    password_policy_version: null,
+    blocklist_version: null,
+  };
+  const active = {
+    ...account,
+    status: 'active',
+    pending_expires_at: null,
+    verified: true,
+    effects_enabled: true,
+    credential_revision: '3',
+  };
+  expect(usableProof(recovery, active, new Date(end.getTime() - 1), 'password_recovery')).toBe(
+    true,
+  );
+  expect(usableProof(recovery, active, end, 'password_recovery')).toBe(false);
+  expect(usableProof(recovery, active, start)).toBe(false);
+  for (const changed of [
+    { ...active, verified: false },
+    { ...active, effects_enabled: false },
+    { ...active, credential_revision: '4' },
+    { ...active, security_epoch: '2' },
+    { ...active, revision: '2' },
+    { ...active, status: 'suspended' },
+  ])
+    expect(usableProof(recovery, changed, start, 'password_recovery')).toBe(false);
+  expect(
+    usableProof(
+      { ...recovery, candidate_password_phc: 'signup-candidate' },
+      active,
+      start,
+      'password_recovery',
+    ),
+  ).toBe(false);
 });

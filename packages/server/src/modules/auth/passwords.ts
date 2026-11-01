@@ -116,9 +116,15 @@ export class PasswordService {
   }
   async hashNew(input: unknown, email: string): Promise<string> {
     assertOutsideTransaction();
+    const normalized = this.validateNew(input, email);
+    return this.#admission.run(() => hash(normalized, { ...profile, salt: randomBytes(16) }));
+  }
+  /** Pure policy validation before a proof attempt; no hash or database work. */
+  validateNew(input: unknown, email: string): string {
+    assertOutsideTransaction();
     const normalized = normalizePassword(input, 'new');
     if (this.blocklist.rejects(normalized, email)) throw new IdentityInputError('password_weak');
-    return this.#admission.run(() => hash(normalized, { ...profile, salt: randomBytes(16) }));
+    return normalized;
   }
   async verifyCurrent(
     input: unknown,

@@ -164,3 +164,9 @@ export const ActionGrant = z.strictObject({
 export type GrantTarget = z.infer<typeof GrantTarget>;
 export type ReauthInput = z.infer<typeof ReauthInput>;
 export type ActionGrant = z.infer<typeof ActionGrant>;
+export const RecoveryInput = z.strictObject({ email: SignupInput.shape.email });
+export const ResetPasswordInput = VerifyEmailInput.extend({
+  newPassword: SignupInput.shape.password,
+});
+export type RecoveryInput = z.infer<typeof RecoveryInput>;
+export type ResetPasswordInput = z.infer<typeof ResetPasswordInput>;

@@ -67,3 +67,16 @@ Issue after verifying the captured current password outside locks; recheck curre
 ```
 
 The integration harness uses an independently marked PG18 run and a harness-only SQL effect table; the application model gains no fake work kind or target. It exercises actual API admission, Argon2 current-password verification, HMAC metadata, guarded transactions and loopback TLS. These checks establish no live-mail, Telegram, physical native, manual accessibility or complete website journey qualification.
+
+## Recovery and password reset primitives
+
+P03-S03-T002 adds injected RecoveryService and PasswordResetService. Neither constructor opens resources or registers HTTP routes. Recovery request/resend needs a normally admitted/classified public-flow ticket; it creates only a bounded real or decoy challenge and protected delivery/outbox intent. It never activates a user, changes credentials, revokes sessions or depends on enabling new registrations. A reset transport namespace/receipt key is not ordinary authentication: the actual current recovery proof and current persisted revisions authorize the transition.
+
+PasswordResetService reuses reserve/finish/verify/status with recovery-only eligibility. Validate complete new-password policy before code attempt admission, then reserve once and hash outside SQL. Policy refusals use the same narrow invalid result as decoys. Finish rechecks account/credential/epoch/deadlines, conditionally replaces the credential and revokes all families/grants/replays atomically; it returns only acknowledgement, requiring normal login. Retain the original receipt key in its dedicated controller for safe status recovery; never automatically repeat codes/passwords. A completed same-body/key submission can acknowledge an already committed outcome without performing another reset.
+
+```powershell
+./scripts/pnpm.ps1 exec vitest run --config vitest.integration.config.ts tests/recovery.integration.test.ts tests/recovery-mail.integration.test.ts
+./scripts/pnpm.ps1 exec vitest run --config vitest.integration.config.ts packages/server/tests/proof.integration.test.ts packages/server/tests/registration.integration.test.ts
+```
+
+The recovery-mail harness activates a synthetic account through actual registration proof, creates the actual recovery intent and runs the worker against an injected fake SMTP ledger. Transport acceptance is distinct from inbox receipt. The other harness exercises real PG transactions plus actual native/web login, session revocation, a bounded synthetic expiry seed, concurrent/reset-login races and pre/post-commit acknowledgement faults. No fixture bypass is in production composition. Recovery/reset/resend HTTP/client integration remains S03-T007; no new endpoint or current-user browser route is inferred from portable components. Actual mailbox/host and full browser/manual/native-device qualification remain open.

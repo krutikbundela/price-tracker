@@ -67,17 +67,20 @@ export const proofMetadata = (
   state: 'in_progress' | 'completed' | 'expired',
   challenge: string,
   attempt: string | null,
+  purpose: 'registration' | 'password_recovery' = 'registration',
 ) =>
   SafeMetadataV1.parse({
     schemaVersion: 1,
     reasonCode:
       state === 'completed'
-        ? 'email_verified'
+        ? purpose === 'registration'
+          ? 'email_verified'
+          : 'password_reset'
         : state === 'expired'
           ? 'proof_invalidated'
           : 'proof_pending',
     status: state,
-    version: 'email_proof_v1',
+    version: purpose === 'registration' ? 'email_proof_v1' : 'password_reset_v1',
     reference: challenge,
     correlationId: attempt,
     outcome: state === 'completed' ? 'completed' : null,

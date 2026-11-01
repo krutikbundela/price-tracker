@@ -401,9 +401,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S03-T002 — Implement recovery issuance and atomic password reset
 
-- [ ] **P03-S03-T002** — Implement recovery issuance and atomic password reset.
+- [x] **P03-S03-T002** — Implement recovery issuance and atomic password reset.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S03-T001.  
 **Read:** D19 §§7/14/17; D25 §§6–8/17; D26 §§4/5.2.  
 **Expected files:** server recovery/reset services; mail intent and proof-receipt adapters.
@@ -413,6 +413,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** Recovery request alone revokes nothing; valid fifth attempt works; stale reset cannot overwrite winner; no signup hash or recovery code creates a session.
 
 **Verification/evidence:** PG simultaneous reset/signup-supersession/lifecycle races, all-session revocation, loss receipt and intended-new-password login; fake mail only at boundary. Record evidence and execution updates under section 3.
+
+**Execution state (2026-11-01):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md)
 
 ### P03-S03-T003 — Implement authenticated password change and safe profile editing
 
@@ -716,3 +720,5 @@ Current acceptance (2026-10-29): P03-S02-T007 DONE — Expose typed auth routes 
 Current acceptance (2026-10-29): P03-S02-T008 DONE — Verify session, renewal and owner-isolation gate. [Primary evidence](Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md) owns exact checks and limits. Commit before P03-S03-T001; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-11-01): P03-S03-T001 DONE — Implement action-bound reauthentication grants. [Primary evidence](Evidence/P03/P03-S03-T001_Action_Bound_Grants.md) owns exact checks and limits. Commit before P03-S03-T002; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-11-01): P03-S03-T002 DONE — Implement recovery issuance and atomic password reset. [Primary evidence](Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md) owns exact checks and limits. Commit before P03-S03-T003; no additional native/live/manual/operational qualification is implied.

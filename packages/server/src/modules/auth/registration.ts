@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { SignupInput, Flow, ResendInput } from '@price-tracker/contracts';
 import { Database, assertOutsideTransaction } from '../../database/connection.js';
-import { publishRegistrationChallenge } from './challenge-publication.js';
+import { publishEmailChallenge } from './challenge-publication.js';
 import { AuthCrypto, type PreparedEncryption } from './crypto.js';
 import { canonicalEmail, normalizePassword, IdentityInputError } from './identity.js';
 import { newOpaqueSecret, newEmailCode } from './random.js';
@@ -276,7 +276,7 @@ export class RegistrationService {
             [candidateId, issued],
           );
         }
-        await publishRegistrationChallenge(transaction, {
+        await publishEmailChallenge(transaction, {
           candidateId,
           challengeId,
           deliveryId,
@@ -415,7 +415,7 @@ export class RegistrationService {
           current.account_revision === old.account_revision &&
           current.security_epoch === old.security_epoch;
         if (real && lockedAccount && current.candidate_password_phc) {
-          await publishRegistrationChallenge(tx, {
+          await publishEmailChallenge(tx, {
             candidateId: lockedAccount.id,
             challengeId,
             deliveryId,
