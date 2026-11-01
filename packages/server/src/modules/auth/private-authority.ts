@@ -66,7 +66,7 @@ export async function privateAuthority(
             browser_context_id: string | null;
             context_expires_at: Date | null;
           }>(
-            `SELECT s.browser_context_id,c.expires_at AS context_expires_at FROM app.sessions s LEFT JOIN app.browser_auth_contexts c ON c.id=s.browser_context_id WHERE s.id=$1 AND s.user_id=$2`,
+            `SELECT s.browser_context_id,c.expires_at AS context_expires_at FROM app.sessions s LEFT JOIN app.browser_auth_contexts c ON c.id=s.browser_context_id AND c.proof_erased_at IS NULL WHERE s.id=$1 AND s.user_id=$2`,
             [p.sessionId, p.accountId],
           )
         ).rows[0],

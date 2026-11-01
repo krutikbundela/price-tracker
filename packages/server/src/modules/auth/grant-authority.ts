@@ -87,7 +87,7 @@ export async function lockGrantAuthority(
   const context = authority.browserContextId
     ? (
         await client.query<{ expires_at: Date }>(
-          'SELECT expires_at FROM app.browser_auth_contexts WHERE id=$1',
+          'SELECT expires_at FROM app.browser_auth_contexts WHERE id=$1 AND proof_erased_at IS NULL',
           [authority.browserContextId],
         )
       ).rows[0]

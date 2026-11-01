@@ -78,7 +78,7 @@ export async function quarantineRestoredAuth(
       "WITH due AS(SELECT id FROM app.users WHERE status IN ('active','pending_verification') OR external_effects_enabled ORDER BY id LIMIT 100 FOR UPDATE) UPDATE app.users u SET status=CASE WHEN status IN ('active','pending_verification') THEN 'suspended' ELSE status END,external_effects_enabled=false,security_epoch=security_epoch+1,control_revision=control_revision+1,revision=revision+1,updated_at=clock_timestamp() FROM due WHERE u.id=due.id",
     );
     await batch(
-      "WITH due AS(SELECT id FROM app.browser_auth_contexts WHERE current_user_id IS NOT NULL OR last_operation<>'logout' ORDER BY id LIMIT 100 FOR UPDATE) UPDATE app.browser_auth_contexts c SET current_user_id=NULL,current_session_id=NULL,operation_revision=operation_revision+1,last_operation='logout',last_operation_at=clock_timestamp(),updated_at=clock_timestamp(),revision=revision+1 FROM due WHERE c.id=due.id",
+      "WITH due AS(SELECT id FROM app.browser_auth_contexts WHERE proof_erased_at IS NULL ORDER BY id LIMIT 100 FOR UPDATE), tick AS(SELECT date_trunc('milliseconds',clock_timestamp()) AS at) UPDATE app.browser_auth_contexts c SET digest_key_id=NULL,context_digest=NULL,proof_erased_at=tick.at,current_user_id=NULL,current_session_id=NULL,operation_revision=operation_revision+1,last_operation='logout',last_operation_at=tick.at,updated_at=tick.at,revision=revision+1 FROM due,tick WHERE c.id=due.id",
     );
     await batch(
       'WITH due AS(SELECT id FROM app.preauth_contexts WHERE consumed_at IS NULL ORDER BY id LIMIT 100 FOR UPDATE) UPDATE app.preauth_contexts c SET consumed_at=clock_timestamp() FROM due WHERE c.id=due.id',
@@ -113,7 +113,6 @@ export async function quarantineRestoredAuth(
       requiredBeforeActivation: Object.freeze([
         'independent_reconciliation',
         'fresh_write_keys_and_namespaces',
-        'context_proof_storage_resolution',
         'operator_verification',
       ]),
     });

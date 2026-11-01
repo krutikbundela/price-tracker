@@ -4,7 +4,7 @@
 > Document version: 1.1.0
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Status: P00 positive checks BLOCKED; P02 Android component runtime pending
-> Accepted tasks: 61/423; P01 DONE; P02 4/22, P03 21/30 (see PROGRESS for current execution)
+> Accepted tasks: 62/423; P01 DONE; P02 4/22, P03 22/30 (see PROGRESS for current execution)
 > Live/device/deployment/recovery verification: NOT RUN
 
 ## 1. Purpose and authority
@@ -324,8 +324,10 @@ BLK-007 still blocks native runtime acceptance; approved web scopes can proceed 
 
 2026-10-25 implementation update: P03 primitive abuse-admission checks pass; they do not close any resource/live/browser/native blocker. Narrator/manual review remains deferred by the user, as does Android runtime. Continue ready website/backend work; [task evidence](Evidence/P03/P03-S01-T004_Durable_Abuse_Admission.md) and PROGRESS distinguish accepted primitives from complete authentication or delivery.
 
-## Q-008 refinement — expired browser-context representation (OPEN, 2026-11-01)
+## Q-008 refinement — expired browser-context representation (DECIDED, 2026-11-01)
 
 P03-S03-T006 found a concrete frozen-model/retention conflict: D25 requires nonnull browser-context digest/key and a session FK to that context; a family issued near the end of the context's30-day life can remain within its own absolute lifetime for weeks afterward. D30 requires expired proof material erasure within five minutes while preserving meaningful family/token evidence through the original absolute deadline. The current model has no erased-context representation. A zero/random replacement would falsify provenance and is not an acceptable workaround.
 
 A focused user choice is pending: explicit erased-context tombstones (recommended: nullable erased digest pair plus an explicit erasure witness, retained only while required references live), or an approved early-purge exception for the permanently inactive associated families. Synchronize D25/D30 and add actual negative/expiry/refusal tests before accepting that portion. Do not change either policy silently. This blocks context-specific expiry/final T006 acceptance, not independently ready current-account cleanup/metadata/process checks. No new atomic task or resource capability is counted.
+
+Resolution2026-11-01: the user explicitly selected erased-context tombstones. DEC-049 synchronizes D25§6.4 and D30's retention exception. The previous paragraph records the historical checkpoint question. T006 resumes IN PROGRESS with forward0009; this representation decision is resolved, but implementation/verification remains required before acceptance. Broader Q-008 independent-recovery and future-module obligations remain unverified. No early family purge is authorized or substituted.

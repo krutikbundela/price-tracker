@@ -435,7 +435,7 @@ export class RenewalService {
     )
       return false;
     const live = await scope.transaction.client.query(
-      'SELECT id FROM app.browser_auth_contexts WHERE id=$1 AND expires_at>$2',
+      'SELECT id FROM app.browser_auth_contexts WHERE id=$1 AND proof_erased_at IS NULL AND expires_at>$2',
       [scope.browser.id, now],
     );
     if (!live.rowCount) return false;

@@ -1,21 +1,21 @@
 # Implementation Progress
 
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
-> Overall execution: IN PROGRESS; P00 BLOCKED; P01 DONE; P02 BLOCKED; P03 BLOCKED
-> Accepted tasks: 61/423 (14.4% rounded), across 14 phases and 48 sprints
-> Active task: None; P03-S03-T006 BLOCKED on Q-008; partial checkpoint
+> Overall execution: IN PROGRESS; P00 BLOCKED; P01 DONE; P02 BLOCKED; P03 IN PROGRESS
+> Accepted tasks: 62/423 (14.7% rounded), across 14 phases and 48 sprints
+> Active task: None; P03-S03-T006 passed, task commit pending
 
 ## 1. Current scope
 
-Website-first assignment remains active. P00 15/22, P01 21/21, P02 4/22 with16 integrated web scopes, P03 21/30; overall61/423. P03-S03-T006 has tested current auth cleanup/expiry/restore-quarantine work, but Q-008 blocks its context-proof retention and complete acceptance. [Evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records actual checks. No next dependent task is started. Manual accessibility/Android runtime remain deferred; no external effects.
+Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 15/22, P01 21/21, P02 4/22 with16 integrated web scopes, P03 22/30; overall62/423. P03-S03-T006 passes its owning implementation checks; [primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records exact behavior and limits. Commit before P03-S03-T007. Native/manual/full-browser/live/operations obligations remain open; no emulator or external effects.
 
 ## 2. Aggregate counts
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 337 | 0 | 25 | 61 |
-| Sprints | 48 | 35 | 0 | 6 | 7 |
-| Phases | 14 | 10 | 0 | 3 | 1 |
+| Atomic tasks | 423 | 337 | 0 | 24 | 62 |
+| Sprints | 48 | 35 | 1 | 5 | 7 |
+| Phases | 14 | 10 | 1 | 2 | 1 |
 
 ## 3. Phase ledger
 
@@ -24,7 +24,7 @@ Website-first assignment remains active. P00 15/22, P01 21/21, P02 4/22 with16 i
 | [P00 — Feasibility and Store Access Validation](Phase_00_Feasibility_and_Store_Access_Validation.md) | 4 | 22 | 15/22 | BLOCKED | BLOCKED; positive checks NOT RUN |
 | [P01 — Foundation and Tooling](Phase_01_Foundation_and_Tooling.md) | 3 | 21 | 21/21 | DONE | PASS; preserved evidence |
 | [P02 — Design System and Shared Components](Phase_02_Design_System_and_Shared_Components.md) | 3 | 22 | 4/22 | BLOCKED | See owning task evidence |
-| [P03 — Authentication and App Shell](Phase_03_Authentication_and_App_Shell.md) | 4 | 30 | 21/30 | BLOCKED | See owning task evidence |
+| [P03 — Authentication and App Shell](Phase_03_Authentication_and_App_Shell.md) | 4 | 30 | 22/30 | IN PROGRESS | See owning task evidence |
 | [P04 — Product Catalog and Store Links](Phase_04_Product_Catalog_and_Store_Links.md) | 3 | 24 | 0/24 | NOT STARTED | See owning task evidence |
 | [P05 — First Store Adapter and Price Collection](Phase_05_First_Store_Adapter_and_Price_Collection.md) | 3 | 26 | 0/26 | NOT STARTED | See owning task evidence |
 | [P06 — Scheduling and Collection Reliability](Phase_06_Scheduling_and_Collection_Reliability.md) | 4 | 28 | 0/28 | NOT STARTED | See owning task evidence |
@@ -35,7 +35,7 @@ Website-first assignment remains active. P00 15/22, P01 21/21, P02 4/22 with16 i
 | [P11 — React Native Mobile App](Phase_11_React_Native_Mobile_App.md) | 3 | 40 | 0/40 | NOT STARTED | See owning task evidence |
 | [P12 — End to End Testing and Hardening](Phase_12_End_to_End_Testing_and_Hardening.md) | 4 | 44 | 0/44 | NOT STARTED | See owning task evidence |
 | [P13 — Deployment and Release Verification](Phase_13_Deployment_and_Release_Verification.md) | 4 | 40 | 0/40 | NOT STARTED | See owning task evidence |
-| **Total** | **48** | **423** | **61/423** | **IN PROGRESS** | **Release gates remain open** |
+| **Total** | **48** | **423** | **62/423** | **IN PROGRESS** | **Release gates remain open** |
 
 ## 4. Sprint ledger
 
@@ -53,7 +53,7 @@ Website-first assignment remains active. P00 15/22, P01 21/21, P02 4/22 with16 i
 | P02-S03 | Domain presentation and history foundations | 0/7 | BLOCKED | See owning task evidence |
 | P03-S01 | Registration and email-proof foundations | 8/8 | DONE | See owning task evidence |
 | P03-S02 | Sessions, transports and owner coordination | 8/8 | DONE | See owning task evidence |
-| P03-S03 | Recovery, sensitive actions and account shutdown | 5/8 | BLOCKED | See owning task evidence |
+| P03-S03 | Recovery, sensitive actions and account shutdown | 6/8 | IN PROGRESS | See owning task evidence |
 | P03-S04 | Account shell and integrated acceptance | 0/6 | NOT STARTED | See owning task evidence |
 | P04-S01 | Private items, categories and purchase intent | 0/8 | NOT STARTED | See owning task evidence |
 | P04-S02 | Safe intake, binding lifecycle and resolution foundations | 0/8 | NOT STARTED | See owning task evidence |
@@ -89,18 +89,16 @@ Website-first assignment remains active. P00 15/22, P01 21/21, P02 4/22 with16 i
 | P13-S02 | Guarded deployment and target operations | 0/10 | NOT STARTED | See owning task evidence |
 | P13-S03 | Current live shopping loop and client release acceptance | 0/10 | NOT STARTED | See owning task evidence |
 | P13-S04 | Target recovery, release evidence and handoff | 0/10 | NOT STARTED | See owning task evidence |
-| **Total** | **48 sprints** | **61/423** | **IN PROGRESS** | **No capability inferred from counts** |
+| **Total** | **48 sprints** | **62/423** | **IN PROGRESS** | **No capability inferred from counts** |
 
 ## 5. Next action and limitations
 
-Resolve Q-008’s expired-context representation (explicit erased-context tombstone recommended, or approved early family purge); synchronize D25/D30, implement/test forward-only expiry and restore behavior, then accept/commit T006 before T007. Preserve the partial checkpoint and original migration history. No emulator, live provider effects or acceptance substitution.
+Commit P03-S03-T006, then P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery. Read D26 §§4–5/10/12; D23 §23; D24 mutation policy. Preserve task acceptance, per-task commits and the website-first scoped dependency rules. Deferred native/manual resources do not block ready web/backend work; no synthetic result closes a live, device, browser or recovery gate.
 
 ## Website-first assignment — 2026-10-10
 
 The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation. The policy originally preserved the P02 branch without changing counts. Its16 verified web scopes have since integrated locally as milestone8b328da77105acfe2c3c26994c64eb01017912d0; the full P02 phase remains4/22 with its native/manual/browser obligations open.
 
-
-
 ## Current website-first scope
 
-P03-S03-T006 BLOCKED on Q-008; tested partial checkpoint, no accepted-task increase. Overall61/423, P03 21/30. P03 is unmerged; no website implementation milestone is claimed.
+P03-S03-T006 DONE, task commit pending. P03 22/30, overall62/423. Next P03-S03-T007 after commit. Verification and remaining integrations are explicit in the primary evidence.

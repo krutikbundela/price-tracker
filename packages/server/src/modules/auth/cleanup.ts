@@ -205,3 +205,21 @@ export async function pruneExpiredAuthFamilies(db: Database, limit = 20): Promis
       ),
   );
 }
+export async function pruneExpiredBrowserContexts(db: Database, limit = 20): Promise<number> {
+  role(db);
+  z.int().min(1).max(20).parse(limit);
+  return db.connection(async (client) =>
+    z
+      .int()
+      .nonnegative()
+      .max(limit)
+      .parse(
+        (
+          await client.query<{ count: number }>(
+            'SELECT app.auth_prune_browser_contexts($1) AS count',
+            [limit],
+          )
+        ).rows[0]?.count,
+      ),
+  );
+}

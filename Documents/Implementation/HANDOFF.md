@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S03-T006 BLOCKED on Q-008; partial checkpoint
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 21/30; overall 61/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 0ee8437897bfeb29cecfc7009fe687c86910e18c; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S03-T006 passed, task commit pending; P03-S03-T007 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 22/30; overall 62/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent bb867edc537f2fa1e453c2ecc40acda084e9d91f; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 21/30 accepted; overall61/423. P03-S03-T006 has a tested partial auth cleanup/expiry/quarantine implementation, with context-proof retention unresolved. Phase remains open and unmerged; complete account web journeys are still pending.
+Current: P03 22/30 accepted; overall62/423. P03-S03-T006 — Implement resumable auth cleanup and future-module contracts passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -94,12 +94,8 @@ Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
 
-
-
 ## Current website-first execution — 2026-11-01
 
-P03-S03-T006 BLOCKED on Q-008. Current auth cleanup, bounded expiry, real default-worker crash/restart recovery and isolated restore-quarantine checks are implemented; [primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records exact outcomes and limitations. P03 21/30, overall61/423. Branch phase/03-authentication-and-app-shell, fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08; reviewed parent0ee8437897bfeb29cecfc7009fe687c86910e18c. Tested partial checkpoint00ad5b6605ca76a0c99ac2db606c659e416412e9 contains28 explicit paths and the exact Task trailer. Working tree was clean immediately afterward. No phase or website milestone merge is justified.
+P03-S03-T006 DONE; reviewed parentbb867edc537f2fa1e453c2ecc40acda084e9d91f, task commit pending. P03 22/30, overall62/423. [Primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Exact next action: obtain Q-008’s explicit erased-context tombstone versus early-family-purge decision, synchronize D25/D30, append a forward migration and actual expiry/restore tests; rerun affected checks, accept/commit T006, then T007. Do not modify committed0008 later; use forward history. Existing phase branches/work and all423 tasks remain preserved. No emulator, push, deployment, live mail or notification. Narrator and Android runtime remain explicitly deferred.
-
-Owned test runs, child workers, listeners and pools were closed/guardedly cleaned; reusable local cluster is stopped. Static/boundary checks,326 unit tests, owning real-PG scenarios and production build/artifact exclusion pass within the primary record’s exact scope. The final rebuilt-worker/quarantine pair passes2/2. No actual browser manual review, real mail or independent recovery is inferred. P04/P05 baseline documents were inspected for future independent progression; no task or new phase branch was claimed, and no unavailable main integration was assumed.
+Next after commit: P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery. Read D26 §§4–5/10/12; D23 §23; D24 mutation policy. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

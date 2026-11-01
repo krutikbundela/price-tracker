@@ -97,7 +97,8 @@ export async function findBrowserRecord(
     await db.connection((client) =>
       client.query<{ id: string }>(
         `SELECT c.id FROM app.${table} c JOIN unnest($1::text[],$2::bytea[]) d(key_id,digest)
-      ON c.digest_key_id=d.key_id AND c.context_digest=d.digest WHERE c.expires_at>clock_timestamp()`,
+      ON c.digest_key_id=d.key_id AND c.context_digest=d.digest WHERE c.expires_at>clock_timestamp()
+      ${kind === 'context' ? 'AND c.proof_erased_at IS NULL' : 'AND c.consumed_at IS NULL'}`,
         [prints.map((p) => p.keyId), prints.map((p) => p.digest)],
       ),
     )

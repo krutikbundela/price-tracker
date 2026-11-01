@@ -155,7 +155,7 @@ export class SessionService {
       const revision = await this.db.transaction(async (transaction) => {
         const context = (
           await transaction.client.query<{ revision: string; live: boolean }>(
-            `SELECT operation_revision::text AS revision,expires_at>clock_timestamp() AS live
+            `SELECT operation_revision::text AS revision,expires_at>clock_timestamp() AND proof_erased_at IS NULL AS live
            FROM app.browser_auth_contexts WHERE id=$1 FOR UPDATE`,
             [contextId],
           )
@@ -266,7 +266,7 @@ export class SessionService {
             (scope.browser?.operationRevision !== browser.revision ||
               !(
                 await transaction.client.query(
-                  "SELECT id FROM app.browser_auth_contexts WHERE id=$1 AND last_operation='login' AND expires_at>clock_timestamp()",
+                  "SELECT id FROM app.browser_auth_contexts WHERE id=$1 AND proof_erased_at IS NULL AND last_operation='login' AND expires_at>clock_timestamp()",
                   [browser.id],
                 )
               ).rowCount)
@@ -297,6 +297,9 @@ export class SessionService {
             await transaction.client.query<{ id: string }>(
               `SELECT id FROM app.sessions WHERE user_id=$1 AND state='active' AND security_epoch=$2
              AND absolute_expires_at>$3 AND idle_expires_at>$3
+             AND (transport='native' OR EXISTS(SELECT 1 FROM app.browser_auth_contexts c
+               WHERE c.id=sessions.browser_context_id AND c.proof_erased_at IS NULL AND c.expires_at>$3
+               AND c.current_session_id=sessions.id AND c.current_user_id=sessions.user_id))
            ORDER BY issued_at,id LIMIT 11 FOR UPDATE`,
               [account.id, account.securityEpoch, time],
             )
@@ -454,7 +457,10 @@ export class SessionService {
           }>(
             `SELECT state,security_epoch::text,transport,revision::text,rotation_version::text,
              csrf_revision::text,absolute_expires_at,idle_expires_at,
-             absolute_expires_at>clock_timestamp() AND idle_expires_at>clock_timestamp() AS live
+             absolute_expires_at>clock_timestamp() AND idle_expires_at>clock_timestamp()
+             AND (transport='native' OR EXISTS(SELECT 1 FROM app.browser_auth_contexts c
+               WHERE c.id=sessions.browser_context_id AND c.proof_erased_at IS NULL AND c.expires_at>clock_timestamp()
+               AND c.current_session_id=sessions.id AND c.current_user_id=sessions.user_id)) AS live
            FROM app.sessions WHERE id=$1 AND user_id=$2 FOR UPDATE`,
             [token.session_id, token.user_id],
           )
@@ -516,7 +522,10 @@ export class SessionService {
         const stillLive = await transaction.client.query(
           `SELECT t.id FROM app.session_tokens t JOIN app.sessions s ON s.id=t.session_id
            WHERE t.id=$1 AND t.expires_at>clock_timestamp()
-             AND s.absolute_expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp()`,
+             AND s.absolute_expires_at>clock_timestamp() AND s.idle_expires_at>clock_timestamp()
+             AND (s.transport='native' OR EXISTS(SELECT 1 FROM app.browser_auth_contexts c
+               WHERE c.id=s.browser_context_id AND c.proof_erased_at IS NULL AND c.expires_at>clock_timestamp()
+               AND c.current_session_id=s.id AND c.current_user_id=s.user_id))`,
           [token.id],
         );
         if (!stillLive.rowCount) return { status: 'required' } as const;

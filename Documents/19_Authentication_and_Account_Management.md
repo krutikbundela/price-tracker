@@ -13,6 +13,8 @@
 
 ## 1. Purpose and authority
 
+P03-S03-T006 retention refinement2026-11-01 (DEC-049, explicit user choice): expired browser coordination proofs are erased while a minimal nonsecret tombstone satisfies existing family FKs. Restore quarantine may erase proof earlier. Erased contexts never authorize, renew or re-enter login; inventory/admission exclude their inactive families without deleting original reuse evidence early. Exact representation and retention are D25§6.4 and D30§8.1; this refinement adds no login or reopening capability.
+
 Give each user a private account shared by the React website and React Native app. Verify control of the account email, protect credentials, and stop access and background effects when authorization is revoked.
 
 Follow [AGENTS.md](../AGENTS.md), [requirements](02_Features_and_Requirements.md), [stack](03_Tech_Stack.md), [database design](05_Database_Design.md), [API design](06_API_Design.md), [client state](07_State_Management_Architecture.md), [UX](08_UI_UX_Guidelines.md), [architecture](09_System_Architecture_and_Data_Flow.md), [acceptance journeys](10_User_Journeys_and_Acceptance_Criteria.md), [zero-cost constraints](11_Price_Tracking_Feasibility_and_Zero_Cost_Constraints.md), and [alerts/delivery](18_Alert_Rules_and_Notification_Delivery.md).

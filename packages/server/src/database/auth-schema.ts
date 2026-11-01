@@ -478,8 +478,9 @@ export const browserAuthContexts = app.table(
   'browser_auth_contexts',
   {
     id: uuid('id').notNull(),
-    digestKeyId: text('digest_key_id').notNull(),
-    contextDigest: bytes('context_digest').notNull(),
+    digestKeyId: text('digest_key_id'),
+    contextDigest: bytes('context_digest'),
+    proofErasedAt: instant('proof_erased_at'),
     expiresAt: instant('expires_at').notNull(),
     operationRevision: bigint('operation_revision', { mode: 'bigint' })
       .notNull()
@@ -542,7 +543,7 @@ export const browserAuthContexts = app.table(
       .onDelete('restrict'),
     check(
       'ck_browser_auth_contexts_row',
-      sql`(${t.expiresAt}-${t.createdAt}=interval '2592000 seconds' AND ((${t.currentSessionId} IS NULL)=(${t.currentUserId} IS NULL)))`,
+      sql`(${t.expiresAt}-${t.createdAt}=interval '2592000 seconds' AND ((${t.currentSessionId} IS NULL)=(${t.currentUserId} IS NULL)) AND ((${t.proofErasedAt} IS NULL AND ${t.digestKeyId} IS NOT NULL AND ${t.contextDigest} IS NOT NULL) OR (${t.proofErasedAt} IS NOT NULL AND ${t.proofErasedAt}>=${t.createdAt} AND ${t.digestKeyId} IS NULL AND ${t.contextDigest} IS NULL AND ${t.currentSessionId} IS NULL AND ${t.currentUserId} IS NULL AND ${t.lastOperation}='logout' AND ${t.lastOperationAt} IS NOT NULL AND ${t.lastOperationAt}=${t.proofErasedAt})))`,
     ),
   ],
 );

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { NativeSession } from '@price-tracker/contracts';
+import { NativeSession, WebBootstrap, WebSession } from '@price-tracker/contracts';
 import {
   quarantineRestoredAuth,
   loadConfiguration,
@@ -8,7 +8,7 @@ import {
   AuthCrypto,
 } from '@price-tracker/server';
 import { runConfiguration, connectRun } from '@price-tracker/test-support/node';
-import { browserAuthFixture } from './support/browser-auth-fixture.js';
+import { browserAuthFixture, cookieJar } from './support/browser-auth-fixture.js';
 
 test('isolated quarantine rejects wrong scope/live connections and blocks restored authority/writers without reopening', async () => {
   const f = await browserAuthFixture({ flows: true, grants: true, renewal: true });
@@ -42,6 +42,23 @@ test('isolated quarantine rejects wrong scope/live connections and blocks restor
       headers: { 'x-pt-web-request': '1', 'sec-fetch-site': 'same-origin' },
     });
     expect(bootstrap.statusCode).toBe(200);
+    const pre = WebBootstrap.parse(bootstrap.json().data);
+    const web = await f.wire(
+      '/api/v1/auth/web/login',
+      {
+        cookie: cookieJar(bootstrap.headers['set-cookie']),
+        origin: f.origin,
+        'content-type': 'application/json',
+        'x-csrf-token': pre.csrfToken,
+      },
+      JSON.stringify({
+        email: a.email,
+        password: f.phrase,
+        expectedContextRevision: pre.contextRevision,
+      }),
+    );
+    expect(web.status).toBe(200);
+    const webSession = WebSession.parse(JSON.parse(web.body).data);
     const grant = await f.inject({
       method: 'POST',
       url: '/api/v1/auth/native/reauth',
@@ -150,6 +167,21 @@ test('isolated quarantine rejects wrong scope/live connections and blocks restor
         (await owner.query('SELECT count(*)::int AS n FROM app.crypto_nonce_reservations')).rows[0]
           ?.n,
       ).toBe(nonces);
+      expect(
+        (
+          await owner.query(
+            'SELECT count(*)::int AS n FROM app.browser_auth_contexts WHERE digest_key_id IS NOT NULL OR context_digest IS NOT NULL OR proof_erased_at IS NULL OR current_user_id IS NOT NULL OR current_session_id IS NOT NULL',
+          )
+        ).rows[0]?.n,
+      ).toBe(0);
+      expect(
+        (
+          await owner.query(
+            'SELECT b.proof_erased_at IS NOT NULL AS erased,b.expires_at>clock_timestamp() AS originally_live FROM app.browser_auth_contexts b JOIN app.sessions s ON s.browser_context_id=b.id WHERE s.id=$1',
+            [webSession.session.id],
+          )
+        ).rows[0],
+      ).toEqual({ erased: true, originally_live: true });
       expect(
         (
           await owner.query(

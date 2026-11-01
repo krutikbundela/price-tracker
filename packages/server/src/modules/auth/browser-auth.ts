@@ -101,7 +101,7 @@ export class BrowserAuthService {
         client.query<{ id: string }>(
           `SELECT c.id FROM app.${table} c JOIN unnest($1::text[],$2::bytea[]) d(key_id,digest)
          ON c.digest_key_id=d.key_id AND c.context_digest=d.digest
-       WHERE c.expires_at>clock_timestamp() ${kind === 'preauth' ? 'AND c.consumed_at IS NULL' : ''}`,
+       WHERE c.expires_at>clock_timestamp() ${kind === 'preauth' ? 'AND c.consumed_at IS NULL' : 'AND c.proof_erased_at IS NULL'}`,
           [prints.map((p) => p.keyId), prints.map((p) => p.digest)],
         ),
       )
@@ -117,7 +117,7 @@ export class BrowserAuthService {
         ? ((
             await transaction.client.query<Context>(
               `SELECT id,operation_revision::text,current_user_id,current_session_id,expires_at
-         FROM app.browser_auth_contexts WHERE id=$1 AND expires_at>clock_timestamp() FOR UPDATE`,
+         FROM app.browser_auth_contexts WHERE id=$1 AND proof_erased_at IS NULL AND expires_at>clock_timestamp() FOR UPDATE`,
               [contextId],
             )
           ).rows[0] ?? null)
@@ -309,7 +309,7 @@ export class BrowserAuthService {
         (
           await this.db.connection((client) =>
             client.query(
-              'SELECT id FROM app.browser_auth_contexts WHERE id=$1 AND current_session_id=$2 AND current_user_id=$3',
+              'SELECT id FROM app.browser_auth_contexts WHERE id=$1 AND proof_erased_at IS NULL AND current_session_id=$2 AND current_user_id=$3',
               [contextId, principal.principal.sessionId, principal.principal.accountId],
             ),
           )

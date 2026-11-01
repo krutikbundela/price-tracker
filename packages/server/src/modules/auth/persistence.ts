@@ -49,7 +49,7 @@ export async function withAuthScope<T>(
       const result = await client.query<BrowserBinding>(
         `SELECT id,operation_revision::text AS "operationRevision",
           current_session_id AS "currentSessionId",current_user_id AS "currentUserId"
-         FROM app.browser_auth_contexts WHERE id=$1 FOR UPDATE`,
+         FROM app.browser_auth_contexts WHERE id=$1 AND proof_erased_at IS NULL FOR UPDATE`,
         [context],
       );
       browser = result.rows[0] ?? null;

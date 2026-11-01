@@ -1,0 +1,5171 @@
+{
+  "id": "f3b6f2bf-d1e0-4b58-bd5c-c4747e2fd28e",
+  "prevId": "5189a0e8-6a7d-43f5-8b01-a64fd1e68114",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "app.outbox_events": {
+      "name": "outbox_events",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "claim_generation": {
+          "name": "claim_generation",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "claim_owner": {
+          "name": "claim_owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "heartbeat_at": {
+          "name": "heartbeat_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aggregate_id": {
+          "name": "aggregate_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "deduplication_key": {
+          "name": "deduplication_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "not_before": {
+          "name": "not_before",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dispatch_count": {
+          "name": "dispatch_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "dispatched_at": {
+          "name": "dispatched_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "queue_job_reference": {
+          "name": "queue_job_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_reason": {
+          "name": "last_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_outbox_events_due": {
+          "name": "ix_outbox_events_due",
+          "columns": [
+            {
+              "expression": "not_before",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"outbox_events\".\"state\"='pending'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_outbox_events_account_mail": {
+          "name": "ix_outbox_events_account_mail",
+          "columns": [
+            {
+              "expression": "aggregate_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"outbox_events\".\"kind\"='account_mail'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pk_outbox_events": {
+          "name": "pk_outbox_events",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_outbox_events_deduplication": {
+          "name": "uq_outbox_events_deduplication",
+          "nullsNotDistinct": false,
+          "columns": ["deduplication_key"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_outbox_events_row": {
+          "name": "ck_outbox_events_row",
+          "value": "(\"app\".\"outbox_events\".\"claim_owner\" IS NULL)=(\"app\".\"outbox_events\".\"lease_expires_at\" IS NULL)"
+        },
+        "ck_outbox_events_revision": {
+          "name": "ck_outbox_events_revision",
+          "value": "\"app\".\"outbox_events\".\"revision\">=1"
+        },
+        "ck_outbox_events_claim_generation": {
+          "name": "ck_outbox_events_claim_generation",
+          "value": "\"app\".\"outbox_events\".\"claim_generation\">=0"
+        },
+        "ck_outbox_events_dispatch_count": {
+          "name": "ck_outbox_events_dispatch_count",
+          "value": "\"app\".\"outbox_events\".\"dispatch_count\">=0"
+        },
+        "ck_outbox_events_kind": {
+          "name": "ck_outbox_events_kind",
+          "value": "\"app\".\"outbox_events\".\"kind\" IN ('resolve','collect','evaluate','fanout','deliver','account_mail','delete_account','recompute')"
+        },
+        "ck_outbox_events_state": {
+          "name": "ck_outbox_events_state",
+          "value": "\"app\".\"outbox_events\".\"state\" IN ('pending','claimed','dispatched','exhausted','cancelled')"
+        },
+        "ck_outbox_events_deduplication_key": {
+          "name": "ck_outbox_events_deduplication_key",
+          "value": "octet_length(\"app\".\"outbox_events\".\"deduplication_key\")=length(\"app\".\"outbox_events\".\"deduplication_key\") AND octet_length(\"app\".\"outbox_events\".\"deduplication_key\")<=200 AND length(btrim(\"app\".\"outbox_events\".\"deduplication_key\"))>0"
+        },
+        "ck_outbox_events_queue_job_reference": {
+          "name": "ck_outbox_events_queue_job_reference",
+          "value": "\"app\".\"outbox_events\".\"queue_job_reference\" IS NULL OR (octet_length(\"app\".\"outbox_events\".\"queue_job_reference\")=length(\"app\".\"outbox_events\".\"queue_job_reference\") AND octet_length(\"app\".\"outbox_events\".\"queue_job_reference\")<=100)"
+        },
+        "ck_outbox_events_last_reason": {
+          "name": "ck_outbox_events_last_reason",
+          "value": "\"app\".\"outbox_events\".\"last_reason\" IS NULL OR (octet_length(\"app\".\"outbox_events\".\"last_reason\")=length(\"app\".\"outbox_events\".\"last_reason\") AND octet_length(\"app\".\"outbox_events\".\"last_reason\")<=80)"
+        },
+        "ck_outbox_events_payload": {
+          "name": "ck_outbox_events_payload",
+          "value": "jsonb_typeof(\"app\".\"outbox_events\".\"payload\")='object' AND octet_length(\"app\".\"outbox_events\".\"payload\"::text)<=4096 AND \"app\".\"outbox_events\".\"payload\" ?& ARRAY['schemaVersion','workKind','recordId','revision','generation','continuationReference'] AND (\"app\".\"outbox_events\".\"payload\"-ARRAY['schemaVersion','workKind','recordId','revision','generation','continuationReference'])='{}'::jsonb AND \"app\".\"outbox_events\".\"payload\"->'schemaVersion'='1'::jsonb AND jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'workKind')='string' AND \"app\".\"outbox_events\".\"payload\"->>'workKind'=\"app\".\"outbox_events\".\"kind\" AND jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'recordId')='string' AND \"app\".\"outbox_events\".\"payload\"->>'recordId' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' AND (\"app\".\"outbox_events\".\"payload\"->'continuationReference'='null'::jsonb OR (jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'continuationReference')='string' AND \"app\".\"outbox_events\".\"payload\"->>'continuationReference' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) AND (\"app\".\"outbox_events\".\"payload\"->'revision'='null'::jsonb OR (jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'revision')='string' AND CASE WHEN \"app\".\"outbox_events\".\"payload\"->>'revision' ~ '^[1-9][0-9]{0,18}$' THEN (\"app\".\"outbox_events\".\"payload\"->>'revision')::numeric<=9223372036854775807 ELSE false END)) AND (\"app\".\"outbox_events\".\"payload\"->'generation'='null'::jsonb OR (jsonb_typeof(\"app\".\"outbox_events\".\"payload\"->'generation')='string' AND CASE WHEN \"app\".\"outbox_events\".\"payload\"->>'generation' ~ '^[1-9][0-9]{0,18}$' THEN (\"app\".\"outbox_events\".\"payload\"->>'generation')::numeric<=9223372036854775807 ELSE false END))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.account_message_attempts": {
+      "name": "account_message_attempts",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "delivery_id": {
+          "name": "delivery_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_number": {
+          "name": "attempt_number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "claim_generation": {
+          "name": "claim_generation",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "authorized_at": {
+          "name": "authorized_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_deadline": {
+          "name": "start_deadline",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "send_deadline": {
+          "name": "send_deadline",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_message_id": {
+          "name": "provider_message_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "retry_not_before": {
+          "name": "retry_not_before",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason_code": {
+          "name": "reason_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_account_message_attempts_delivery_ref": {
+          "name": "ix_account_message_attempts_delivery_ref",
+          "columns": [
+            {
+              "expression": "delivery_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_attempts_user_ref": {
+          "name": "ix_account_message_attempts_user_ref",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_account_message_attempts_delivery": {
+          "name": "fk_account_message_attempts_delivery",
+          "tableFrom": "account_message_attempts",
+          "tableTo": "account_message_deliveries",
+          "schemaTo": "app",
+          "columnsFrom": ["delivery_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_account_message_attempts_user": {
+          "name": "fk_account_message_attempts_user",
+          "tableFrom": "account_message_attempts",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_account_message_attempts": {
+          "name": "pk_account_message_attempts",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_account_message_attempts_number": {
+          "name": "uq_account_message_attempts_number",
+          "nullsNotDistinct": false,
+          "columns": ["delivery_id", "attempt_number"]
+        },
+        "uq_account_message_attempts_owned": {
+          "name": "uq_account_message_attempts_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_account_message_attempts_claim_generation": {
+          "name": "ck_account_message_attempts_claim_generation",
+          "value": "\"app\".\"account_message_attempts\".\"claim_generation\">=0"
+        },
+        "ck_account_message_attempts_outcome": {
+          "name": "ck_account_message_attempts_outcome",
+          "value": "\"app\".\"account_message_attempts\".\"outcome\" IN ('authorized','provider_accepted','definite_non_submission','temporary_rejection','permanent_rejection','uncertain')"
+        },
+        "ck_account_message_attempts_provider_message_id": {
+          "name": "ck_account_message_attempts_provider_message_id",
+          "value": "\"app\".\"account_message_attempts\".\"provider_message_id\" IS NULL OR (octet_length(\"app\".\"account_message_attempts\".\"provider_message_id\")<=256 AND octet_length(\"app\".\"account_message_attempts\".\"provider_message_id\")=length(\"app\".\"account_message_attempts\".\"provider_message_id\"))"
+        },
+        "ck_account_message_attempts_reason_code": {
+          "name": "ck_account_message_attempts_reason_code",
+          "value": "\"app\".\"account_message_attempts\".\"reason_code\" IS NULL OR (octet_length(\"app\".\"account_message_attempts\".\"reason_code\")<=80 AND octet_length(\"app\".\"account_message_attempts\".\"reason_code\")=length(\"app\".\"account_message_attempts\".\"reason_code\"))"
+        },
+        "ck_account_message_attempts_row": {
+          "name": "ck_account_message_attempts_row",
+          "value": "(\"app\".\"account_message_attempts\".\"attempt_number\" BETWEEN 1 AND 3 AND \"app\".\"account_message_attempts\".\"start_deadline\">=\"app\".\"account_message_attempts\".\"authorized_at\" AND \"app\".\"account_message_attempts\".\"start_deadline\"-\"app\".\"account_message_attempts\".\"authorized_at\"<=interval '2 seconds' AND \"app\".\"account_message_attempts\".\"send_deadline\">=\"app\".\"account_message_attempts\".\"start_deadline\" AND \"app\".\"account_message_attempts\".\"send_deadline\"-\"app\".\"account_message_attempts\".\"authorized_at\"<=interval '20 seconds')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.account_message_deliveries": {
+      "name": "account_message_deliveries",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "challenge_id": {
+          "name": "challenge_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "message_identity": {
+          "name": "message_identity",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "not_before": {
+          "name": "not_before",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_count": {
+          "name": "attempt_count",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "account_revision": {
+          "name": "account_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "security_epoch": {
+          "name": "security_epoch",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terminal_at": {
+          "name": "terminal_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_reason": {
+          "name": "last_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "claim_generation": {
+          "name": "claim_generation",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "claim_owner": {
+          "name": "claim_owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "heartbeat_at": {
+          "name": "heartbeat_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_crypto_version": {
+          "name": "payload_crypto_version",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_key_id": {
+          "name": "payload_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_nonce": {
+          "name": "payload_nonce",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_ciphertext": {
+          "name": "payload_ciphertext",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_tag": {
+          "name": "payload_tag",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_envelope_revision": {
+          "name": "payload_envelope_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_account_message_deliveries_due": {
+          "name": "ix_account_message_deliveries_due",
+          "columns": [
+            {
+              "expression": "state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "not_before",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"account_message_deliveries\".\"state\" IN ('pending','deferred')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_deliveries_expiry": {
+          "name": "ix_account_message_deliveries_expiry",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_deliveries_claims": {
+          "name": "ix_account_message_deliveries_claims",
+          "columns": [
+            {
+              "expression": "lease_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"account_message_deliveries\".\"state\"='in_progress'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_deliveries_uncertain": {
+          "name": "ix_account_message_deliveries_uncertain",
+          "columns": [
+            {
+              "expression": "not_before",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"account_message_deliveries\".\"state\"='uncertain'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_deliveries_terminal_cleanup": {
+          "name": "ix_account_message_deliveries_terminal_cleanup",
+          "columns": [
+            {
+              "expression": "terminal_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"account_message_deliveries\".\"terminal_at\" IS NOT NULL AND \"app\".\"account_message_deliveries\".\"payload_ciphertext\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_deliveries_challenge_ref": {
+          "name": "ix_account_message_deliveries_challenge_ref",
+          "columns": [
+            {
+              "expression": "challenge_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_account_message_deliveries_user_ref": {
+          "name": "ix_account_message_deliveries_user_ref",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_account_message_deliveries_challenge": {
+          "name": "fk_account_message_deliveries_challenge",
+          "tableFrom": "account_message_deliveries",
+          "tableTo": "auth_challenges",
+          "schemaTo": "app",
+          "columnsFrom": ["challenge_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_account_message_deliveries_user": {
+          "name": "fk_account_message_deliveries_user",
+          "tableFrom": "account_message_deliveries",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_account_message_deliveries_payload_nonce": {
+          "name": "fk_account_message_deliveries_payload_nonce",
+          "tableFrom": "account_message_deliveries",
+          "tableTo": "crypto_nonce_reservations",
+          "schemaTo": "app",
+          "columnsFrom": ["payload_key_id", "payload_nonce"],
+          "columnsTo": ["key_id", "nonce"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_account_message_deliveries": {
+          "name": "pk_account_message_deliveries",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_account_message_deliveries_challenge": {
+          "name": "uq_account_message_deliveries_challenge",
+          "nullsNotDistinct": false,
+          "columns": ["challenge_id"]
+        },
+        "uq_account_message_deliveries_message": {
+          "name": "uq_account_message_deliveries_message",
+          "nullsNotDistinct": false,
+          "columns": ["message_identity"]
+        },
+        "uq_account_message_deliveries_owned": {
+          "name": "uq_account_message_deliveries_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        },
+        "uq_account_message_deliveries_payload_nonce": {
+          "name": "uq_account_message_deliveries_payload_nonce",
+          "nullsNotDistinct": false,
+          "columns": ["payload_key_id", "payload_nonce"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_account_message_deliveries_purpose": {
+          "name": "ck_account_message_deliveries_purpose",
+          "value": "\"app\".\"account_message_deliveries\".\"purpose\" IN ('registration','password_recovery')"
+        },
+        "ck_account_message_deliveries_state": {
+          "name": "ck_account_message_deliveries_state",
+          "value": "\"app\".\"account_message_deliveries\".\"state\" IN ('pending','deferred','in_progress','provider_accepted','failed','uncertain','cancelled','expired')"
+        },
+        "ck_account_message_deliveries_account_revision": {
+          "name": "ck_account_message_deliveries_account_revision",
+          "value": "\"app\".\"account_message_deliveries\".\"account_revision\">=1"
+        },
+        "ck_account_message_deliveries_security_epoch": {
+          "name": "ck_account_message_deliveries_security_epoch",
+          "value": "\"app\".\"account_message_deliveries\".\"security_epoch\">=1"
+        },
+        "ck_account_message_deliveries_last_reason": {
+          "name": "ck_account_message_deliveries_last_reason",
+          "value": "\"app\".\"account_message_deliveries\".\"last_reason\" IS NULL OR (octet_length(\"app\".\"account_message_deliveries\".\"last_reason\")<=80 AND octet_length(\"app\".\"account_message_deliveries\".\"last_reason\")=length(\"app\".\"account_message_deliveries\".\"last_reason\"))"
+        },
+        "ck_account_message_deliveries_revision": {
+          "name": "ck_account_message_deliveries_revision",
+          "value": "\"app\".\"account_message_deliveries\".\"revision\">=1"
+        },
+        "ck_account_message_deliveries_claim_generation": {
+          "name": "ck_account_message_deliveries_claim_generation",
+          "value": "\"app\".\"account_message_deliveries\".\"claim_generation\">=0"
+        },
+        "ck_account_message_deliveries_payload_key_id": {
+          "name": "ck_account_message_deliveries_payload_key_id",
+          "value": "\"app\".\"account_message_deliveries\".\"payload_key_id\" IS NULL OR (octet_length(\"app\".\"account_message_deliveries\".\"payload_key_id\")<=80 AND octet_length(\"app\".\"account_message_deliveries\".\"payload_key_id\")=length(\"app\".\"account_message_deliveries\".\"payload_key_id\"))"
+        },
+        "ck_account_message_deliveries_payload_nonce": {
+          "name": "ck_account_message_deliveries_payload_nonce",
+          "value": "\"app\".\"account_message_deliveries\".\"payload_nonce\" IS NULL OR (octet_length(\"app\".\"account_message_deliveries\".\"payload_nonce\")=12)"
+        },
+        "ck_account_message_deliveries_payload_ciphertext": {
+          "name": "ck_account_message_deliveries_payload_ciphertext",
+          "value": "\"app\".\"account_message_deliveries\".\"payload_ciphertext\" IS NULL OR (octet_length(\"app\".\"account_message_deliveries\".\"payload_ciphertext\") BETWEEN 1 AND 8192)"
+        },
+        "ck_account_message_deliveries_payload_tag": {
+          "name": "ck_account_message_deliveries_payload_tag",
+          "value": "\"app\".\"account_message_deliveries\".\"payload_tag\" IS NULL OR (octet_length(\"app\".\"account_message_deliveries\".\"payload_tag\")=16)"
+        },
+        "ck_account_message_deliveries_payload_envelope_revision": {
+          "name": "ck_account_message_deliveries_payload_envelope_revision",
+          "value": "\"app\".\"account_message_deliveries\".\"payload_envelope_revision\" IS NULL OR (\"app\".\"account_message_deliveries\".\"payload_envelope_revision\">=1)"
+        },
+        "ck_account_message_deliveries_row": {
+          "name": "ck_account_message_deliveries_row",
+          "value": "(\"app\".\"account_message_deliveries\".\"attempt_count\" BETWEEN 0 AND 3 AND \"app\".\"account_message_deliveries\".\"expires_at\">\"app\".\"account_message_deliveries\".\"not_before\") AND ((\"app\".\"account_message_deliveries\".\"claim_owner\" IS NULL)=(\"app\".\"account_message_deliveries\".\"lease_expires_at\" IS NULL))"
+        },
+        "ck_account_message_deliveries_payload_complete": {
+          "name": "ck_account_message_deliveries_payload_complete",
+          "value": "(\"app\".\"account_message_deliveries\".\"payload_crypto_version\" IS NULL AND \"app\".\"account_message_deliveries\".\"payload_key_id\" IS NULL AND \"app\".\"account_message_deliveries\".\"payload_nonce\" IS NULL AND \"app\".\"account_message_deliveries\".\"payload_ciphertext\" IS NULL AND \"app\".\"account_message_deliveries\".\"payload_tag\" IS NULL AND \"app\".\"account_message_deliveries\".\"payload_envelope_revision\" IS NULL) OR (\"app\".\"account_message_deliveries\".\"payload_crypto_version\" IS NOT NULL AND \"app\".\"account_message_deliveries\".\"payload_crypto_version\"=1 AND \"app\".\"account_message_deliveries\".\"payload_key_id\" IS NOT NULL AND \"app\".\"account_message_deliveries\".\"payload_nonce\" IS NOT NULL AND \"app\".\"account_message_deliveries\".\"payload_ciphertext\" IS NOT NULL AND \"app\".\"account_message_deliveries\".\"payload_tag\" IS NOT NULL AND \"app\".\"account_message_deliveries\".\"payload_envelope_revision\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.api_idempotency_records": {
+      "name": "api_idempotency_records",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation": {
+          "name": "operation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_digest": {
+          "name": "key_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_fingerprint": {
+          "name": "request_fingerprint",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fingerprint_key_id": {
+          "name": "fingerprint_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'in_progress'"
+        },
+        "resource_id": {
+          "name": "resource_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resource_revision": {
+          "name": "resource_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "response_status": {
+          "name": "response_status",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "safe_result": {
+          "name": "safe_result",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_api_idempotency_records_expiry": {
+          "name": "ix_api_idempotency_records_expiry",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_api_idempotency_records_key_ref": {
+          "name": "ix_api_idempotency_records_key_ref",
+          "columns": [
+            {
+              "expression": "key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_api_idempotency_records_fingerprint_key_ref": {
+          "name": "ix_api_idempotency_records_fingerprint_key_ref",
+          "columns": [
+            {
+              "expression": "fingerprint_key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_api_idempotency_records_key": {
+          "name": "fk_api_idempotency_records_key",
+          "tableFrom": "api_idempotency_records",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_api_idempotency_records_fingerprint_key": {
+          "name": "fk_api_idempotency_records_fingerprint_key",
+          "tableFrom": "api_idempotency_records",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["fingerprint_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_api_idempotency_records_user": {
+          "name": "fk_api_idempotency_records_user",
+          "tableFrom": "api_idempotency_records",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_api_idempotency_records": {
+          "name": "pk_api_idempotency_records",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_api_idempotency_records_operation_key": {
+          "name": "uq_api_idempotency_records_operation_key",
+          "nullsNotDistinct": false,
+          "columns": ["user_id", "operation", "key_id", "key_digest"]
+        },
+        "uq_api_idempotency_records_owned": {
+          "name": "uq_api_idempotency_records_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_api_idempotency_records_operation": {
+          "name": "ck_api_idempotency_records_operation",
+          "value": "octet_length(\"app\".\"api_idempotency_records\".\"operation\")<=80 AND octet_length(\"app\".\"api_idempotency_records\".\"operation\")=length(\"app\".\"api_idempotency_records\".\"operation\") AND length(btrim(\"app\".\"api_idempotency_records\".\"operation\"))>0"
+        },
+        "ck_api_idempotency_records_key_digest": {
+          "name": "ck_api_idempotency_records_key_digest",
+          "value": "octet_length(\"app\".\"api_idempotency_records\".\"key_digest\")=32"
+        },
+        "ck_api_idempotency_records_key_id": {
+          "name": "ck_api_idempotency_records_key_id",
+          "value": "octet_length(\"app\".\"api_idempotency_records\".\"key_id\")<=80 AND octet_length(\"app\".\"api_idempotency_records\".\"key_id\")=length(\"app\".\"api_idempotency_records\".\"key_id\") AND length(btrim(\"app\".\"api_idempotency_records\".\"key_id\"))>0"
+        },
+        "ck_api_idempotency_records_request_fingerprint": {
+          "name": "ck_api_idempotency_records_request_fingerprint",
+          "value": "octet_length(\"app\".\"api_idempotency_records\".\"request_fingerprint\")=32"
+        },
+        "ck_api_idempotency_records_fingerprint_key_id": {
+          "name": "ck_api_idempotency_records_fingerprint_key_id",
+          "value": "octet_length(\"app\".\"api_idempotency_records\".\"fingerprint_key_id\")<=80 AND octet_length(\"app\".\"api_idempotency_records\".\"fingerprint_key_id\")=length(\"app\".\"api_idempotency_records\".\"fingerprint_key_id\") AND length(btrim(\"app\".\"api_idempotency_records\".\"fingerprint_key_id\"))>0"
+        },
+        "ck_api_idempotency_records_state": {
+          "name": "ck_api_idempotency_records_state",
+          "value": "\"app\".\"api_idempotency_records\".\"state\" IN ('in_progress','completed','conflict','expired')"
+        },
+        "ck_api_idempotency_records_resource_revision": {
+          "name": "ck_api_idempotency_records_resource_revision",
+          "value": "\"app\".\"api_idempotency_records\".\"resource_revision\" IS NULL OR (\"app\".\"api_idempotency_records\".\"resource_revision\">=1)"
+        },
+        "ck_api_idempotency_records_safe_result": {
+          "name": "ck_api_idempotency_records_safe_result",
+          "value": "\"app\".\"api_idempotency_records\".\"safe_result\" IS NULL OR (octet_length(\"app\".\"api_idempotency_records\".\"safe_result\"::text)<=8192 AND jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\")='object' AND \"app\".\"api_idempotency_records\".\"safe_result\" ?& ARRAY['schemaVersion','reasonCode','status','version','reference','correlationId','outcome','diagnosticCodes','httpStatus'] AND (\"app\".\"api_idempotency_records\".\"safe_result\"-ARRAY['schemaVersion','reasonCode','status','version','reference','correlationId','outcome','diagnosticCodes','httpStatus'])='{}'::jsonb AND \"app\".\"api_idempotency_records\".\"safe_result\"->'schemaVersion'='1'::jsonb AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'reasonCode'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'reasonCode')='string' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'reasonCode' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'status'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'status')='string' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'status' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'version'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'version')='string' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'version' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'outcome'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'outcome')='string' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'outcome' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'reference'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'reference')='string' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'reference' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'correlationId'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'correlationId')='string' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'correlationId' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) AND (\"app\".\"api_idempotency_records\".\"safe_result\"->'httpStatus'='null'::jsonb OR (jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'httpStatus')='number' AND \"app\".\"api_idempotency_records\".\"safe_result\"->>'httpStatus' ~ '^[1-5][0-9]{2}$')) AND CASE WHEN jsonb_typeof(\"app\".\"api_idempotency_records\".\"safe_result\"->'diagnosticCodes')='array' THEN jsonb_array_length(\"app\".\"api_idempotency_records\".\"safe_result\"->'diagnosticCodes')<=16 AND NOT jsonb_path_exists(\"app\".\"api_idempotency_records\".\"safe_result\", '$.diagnosticCodes[*] ? (@.type() != \"string\" || !(@ like_regex \"^[a-z][a-z0-9_]{0,79}$\"))') ELSE false END)"
+        },
+        "ck_api_idempotency_records_revision": {
+          "name": "ck_api_idempotency_records_revision",
+          "value": "\"app\".\"api_idempotency_records\".\"revision\">=1"
+        },
+        "ck_api_idempotency_records_row": {
+          "name": "ck_api_idempotency_records_row",
+          "value": "((\"app\".\"api_idempotency_records\".\"response_status\" IS NULL OR \"app\".\"api_idempotency_records\".\"response_status\" BETWEEN 100 AND 599))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.audit_events": {
+      "name": "audit_events",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_kind": {
+          "name": "actor_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "actor_reference": {
+          "name": "actor_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_type": {
+          "name": "target_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_id": {
+          "name": "target_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subject_user_id": {
+          "name": "subject_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason_code": {
+          "name": "reason_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "retain_until": {
+          "name": "retain_until",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "ix_audit_events_subject": {
+          "name": "ix_audit_events_subject",
+          "columns": [
+            {
+              "expression": "subject_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_audit_events_retention": {
+          "name": "ix_audit_events_retention",
+          "columns": [
+            {
+              "expression": "retain_until",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_audit_events_actor_user_ref": {
+          "name": "ix_audit_events_actor_user_ref",
+          "columns": [
+            {
+              "expression": "actor_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_audit_events_actor_user": {
+          "name": "fk_audit_events_actor_user",
+          "tableFrom": "audit_events",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "restrict"
+        },
+        "fk_audit_events_subject_user": {
+          "name": "fk_audit_events_subject_user",
+          "tableFrom": "audit_events",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["subject_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_audit_events": {
+          "name": "pk_audit_events",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_audit_events_actor_kind": {
+          "name": "ck_audit_events_actor_kind",
+          "value": "\"app\".\"audit_events\".\"actor_kind\" IN ('user','operator','system')"
+        },
+        "ck_audit_events_actor_reference": {
+          "name": "ck_audit_events_actor_reference",
+          "value": "\"app\".\"audit_events\".\"actor_reference\" IS NULL OR (octet_length(\"app\".\"audit_events\".\"actor_reference\")<=80 AND octet_length(\"app\".\"audit_events\".\"actor_reference\")=length(\"app\".\"audit_events\".\"actor_reference\"))"
+        },
+        "ck_audit_events_action": {
+          "name": "ck_audit_events_action",
+          "value": "octet_length(\"app\".\"audit_events\".\"action\")<=80 AND octet_length(\"app\".\"audit_events\".\"action\")=length(\"app\".\"audit_events\".\"action\") AND length(btrim(\"app\".\"audit_events\".\"action\"))>0"
+        },
+        "ck_audit_events_target_type": {
+          "name": "ck_audit_events_target_type",
+          "value": "octet_length(\"app\".\"audit_events\".\"target_type\")<=80 AND octet_length(\"app\".\"audit_events\".\"target_type\")=length(\"app\".\"audit_events\".\"target_type\") AND length(btrim(\"app\".\"audit_events\".\"target_type\"))>0"
+        },
+        "ck_audit_events_reason_code": {
+          "name": "ck_audit_events_reason_code",
+          "value": "\"app\".\"audit_events\".\"reason_code\" IS NULL OR (octet_length(\"app\".\"audit_events\".\"reason_code\")<=80 AND octet_length(\"app\".\"audit_events\".\"reason_code\")=length(\"app\".\"audit_events\".\"reason_code\"))"
+        },
+        "ck_audit_events_metadata": {
+          "name": "ck_audit_events_metadata",
+          "value": "\"app\".\"audit_events\".\"metadata\" IS NULL OR (octet_length(\"app\".\"audit_events\".\"metadata\"::text)<=4096 AND jsonb_typeof(\"app\".\"audit_events\".\"metadata\")='object' AND \"app\".\"audit_events\".\"metadata\" ?& ARRAY['schemaVersion','reasonCode','status','version','reference','correlationId','outcome','diagnosticCodes','httpStatus'] AND (\"app\".\"audit_events\".\"metadata\"-ARRAY['schemaVersion','reasonCode','status','version','reference','correlationId','outcome','diagnosticCodes','httpStatus'])='{}'::jsonb AND \"app\".\"audit_events\".\"metadata\"->'schemaVersion'='1'::jsonb AND (\"app\".\"audit_events\".\"metadata\"->'reasonCode'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'reasonCode')='string' AND \"app\".\"audit_events\".\"metadata\"->>'reasonCode' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"audit_events\".\"metadata\"->'status'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'status')='string' AND \"app\".\"audit_events\".\"metadata\"->>'status' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"audit_events\".\"metadata\"->'version'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'version')='string' AND \"app\".\"audit_events\".\"metadata\"->>'version' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"audit_events\".\"metadata\"->'outcome'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'outcome')='string' AND \"app\".\"audit_events\".\"metadata\"->>'outcome' ~ '^[a-z][a-z0-9_]{0,79}$')) AND (\"app\".\"audit_events\".\"metadata\"->'reference'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'reference')='string' AND \"app\".\"audit_events\".\"metadata\"->>'reference' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) AND (\"app\".\"audit_events\".\"metadata\"->'correlationId'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'correlationId')='string' AND \"app\".\"audit_events\".\"metadata\"->>'correlationId' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) AND (\"app\".\"audit_events\".\"metadata\"->'httpStatus'='null'::jsonb OR (jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'httpStatus')='number' AND \"app\".\"audit_events\".\"metadata\"->>'httpStatus' ~ '^[1-5][0-9]{2}$')) AND CASE WHEN jsonb_typeof(\"app\".\"audit_events\".\"metadata\"->'diagnosticCodes')='array' THEN jsonb_array_length(\"app\".\"audit_events\".\"metadata\"->'diagnosticCodes')<=16 AND NOT jsonb_path_exists(\"app\".\"audit_events\".\"metadata\", '$.diagnosticCodes[*] ? (@.type() != \"string\" || !(@ like_regex \"^[a-z][a-z0-9_]{0,79}$\"))') ELSE false END)"
+        },
+        "ck_audit_events_row": {
+          "name": "ck_audit_events_row",
+          "value": "(\"app\".\"audit_events\".\"retain_until\">=\"app\".\"audit_events\".\"created_at\" AND \"app\".\"audit_events\".\"retain_until\"-\"app\".\"audit_events\".\"created_at\"<=interval '2592000 seconds')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.auth_attempt_buckets": {
+      "name": "auth_attempt_buckets",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "policy_key": {
+          "name": "policy_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_kind": {
+          "name": "scope_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_record_id": {
+          "name": "scope_record_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_seconds": {
+          "name": "window_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "limit_count": {
+          "name": "limit_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "blocked_until": {
+          "name": "blocked_until",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_activity_at": {
+          "name": "last_activity_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pk_auth_attempt_buckets": {
+          "name": "pk_auth_attempt_buckets",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_auth_attempt_buckets_policy_key": {
+          "name": "ck_auth_attempt_buckets_policy_key",
+          "value": "octet_length(\"app\".\"auth_attempt_buckets\".\"policy_key\")<=80 AND octet_length(\"app\".\"auth_attempt_buckets\".\"policy_key\")=length(\"app\".\"auth_attempt_buckets\".\"policy_key\") AND length(btrim(\"app\".\"auth_attempt_buckets\".\"policy_key\"))>0"
+        },
+        "ck_auth_attempt_buckets_scope_kind": {
+          "name": "ck_auth_attempt_buckets_scope_kind",
+          "value": "\"app\".\"auth_attempt_buckets\".\"scope_kind\" IN ('email','network','account','session')"
+        },
+        "ck_auth_attempt_buckets_revision": {
+          "name": "ck_auth_attempt_buckets_revision",
+          "value": "\"app\".\"auth_attempt_buckets\".\"revision\">=1"
+        },
+        "ck_auth_attempt_buckets_row": {
+          "name": "ck_auth_attempt_buckets_row",
+          "value": "(\"app\".\"auth_attempt_buckets\".\"window_seconds\" BETWEEN 1 AND 86400 AND \"app\".\"auth_attempt_buckets\".\"limit_count\" BETWEEN 1 AND 10000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.auth_attempt_events": {
+      "name": "auth_attempt_events",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bucket_id": {
+          "name": "bucket_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "admission_id": {
+          "name": "admission_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation": {
+          "name": "operation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "admitted_at": {
+          "name": "admitted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "units": {
+          "name": "units",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "ix_auth_attempt_events_window": {
+          "name": "ix_auth_attempt_events_window",
+          "columns": [
+            {
+              "expression": "bucket_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "admitted_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_attempt_events_expiry": {
+          "name": "ix_auth_attempt_events_expiry",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_attempt_events_admission": {
+          "name": "ix_auth_attempt_events_admission",
+          "columns": [
+            {
+              "expression": "admission_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bucket_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_auth_attempt_events_bucket": {
+          "name": "fk_auth_attempt_events_bucket",
+          "tableFrom": "auth_attempt_events",
+          "tableTo": "auth_attempt_buckets",
+          "schemaTo": "app",
+          "columnsFrom": ["bucket_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_auth_attempt_events": {
+          "name": "pk_auth_attempt_events",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_auth_attempt_events_admission": {
+          "name": "uq_auth_attempt_events_admission",
+          "nullsNotDistinct": false,
+          "columns": ["bucket_id", "admission_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_auth_attempt_events_operation": {
+          "name": "ck_auth_attempt_events_operation",
+          "value": "octet_length(\"app\".\"auth_attempt_events\".\"operation\")<=80 AND octet_length(\"app\".\"auth_attempt_events\".\"operation\")=length(\"app\".\"auth_attempt_events\".\"operation\") AND length(btrim(\"app\".\"auth_attempt_events\".\"operation\"))>0"
+        },
+        "ck_auth_attempt_events_row": {
+          "name": "ck_auth_attempt_events_row",
+          "value": "(\"app\".\"auth_attempt_events\".\"units\">0 AND \"app\".\"auth_attempt_events\".\"expires_at\">\"app\".\"auth_attempt_events\".\"admitted_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.auth_bucket_aliases": {
+      "name": "auth_bucket_aliases",
+      "schema": "app",
+      "columns": {
+        "policy_key": {
+          "name": "policy_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scope_kind": {
+          "name": "scope_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fingerprint": {
+          "name": "fingerprint",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bucket_id": {
+          "name": "bucket_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "retired_at": {
+          "name": "retired_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_auth_bucket_aliases_bucket_ref": {
+          "name": "ix_auth_bucket_aliases_bucket_ref",
+          "columns": [
+            {
+              "expression": "bucket_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_bucket_aliases_key_ref": {
+          "name": "ix_auth_bucket_aliases_key_ref",
+          "columns": [
+            {
+              "expression": "key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_auth_bucket_aliases_bucket": {
+          "name": "fk_auth_bucket_aliases_bucket",
+          "tableFrom": "auth_bucket_aliases",
+          "tableTo": "auth_attempt_buckets",
+          "schemaTo": "app",
+          "columnsFrom": ["bucket_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_auth_bucket_aliases_key": {
+          "name": "fk_auth_bucket_aliases_key",
+          "tableFrom": "auth_bucket_aliases",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_auth_bucket_aliases": {
+          "name": "pk_auth_bucket_aliases",
+          "columns": ["policy_key", "scope_kind", "key_id", "fingerprint"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_auth_bucket_aliases_policy_key": {
+          "name": "ck_auth_bucket_aliases_policy_key",
+          "value": "octet_length(\"app\".\"auth_bucket_aliases\".\"policy_key\")<=80 AND octet_length(\"app\".\"auth_bucket_aliases\".\"policy_key\")=length(\"app\".\"auth_bucket_aliases\".\"policy_key\") AND length(btrim(\"app\".\"auth_bucket_aliases\".\"policy_key\"))>0"
+        },
+        "ck_auth_bucket_aliases_scope_kind": {
+          "name": "ck_auth_bucket_aliases_scope_kind",
+          "value": "\"app\".\"auth_bucket_aliases\".\"scope_kind\" IN ('email','network','account','session')"
+        },
+        "ck_auth_bucket_aliases_key_id": {
+          "name": "ck_auth_bucket_aliases_key_id",
+          "value": "octet_length(\"app\".\"auth_bucket_aliases\".\"key_id\")<=80 AND octet_length(\"app\".\"auth_bucket_aliases\".\"key_id\")=length(\"app\".\"auth_bucket_aliases\".\"key_id\") AND length(btrim(\"app\".\"auth_bucket_aliases\".\"key_id\"))>0"
+        },
+        "ck_auth_bucket_aliases_fingerprint": {
+          "name": "ck_auth_bucket_aliases_fingerprint",
+          "value": "octet_length(\"app\".\"auth_bucket_aliases\".\"fingerprint\")=32"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.auth_challenges": {
+      "name": "auth_challenges",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "flow_key_id": {
+          "name": "flow_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "flow_digest": {
+          "name": "flow_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "security_epoch": {
+          "name": "security_epoch",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "account_revision": {
+          "name": "account_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "credential_revision": {
+          "name": "credential_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "code_key_id": {
+          "name": "code_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "code_digest": {
+          "name": "code_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "candidate_password_phc": {
+          "name": "candidate_password_phc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "password_policy_version": {
+          "name": "password_policy_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "blocklist_version": {
+          "name": "blocklist_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issued_at": {
+          "name": "issued_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_count": {
+          "name": "attempt_count",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "superseded_by_id": {
+          "name": "superseded_by_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {
+        "uq_auth_challenges_current": {
+          "name": "uq_auth_challenges_current",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "purpose",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"app\".\"auth_challenges\".\"state\"='issued'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_challenges_expiry": {
+          "name": "ix_auth_challenges_expiry",
+          "columns": [
+            {
+              "expression": "state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_challenges_user_ref": {
+          "name": "ix_auth_challenges_user_ref",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_challenges_code_key_ref": {
+          "name": "ix_auth_challenges_code_key_ref",
+          "columns": [
+            {
+              "expression": "code_key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_auth_challenges_superseded_by_ref": {
+          "name": "ix_auth_challenges_superseded_by_ref",
+          "columns": [
+            {
+              "expression": "superseded_by_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_auth_challenges_user": {
+          "name": "fk_auth_challenges_user",
+          "tableFrom": "auth_challenges",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_auth_challenges_flow_key": {
+          "name": "fk_auth_challenges_flow_key",
+          "tableFrom": "auth_challenges",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["flow_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_auth_challenges_code_key": {
+          "name": "fk_auth_challenges_code_key",
+          "tableFrom": "auth_challenges",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["code_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_auth_challenges_superseded_by": {
+          "name": "fk_auth_challenges_superseded_by",
+          "tableFrom": "auth_challenges",
+          "tableTo": "auth_challenges",
+          "schemaTo": "app",
+          "columnsFrom": ["superseded_by_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_auth_challenges": {
+          "name": "pk_auth_challenges",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_auth_challenges_owned": {
+          "name": "uq_auth_challenges_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        },
+        "uq_auth_challenges_flow": {
+          "name": "uq_auth_challenges_flow",
+          "nullsNotDistinct": false,
+          "columns": ["flow_key_id", "flow_digest"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_auth_challenges_flow_key_id": {
+          "name": "ck_auth_challenges_flow_key_id",
+          "value": "octet_length(\"app\".\"auth_challenges\".\"flow_key_id\")<=80 AND octet_length(\"app\".\"auth_challenges\".\"flow_key_id\")=length(\"app\".\"auth_challenges\".\"flow_key_id\") AND length(btrim(\"app\".\"auth_challenges\".\"flow_key_id\"))>0"
+        },
+        "ck_auth_challenges_flow_digest": {
+          "name": "ck_auth_challenges_flow_digest",
+          "value": "octet_length(\"app\".\"auth_challenges\".\"flow_digest\")=32"
+        },
+        "ck_auth_challenges_purpose": {
+          "name": "ck_auth_challenges_purpose",
+          "value": "\"app\".\"auth_challenges\".\"purpose\" IN ('registration','password_recovery')"
+        },
+        "ck_auth_challenges_state": {
+          "name": "ck_auth_challenges_state",
+          "value": "\"app\".\"auth_challenges\".\"state\" IN ('issued','consumed','superseded','exhausted','expired','cancelled','decoy')"
+        },
+        "ck_auth_challenges_security_epoch": {
+          "name": "ck_auth_challenges_security_epoch",
+          "value": "\"app\".\"auth_challenges\".\"security_epoch\" IS NULL OR (\"app\".\"auth_challenges\".\"security_epoch\">=1)"
+        },
+        "ck_auth_challenges_account_revision": {
+          "name": "ck_auth_challenges_account_revision",
+          "value": "\"app\".\"auth_challenges\".\"account_revision\" IS NULL OR (\"app\".\"auth_challenges\".\"account_revision\">=1)"
+        },
+        "ck_auth_challenges_credential_revision": {
+          "name": "ck_auth_challenges_credential_revision",
+          "value": "\"app\".\"auth_challenges\".\"credential_revision\" IS NULL OR (\"app\".\"auth_challenges\".\"credential_revision\">=1)"
+        },
+        "ck_auth_challenges_code_key_id": {
+          "name": "ck_auth_challenges_code_key_id",
+          "value": "\"app\".\"auth_challenges\".\"code_key_id\" IS NULL OR (octet_length(\"app\".\"auth_challenges\".\"code_key_id\")<=80 AND octet_length(\"app\".\"auth_challenges\".\"code_key_id\")=length(\"app\".\"auth_challenges\".\"code_key_id\"))"
+        },
+        "ck_auth_challenges_code_digest": {
+          "name": "ck_auth_challenges_code_digest",
+          "value": "\"app\".\"auth_challenges\".\"code_digest\" IS NULL OR (octet_length(\"app\".\"auth_challenges\".\"code_digest\")=32)"
+        },
+        "ck_auth_challenges_candidate_password_phc": {
+          "name": "ck_auth_challenges_candidate_password_phc",
+          "value": "\"app\".\"auth_challenges\".\"candidate_password_phc\" IS NULL OR (octet_length(\"app\".\"auth_challenges\".\"candidate_password_phc\")<=512 AND octet_length(\"app\".\"auth_challenges\".\"candidate_password_phc\")=length(\"app\".\"auth_challenges\".\"candidate_password_phc\"))"
+        },
+        "ck_auth_challenges_password_policy_version": {
+          "name": "ck_auth_challenges_password_policy_version",
+          "value": "\"app\".\"auth_challenges\".\"password_policy_version\" IS NULL OR (octet_length(\"app\".\"auth_challenges\".\"password_policy_version\")<=40 AND octet_length(\"app\".\"auth_challenges\".\"password_policy_version\")=length(\"app\".\"auth_challenges\".\"password_policy_version\"))"
+        },
+        "ck_auth_challenges_blocklist_version": {
+          "name": "ck_auth_challenges_blocklist_version",
+          "value": "\"app\".\"auth_challenges\".\"blocklist_version\" IS NULL OR (octet_length(\"app\".\"auth_challenges\".\"blocklist_version\")<=80 AND octet_length(\"app\".\"auth_challenges\".\"blocklist_version\")=length(\"app\".\"auth_challenges\".\"blocklist_version\"))"
+        },
+        "ck_auth_challenges_revision": {
+          "name": "ck_auth_challenges_revision",
+          "value": "\"app\".\"auth_challenges\".\"revision\">=1"
+        },
+        "ck_auth_challenges_row": {
+          "name": "ck_auth_challenges_row",
+          "value": "(\"app\".\"auth_challenges\".\"attempt_count\" BETWEEN 0 AND 5 AND \"app\".\"auth_challenges\".\"expires_at\"-\"app\".\"auth_challenges\".\"issued_at\"=interval '600 seconds' AND ((\"app\".\"auth_challenges\".\"code_key_id\" IS NULL)=(\"app\".\"auth_challenges\".\"code_digest\" IS NULL)) AND ((\"app\".\"auth_challenges\".\"state\"='decoy' AND \"app\".\"auth_challenges\".\"user_id\" IS NULL AND \"app\".\"auth_challenges\".\"code_digest\" IS NULL AND \"app\".\"auth_challenges\".\"candidate_password_phc\" IS NULL AND \"app\".\"auth_challenges\".\"password_policy_version\" IS NULL AND \"app\".\"auth_challenges\".\"blocklist_version\" IS NULL) OR (\"app\".\"auth_challenges\".\"state\"<>'decoy' AND \"app\".\"auth_challenges\".\"user_id\" IS NOT NULL)) AND (\"app\".\"auth_challenges\".\"state\"<>'issued' OR (\"app\".\"auth_challenges\".\"code_digest\" IS NOT NULL AND \"app\".\"auth_challenges\".\"account_revision\" IS NOT NULL AND \"app\".\"auth_challenges\".\"security_epoch\" IS NOT NULL)) AND ((\"app\".\"auth_challenges\".\"state\"='issued' AND \"app\".\"auth_challenges\".\"purpose\"='registration' AND \"app\".\"auth_challenges\".\"candidate_password_phc\" IS NOT NULL AND \"app\".\"auth_challenges\".\"password_policy_version\" IS NOT NULL AND \"app\".\"auth_challenges\".\"blocklist_version\" IS NOT NULL) OR ((\"app\".\"auth_challenges\".\"state\"<>'issued' OR \"app\".\"auth_challenges\".\"purpose\"<>'registration') AND \"app\".\"auth_challenges\".\"candidate_password_phc\" IS NULL AND \"app\".\"auth_challenges\".\"password_policy_version\" IS NULL AND \"app\".\"auth_challenges\".\"blocklist_version\" IS NULL)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.auth_proof_attempts": {
+      "name": "auth_proof_attempts",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "challenge_id": {
+          "name": "challenge_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_number": {
+          "name": "attempt_number",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reservation_state": {
+          "name": "reservation_state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_revision": {
+          "name": "account_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "security_epoch": {
+          "name": "security_epoch",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "credential_revision": {
+          "name": "credential_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "admitted_at": {
+          "name": "admitted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fk_auth_proof_attempts_challenge": {
+          "name": "fk_auth_proof_attempts_challenge",
+          "tableFrom": "auth_proof_attempts",
+          "tableTo": "auth_challenges",
+          "schemaTo": "app",
+          "columnsFrom": ["challenge_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_auth_proof_attempts": {
+          "name": "pk_auth_proof_attempts",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_auth_proof_attempts_number": {
+          "name": "uq_auth_proof_attempts_number",
+          "nullsNotDistinct": false,
+          "columns": ["challenge_id", "attempt_number"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_auth_proof_attempts_reservation_state": {
+          "name": "ck_auth_proof_attempts_reservation_state",
+          "value": "\"app\".\"auth_proof_attempts\".\"reservation_state\" IN ('admitted','proof_valid','committed','rejected','expired')"
+        },
+        "ck_auth_proof_attempts_account_revision": {
+          "name": "ck_auth_proof_attempts_account_revision",
+          "value": "\"app\".\"auth_proof_attempts\".\"account_revision\">=1"
+        },
+        "ck_auth_proof_attempts_security_epoch": {
+          "name": "ck_auth_proof_attempts_security_epoch",
+          "value": "\"app\".\"auth_proof_attempts\".\"security_epoch\">=1"
+        },
+        "ck_auth_proof_attempts_credential_revision": {
+          "name": "ck_auth_proof_attempts_credential_revision",
+          "value": "\"app\".\"auth_proof_attempts\".\"credential_revision\" IS NULL OR (\"app\".\"auth_proof_attempts\".\"credential_revision\">=1)"
+        },
+        "ck_auth_proof_attempts_row": {
+          "name": "ck_auth_proof_attempts_row",
+          "value": "(\"app\".\"auth_proof_attempts\".\"attempt_number\" BETWEEN 1 AND 5 AND \"app\".\"auth_proof_attempts\".\"expires_at\">\"app\".\"auth_proof_attempts\".\"admitted_at\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.browser_auth_contexts": {
+      "name": "browser_auth_contexts",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "digest_key_id": {
+          "name": "digest_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "context_digest": {
+          "name": "context_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "proof_erased_at": {
+          "name": "proof_erased_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation_revision": {
+          "name": "operation_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "current_session_id": {
+          "name": "current_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "current_user_id": {
+          "name": "current_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_operation": {
+          "name": "last_operation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'none'"
+        },
+        "last_operation_at": {
+          "name": "last_operation_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {
+        "ix_browser_auth_contexts_expiry": {
+          "name": "ix_browser_auth_contexts_expiry",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_browser_auth_contexts_current_session_ref": {
+          "name": "ix_browser_auth_contexts_current_session_ref",
+          "columns": [
+            {
+              "expression": "current_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "current_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_browser_auth_contexts_current_user_ref": {
+          "name": "ix_browser_auth_contexts_current_user_ref",
+          "columns": [
+            {
+              "expression": "current_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_browser_auth_contexts_current_session": {
+          "name": "fk_browser_auth_contexts_current_session",
+          "tableFrom": "browser_auth_contexts",
+          "tableTo": "sessions",
+          "schemaTo": "app",
+          "columnsFrom": ["current_session_id", "current_user_id"],
+          "columnsTo": ["id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_browser_auth_contexts_current_user": {
+          "name": "fk_browser_auth_contexts_current_user",
+          "tableFrom": "browser_auth_contexts",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["current_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_browser_auth_contexts_digest_key": {
+          "name": "fk_browser_auth_contexts_digest_key",
+          "tableFrom": "browser_auth_contexts",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["digest_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_browser_auth_contexts": {
+          "name": "pk_browser_auth_contexts",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_browser_auth_contexts_digest": {
+          "name": "uq_browser_auth_contexts_digest",
+          "nullsNotDistinct": false,
+          "columns": ["digest_key_id", "context_digest"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_browser_auth_contexts_digest_key_id": {
+          "name": "ck_browser_auth_contexts_digest_key_id",
+          "value": "octet_length(\"app\".\"browser_auth_contexts\".\"digest_key_id\")<=80 AND octet_length(\"app\".\"browser_auth_contexts\".\"digest_key_id\")=length(\"app\".\"browser_auth_contexts\".\"digest_key_id\") AND length(btrim(\"app\".\"browser_auth_contexts\".\"digest_key_id\"))>0"
+        },
+        "ck_browser_auth_contexts_context_digest": {
+          "name": "ck_browser_auth_contexts_context_digest",
+          "value": "octet_length(\"app\".\"browser_auth_contexts\".\"context_digest\")=32"
+        },
+        "ck_browser_auth_contexts_operation_revision": {
+          "name": "ck_browser_auth_contexts_operation_revision",
+          "value": "\"app\".\"browser_auth_contexts\".\"operation_revision\">=1"
+        },
+        "ck_browser_auth_contexts_last_operation": {
+          "name": "ck_browser_auth_contexts_last_operation",
+          "value": "\"app\".\"browser_auth_contexts\".\"last_operation\" IN ('none','login','logout')"
+        },
+        "ck_browser_auth_contexts_revision": {
+          "name": "ck_browser_auth_contexts_revision",
+          "value": "\"app\".\"browser_auth_contexts\".\"revision\">=1"
+        },
+        "ck_browser_auth_contexts_row": {
+          "name": "ck_browser_auth_contexts_row",
+          "value": "(\"app\".\"browser_auth_contexts\".\"expires_at\"-\"app\".\"browser_auth_contexts\".\"created_at\"=interval '2592000 seconds' AND ((\"app\".\"browser_auth_contexts\".\"current_session_id\" IS NULL)=(\"app\".\"browser_auth_contexts\".\"current_user_id\" IS NULL)) AND ((\"app\".\"browser_auth_contexts\".\"proof_erased_at\" IS NULL AND \"app\".\"browser_auth_contexts\".\"digest_key_id\" IS NOT NULL AND \"app\".\"browser_auth_contexts\".\"context_digest\" IS NOT NULL) OR (\"app\".\"browser_auth_contexts\".\"proof_erased_at\" IS NOT NULL AND \"app\".\"browser_auth_contexts\".\"proof_erased_at\">=\"app\".\"browser_auth_contexts\".\"created_at\" AND \"app\".\"browser_auth_contexts\".\"digest_key_id\" IS NULL AND \"app\".\"browser_auth_contexts\".\"context_digest\" IS NULL AND \"app\".\"browser_auth_contexts\".\"current_session_id\" IS NULL AND \"app\".\"browser_auth_contexts\".\"current_user_id\" IS NULL AND \"app\".\"browser_auth_contexts\".\"last_operation\"='logout' AND \"app\".\"browser_auth_contexts\".\"last_operation_at\" IS NOT NULL AND \"app\".\"browser_auth_contexts\".\"last_operation_at\"=\"app\".\"browser_auth_contexts\".\"proof_erased_at\")))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.crypto_key_versions": {
+      "name": "crypto_key_versions",
+      "schema": "app",
+      "columns": {
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "algorithm": {
+          "name": "algorithm",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "material_fingerprint": {
+          "name": "material_fingerprint",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "environment_scope": {
+          "name": "environment_scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "uq_crypto_key_versions_writer": {
+          "name": "uq_crypto_key_versions_writer",
+          "columns": [
+            {
+              "expression": "environment_scope",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "purpose",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"app\".\"crypto_key_versions\".\"state\"='write'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pk_crypto_key_versions": {
+          "name": "pk_crypto_key_versions",
+          "columns": ["key_id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_crypto_key_versions_material": {
+          "name": "uq_crypto_key_versions_material",
+          "nullsNotDistinct": false,
+          "columns": ["material_fingerprint"]
+        },
+        "uq_crypto_key_versions_algorithm": {
+          "name": "uq_crypto_key_versions_algorithm",
+          "nullsNotDistinct": false,
+          "columns": ["key_id", "algorithm"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_crypto_key_versions_key_id": {
+          "name": "ck_crypto_key_versions_key_id",
+          "value": "octet_length(\"app\".\"crypto_key_versions\".\"key_id\")<=80 AND octet_length(\"app\".\"crypto_key_versions\".\"key_id\")=length(\"app\".\"crypto_key_versions\".\"key_id\") AND length(btrim(\"app\".\"crypto_key_versions\".\"key_id\"))>0"
+        },
+        "ck_crypto_key_versions_algorithm": {
+          "name": "ck_crypto_key_versions_algorithm",
+          "value": "\"app\".\"crypto_key_versions\".\"algorithm\" IN ('aes_256_gcm','hmac_sha256')"
+        },
+        "ck_crypto_key_versions_purpose": {
+          "name": "ck_crypto_key_versions_purpose",
+          "value": "octet_length(\"app\".\"crypto_key_versions\".\"purpose\")<=80 AND octet_length(\"app\".\"crypto_key_versions\".\"purpose\")=length(\"app\".\"crypto_key_versions\".\"purpose\") AND length(btrim(\"app\".\"crypto_key_versions\".\"purpose\"))>0"
+        },
+        "ck_crypto_key_versions_material_fingerprint": {
+          "name": "ck_crypto_key_versions_material_fingerprint",
+          "value": "octet_length(\"app\".\"crypto_key_versions\".\"material_fingerprint\")=32"
+        },
+        "ck_crypto_key_versions_state": {
+          "name": "ck_crypto_key_versions_state",
+          "value": "\"app\".\"crypto_key_versions\".\"state\" IN ('prepared','write','read_only','retired')"
+        },
+        "ck_crypto_key_versions_environment_scope": {
+          "name": "ck_crypto_key_versions_environment_scope",
+          "value": "octet_length(\"app\".\"crypto_key_versions\".\"environment_scope\")<=64 AND octet_length(\"app\".\"crypto_key_versions\".\"environment_scope\")=length(\"app\".\"crypto_key_versions\".\"environment_scope\") AND length(btrim(\"app\".\"crypto_key_versions\".\"environment_scope\"))>0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.crypto_nonce_reservations": {
+      "name": "crypto_nonce_reservations",
+      "schema": "app",
+      "columns": {
+        "key_id": {
+          "name": "key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nonce": {
+          "name": "nonce",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "key_algorithm": {
+          "name": "key_algorithm",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'aes_256_gcm'"
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "binding_reference": {
+          "name": "binding_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "ix_crypto_nonce_reservations_key_algorithm_ref": {
+          "name": "ix_crypto_nonce_reservations_key_algorithm_ref",
+          "columns": [
+            {
+              "expression": "key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "key_algorithm",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_crypto_nonce_reservations_key_algorithm": {
+          "name": "fk_crypto_nonce_reservations_key_algorithm",
+          "tableFrom": "crypto_nonce_reservations",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["key_id", "key_algorithm"],
+          "columnsTo": ["key_id", "algorithm"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_crypto_nonce_reservations": {
+          "name": "pk_crypto_nonce_reservations",
+          "columns": ["key_id", "nonce"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_crypto_nonce_reservations_key_id": {
+          "name": "ck_crypto_nonce_reservations_key_id",
+          "value": "octet_length(\"app\".\"crypto_nonce_reservations\".\"key_id\")<=80 AND octet_length(\"app\".\"crypto_nonce_reservations\".\"key_id\")=length(\"app\".\"crypto_nonce_reservations\".\"key_id\") AND length(btrim(\"app\".\"crypto_nonce_reservations\".\"key_id\"))>0"
+        },
+        "ck_crypto_nonce_reservations_nonce": {
+          "name": "ck_crypto_nonce_reservations_nonce",
+          "value": "octet_length(\"app\".\"crypto_nonce_reservations\".\"nonce\")=12"
+        },
+        "ck_crypto_nonce_reservations_key_algorithm": {
+          "name": "ck_crypto_nonce_reservations_key_algorithm",
+          "value": "\"app\".\"crypto_nonce_reservations\".\"key_algorithm\" IN ('aes_256_gcm')"
+        },
+        "ck_crypto_nonce_reservations_purpose": {
+          "name": "ck_crypto_nonce_reservations_purpose",
+          "value": "octet_length(\"app\".\"crypto_nonce_reservations\".\"purpose\")<=80 AND octet_length(\"app\".\"crypto_nonce_reservations\".\"purpose\")=length(\"app\".\"crypto_nonce_reservations\".\"purpose\") AND length(btrim(\"app\".\"crypto_nonce_reservations\".\"purpose\"))>0"
+        },
+        "ck_crypto_nonce_reservations_binding_reference": {
+          "name": "ck_crypto_nonce_reservations_binding_reference",
+          "value": "octet_length(\"app\".\"crypto_nonce_reservations\".\"binding_reference\")<=160 AND octet_length(\"app\".\"crypto_nonce_reservations\".\"binding_reference\")=length(\"app\".\"crypto_nonce_reservations\".\"binding_reference\") AND length(btrim(\"app\".\"crypto_nonce_reservations\".\"binding_reference\"))>0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.deletion_requests": {
+      "name": "deletion_requests",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_operation_id": {
+          "name": "request_operation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'requested'"
+        },
+        "requested_at": {
+          "name": "requested_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effects_closed_at": {
+          "name": "effects_closed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cleanup_stage": {
+          "name": "cleanup_stage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_reason": {
+          "name": "last_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "private_purge_verified_at": {
+          "name": "private_purge_verified_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "destination_release_verified_at": {
+          "name": "destination_release_verified_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_release_verified_at": {
+          "name": "email_release_verified_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "claim_generation": {
+          "name": "claim_generation",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "claim_owner": {
+          "name": "claim_owner",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "heartbeat_at": {
+          "name": "heartbeat_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_deletion_requests_due": {
+          "name": "ix_deletion_requests_due",
+          "columns": [
+            {
+              "expression": "requested_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"deletion_requests\".\"state\"<>'completed'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_deletion_requests_retention": {
+          "name": "ix_deletion_requests_retention",
+          "columns": [
+            {
+              "expression": "completed_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"deletion_requests\".\"state\"='completed'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_deletion_requests_user": {
+          "name": "fk_deletion_requests_user",
+          "tableFrom": "deletion_requests",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_deletion_requests": {
+          "name": "pk_deletion_requests",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_deletion_requests_account": {
+          "name": "uq_deletion_requests_account",
+          "nullsNotDistinct": false,
+          "columns": ["user_id"]
+        },
+        "uq_deletion_requests_operation": {
+          "name": "uq_deletion_requests_operation",
+          "nullsNotDistinct": false,
+          "columns": ["request_operation_id"]
+        },
+        "uq_deletion_requests_owned": {
+          "name": "uq_deletion_requests_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_deletion_requests_state": {
+          "name": "ck_deletion_requests_state",
+          "value": "\"app\".\"deletion_requests\".\"state\" IN ('requested','processing','blocked','completed')"
+        },
+        "ck_deletion_requests_cleanup_stage": {
+          "name": "ck_deletion_requests_cleanup_stage",
+          "value": "octet_length(\"app\".\"deletion_requests\".\"cleanup_stage\")<=80 AND octet_length(\"app\".\"deletion_requests\".\"cleanup_stage\")=length(\"app\".\"deletion_requests\".\"cleanup_stage\") AND length(btrim(\"app\".\"deletion_requests\".\"cleanup_stage\"))>0"
+        },
+        "ck_deletion_requests_last_reason": {
+          "name": "ck_deletion_requests_last_reason",
+          "value": "\"app\".\"deletion_requests\".\"last_reason\" IS NULL OR (octet_length(\"app\".\"deletion_requests\".\"last_reason\")<=80 AND octet_length(\"app\".\"deletion_requests\".\"last_reason\")=length(\"app\".\"deletion_requests\".\"last_reason\"))"
+        },
+        "ck_deletion_requests_revision": {
+          "name": "ck_deletion_requests_revision",
+          "value": "\"app\".\"deletion_requests\".\"revision\">=1"
+        },
+        "ck_deletion_requests_claim_generation": {
+          "name": "ck_deletion_requests_claim_generation",
+          "value": "\"app\".\"deletion_requests\".\"claim_generation\">=0"
+        },
+        "ck_deletion_requests_row": {
+          "name": "ck_deletion_requests_row",
+          "value": "(\"app\".\"deletion_requests\".\"state\"<>'completed' OR (\"app\".\"deletion_requests\".\"completed_at\" IS NOT NULL AND \"app\".\"deletion_requests\".\"private_purge_verified_at\" IS NOT NULL AND \"app\".\"deletion_requests\".\"destination_release_verified_at\" IS NOT NULL AND \"app\".\"deletion_requests\".\"email_release_verified_at\" IS NOT NULL)) AND ((\"app\".\"deletion_requests\".\"claim_owner\" IS NULL)=(\"app\".\"deletion_requests\".\"lease_expires_at\" IS NULL))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.key_rotation_controls": {
+      "name": "key_rotation_controls",
+      "schema": "app",
+      "columns": {
+        "purpose": {
+          "name": "purpose",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_key_id": {
+          "name": "current_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "previous_key_id": {
+          "name": "previous_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "transition_reference": {
+          "name": "transition_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {
+        "ix_key_rotation_controls_current_key_ref": {
+          "name": "ix_key_rotation_controls_current_key_ref",
+          "columns": [
+            {
+              "expression": "current_key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_key_rotation_controls_previous_key_ref": {
+          "name": "ix_key_rotation_controls_previous_key_ref",
+          "columns": [
+            {
+              "expression": "previous_key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_key_rotation_controls_current_key": {
+          "name": "fk_key_rotation_controls_current_key",
+          "tableFrom": "key_rotation_controls",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["current_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_key_rotation_controls_previous_key": {
+          "name": "fk_key_rotation_controls_previous_key",
+          "tableFrom": "key_rotation_controls",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["previous_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_key_rotation_controls": {
+          "name": "pk_key_rotation_controls",
+          "columns": ["purpose"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_key_rotation_controls_purpose": {
+          "name": "ck_key_rotation_controls_purpose",
+          "value": "octet_length(\"app\".\"key_rotation_controls\".\"purpose\")<=80 AND octet_length(\"app\".\"key_rotation_controls\".\"purpose\")=length(\"app\".\"key_rotation_controls\".\"purpose\") AND length(btrim(\"app\".\"key_rotation_controls\".\"purpose\"))>0"
+        },
+        "ck_key_rotation_controls_current_key_id": {
+          "name": "ck_key_rotation_controls_current_key_id",
+          "value": "octet_length(\"app\".\"key_rotation_controls\".\"current_key_id\")<=80 AND octet_length(\"app\".\"key_rotation_controls\".\"current_key_id\")=length(\"app\".\"key_rotation_controls\".\"current_key_id\") AND length(btrim(\"app\".\"key_rotation_controls\".\"current_key_id\"))>0"
+        },
+        "ck_key_rotation_controls_previous_key_id": {
+          "name": "ck_key_rotation_controls_previous_key_id",
+          "value": "\"app\".\"key_rotation_controls\".\"previous_key_id\" IS NULL OR (octet_length(\"app\".\"key_rotation_controls\".\"previous_key_id\")<=80 AND octet_length(\"app\".\"key_rotation_controls\".\"previous_key_id\")=length(\"app\".\"key_rotation_controls\".\"previous_key_id\"))"
+        },
+        "ck_key_rotation_controls_state": {
+          "name": "ck_key_rotation_controls_state",
+          "value": "\"app\".\"key_rotation_controls\".\"state\" IN ('active','preparing','blocked')"
+        },
+        "ck_key_rotation_controls_transition_reference": {
+          "name": "ck_key_rotation_controls_transition_reference",
+          "value": "\"app\".\"key_rotation_controls\".\"transition_reference\" IS NULL OR (octet_length(\"app\".\"key_rotation_controls\".\"transition_reference\")<=80 AND octet_length(\"app\".\"key_rotation_controls\".\"transition_reference\")=length(\"app\".\"key_rotation_controls\".\"transition_reference\"))"
+        },
+        "ck_key_rotation_controls_revision": {
+          "name": "ck_key_rotation_controls_revision",
+          "value": "\"app\".\"key_rotation_controls\".\"revision\">=1"
+        },
+        "ck_key_rotation_controls_row": {
+          "name": "ck_key_rotation_controls_row",
+          "value": "(\"app\".\"key_rotation_controls\".\"previous_key_id\" IS NULL OR \"app\".\"key_rotation_controls\".\"previous_key_id\"<>\"app\".\"key_rotation_controls\".\"current_key_id\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.password_credentials": {
+      "name": "password_credentials",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_phc": {
+          "name": "password_phc",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_policy_version": {
+          "name": "password_policy_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "blocklist_version": {
+          "name": "blocklist_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changed_at": {
+          "name": "changed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fk_password_credentials_user": {
+          "name": "fk_password_credentials_user",
+          "tableFrom": "password_credentials",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_password_credentials": {
+          "name": "pk_password_credentials",
+          "columns": ["user_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_password_credentials_password_phc": {
+          "name": "ck_password_credentials_password_phc",
+          "value": "octet_length(\"app\".\"password_credentials\".\"password_phc\")<=512 AND octet_length(\"app\".\"password_credentials\".\"password_phc\")=length(\"app\".\"password_credentials\".\"password_phc\") AND length(btrim(\"app\".\"password_credentials\".\"password_phc\"))>0"
+        },
+        "ck_password_credentials_password_policy_version": {
+          "name": "ck_password_credentials_password_policy_version",
+          "value": "octet_length(\"app\".\"password_credentials\".\"password_policy_version\")<=40 AND octet_length(\"app\".\"password_credentials\".\"password_policy_version\")=length(\"app\".\"password_credentials\".\"password_policy_version\") AND length(btrim(\"app\".\"password_credentials\".\"password_policy_version\"))>0"
+        },
+        "ck_password_credentials_blocklist_version": {
+          "name": "ck_password_credentials_blocklist_version",
+          "value": "octet_length(\"app\".\"password_credentials\".\"blocklist_version\")<=80 AND octet_length(\"app\".\"password_credentials\".\"blocklist_version\")=length(\"app\".\"password_credentials\".\"blocklist_version\") AND length(btrim(\"app\".\"password_credentials\".\"blocklist_version\"))>0"
+        },
+        "ck_password_credentials_revision": {
+          "name": "ck_password_credentials_revision",
+          "value": "\"app\".\"password_credentials\".\"revision\">=1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.preauth_contexts": {
+      "name": "preauth_contexts",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "digest_key_id": {
+          "name": "digest_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "context_digest": {
+          "name": "context_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "csrf_revision": {
+          "name": "csrf_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "ix_preauth_contexts_expiry": {
+          "name": "ix_preauth_contexts_expiry",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_preauth_contexts_digest_key": {
+          "name": "fk_preauth_contexts_digest_key",
+          "tableFrom": "preauth_contexts",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["digest_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_preauth_contexts": {
+          "name": "pk_preauth_contexts",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_preauth_contexts_digest": {
+          "name": "uq_preauth_contexts_digest",
+          "nullsNotDistinct": false,
+          "columns": ["digest_key_id", "context_digest"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_preauth_contexts_digest_key_id": {
+          "name": "ck_preauth_contexts_digest_key_id",
+          "value": "octet_length(\"app\".\"preauth_contexts\".\"digest_key_id\")<=80 AND octet_length(\"app\".\"preauth_contexts\".\"digest_key_id\")=length(\"app\".\"preauth_contexts\".\"digest_key_id\") AND length(btrim(\"app\".\"preauth_contexts\".\"digest_key_id\"))>0"
+        },
+        "ck_preauth_contexts_context_digest": {
+          "name": "ck_preauth_contexts_context_digest",
+          "value": "octet_length(\"app\".\"preauth_contexts\".\"context_digest\")=32"
+        },
+        "ck_preauth_contexts_csrf_revision": {
+          "name": "ck_preauth_contexts_csrf_revision",
+          "value": "\"app\".\"preauth_contexts\".\"csrf_revision\">=1"
+        },
+        "ck_preauth_contexts_row": {
+          "name": "ck_preauth_contexts_row",
+          "value": "(\"app\".\"preauth_contexts\".\"expires_at\"-\"app\".\"preauth_contexts\".\"created_at\"=interval '1800 seconds')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.reauth_grants": {
+      "name": "reauth_grants",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "digest_key_id": {
+          "name": "digest_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grant_digest": {
+          "name": "grant_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "security_epoch": {
+          "name": "security_epoch",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bound_record_id": {
+          "name": "bound_record_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "bound_revision": {
+          "name": "bound_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issued_at": {
+          "name": "issued_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invalidated_at": {
+          "name": "invalidated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_reauth_grants_expiry": {
+          "name": "ix_reauth_grants_expiry",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_reauth_grants_session_ref": {
+          "name": "ix_reauth_grants_session_ref",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_reauth_grants_user_ref": {
+          "name": "ix_reauth_grants_user_ref",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_reauth_grants_session": {
+          "name": "fk_reauth_grants_session",
+          "tableFrom": "reauth_grants",
+          "tableTo": "sessions",
+          "schemaTo": "app",
+          "columnsFrom": ["session_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_reauth_grants_digest_key": {
+          "name": "fk_reauth_grants_digest_key",
+          "tableFrom": "reauth_grants",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["digest_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_reauth_grants_user": {
+          "name": "fk_reauth_grants_user",
+          "tableFrom": "reauth_grants",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_reauth_grants": {
+          "name": "pk_reauth_grants",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_reauth_grants_digest": {
+          "name": "uq_reauth_grants_digest",
+          "nullsNotDistinct": false,
+          "columns": ["digest_key_id", "grant_digest"]
+        },
+        "uq_reauth_grants_owned": {
+          "name": "uq_reauth_grants_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_reauth_grants_digest_key_id": {
+          "name": "ck_reauth_grants_digest_key_id",
+          "value": "octet_length(\"app\".\"reauth_grants\".\"digest_key_id\")<=80 AND octet_length(\"app\".\"reauth_grants\".\"digest_key_id\")=length(\"app\".\"reauth_grants\".\"digest_key_id\") AND length(btrim(\"app\".\"reauth_grants\".\"digest_key_id\"))>0"
+        },
+        "ck_reauth_grants_grant_digest": {
+          "name": "ck_reauth_grants_grant_digest",
+          "value": "octet_length(\"app\".\"reauth_grants\".\"grant_digest\")=32"
+        },
+        "ck_reauth_grants_security_epoch": {
+          "name": "ck_reauth_grants_security_epoch",
+          "value": "\"app\".\"reauth_grants\".\"security_epoch\">=1"
+        },
+        "ck_reauth_grants_action": {
+          "name": "ck_reauth_grants_action",
+          "value": "\"app\".\"reauth_grants\".\"action\" IN ('password_change','account_delete','logout_all','session_revoke','telegram_confirm','telegram_replace','destination_release')"
+        },
+        "ck_reauth_grants_bound_revision": {
+          "name": "ck_reauth_grants_bound_revision",
+          "value": "\"app\".\"reauth_grants\".\"bound_revision\" IS NULL OR (\"app\".\"reauth_grants\".\"bound_revision\">=1)"
+        },
+        "ck_reauth_grants_row": {
+          "name": "ck_reauth_grants_row",
+          "value": "(\"app\".\"reauth_grants\".\"expires_at\"-\"app\".\"reauth_grants\".\"issued_at\"=interval '300 seconds' AND ((\"app\".\"reauth_grants\".\"bound_record_id\" IS NULL)=(\"app\".\"reauth_grants\".\"bound_revision\" IS NULL)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.session_rotation_replays": {
+      "name": "session_rotation_replays",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rotation_version": {
+          "name": "rotation_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation_digest": {
+          "name": "operation_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation_key_id": {
+          "name": "operation_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "old_renewal_token_id": {
+          "name": "old_renewal_token_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "replacement_access_token_id": {
+          "name": "replacement_access_token_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "replacement_renewal_token_id": {
+          "name": "replacement_renewal_token_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "committed_at": {
+          "name": "committed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "replay_expires_at": {
+          "name": "replay_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload_crypto_version": {
+          "name": "payload_crypto_version",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_key_id": {
+          "name": "payload_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_nonce": {
+          "name": "payload_nonce",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_ciphertext": {
+          "name": "payload_ciphertext",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_tag": {
+          "name": "payload_tag",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payload_envelope_revision": {
+          "name": "payload_envelope_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "ix_session_rotation_replays_expiry": {
+          "name": "ix_session_rotation_replays_expiry",
+          "columns": [
+            {
+              "expression": "replay_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_payload_cleanup": {
+          "name": "ix_session_rotation_replays_payload_cleanup",
+          "columns": [
+            {
+              "expression": "replay_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"session_rotation_replays\".\"payload_ciphertext\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_session_ref": {
+          "name": "ix_session_rotation_replays_session_ref",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_operation_key_ref": {
+          "name": "ix_session_rotation_replays_operation_key_ref",
+          "columns": [
+            {
+              "expression": "operation_key_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_old_renewal_ref": {
+          "name": "ix_session_rotation_replays_old_renewal_ref",
+          "columns": [
+            {
+              "expression": "old_renewal_token_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_replacement_access_ref": {
+          "name": "ix_session_rotation_replays_replacement_access_ref",
+          "columns": [
+            {
+              "expression": "replacement_access_token_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_replacement_renewal_ref": {
+          "name": "ix_session_rotation_replays_replacement_renewal_ref",
+          "columns": [
+            {
+              "expression": "replacement_renewal_token_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_rotation_replays_user_ref": {
+          "name": "ix_session_rotation_replays_user_ref",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_session_rotation_replays_session": {
+          "name": "fk_session_rotation_replays_session",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "sessions",
+          "schemaTo": "app",
+          "columnsFrom": ["session_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_rotation_replays_operation_key": {
+          "name": "fk_session_rotation_replays_operation_key",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["operation_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_rotation_replays_old_renewal": {
+          "name": "fk_session_rotation_replays_old_renewal",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "session_tokens",
+          "schemaTo": "app",
+          "columnsFrom": ["old_renewal_token_id", "session_id", "user_id"],
+          "columnsTo": ["id", "session_id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_rotation_replays_replacement_access": {
+          "name": "fk_session_rotation_replays_replacement_access",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "session_tokens",
+          "schemaTo": "app",
+          "columnsFrom": ["replacement_access_token_id", "session_id", "user_id"],
+          "columnsTo": ["id", "session_id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_rotation_replays_replacement_renewal": {
+          "name": "fk_session_rotation_replays_replacement_renewal",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "session_tokens",
+          "schemaTo": "app",
+          "columnsFrom": ["replacement_renewal_token_id", "session_id", "user_id"],
+          "columnsTo": ["id", "session_id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_rotation_replays_user": {
+          "name": "fk_session_rotation_replays_user",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_rotation_replays_payload_nonce": {
+          "name": "fk_session_rotation_replays_payload_nonce",
+          "tableFrom": "session_rotation_replays",
+          "tableTo": "crypto_nonce_reservations",
+          "schemaTo": "app",
+          "columnsFrom": ["payload_key_id", "payload_nonce"],
+          "columnsTo": ["key_id", "nonce"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_session_rotation_replays": {
+          "name": "pk_session_rotation_replays",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_session_rotation_replays_rotation": {
+          "name": "uq_session_rotation_replays_rotation",
+          "nullsNotDistinct": false,
+          "columns": ["session_id", "rotation_version"]
+        },
+        "uq_session_rotation_replays_operation": {
+          "name": "uq_session_rotation_replays_operation",
+          "nullsNotDistinct": false,
+          "columns": ["session_id", "operation_key_id", "operation_digest"]
+        },
+        "uq_session_rotation_replays_owned": {
+          "name": "uq_session_rotation_replays_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        },
+        "uq_session_rotation_replays_payload_nonce": {
+          "name": "uq_session_rotation_replays_payload_nonce",
+          "nullsNotDistinct": false,
+          "columns": ["payload_key_id", "payload_nonce"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_session_rotation_replays_rotation_version": {
+          "name": "ck_session_rotation_replays_rotation_version",
+          "value": "\"app\".\"session_rotation_replays\".\"rotation_version\">=1"
+        },
+        "ck_session_rotation_replays_operation_digest": {
+          "name": "ck_session_rotation_replays_operation_digest",
+          "value": "octet_length(\"app\".\"session_rotation_replays\".\"operation_digest\")=32"
+        },
+        "ck_session_rotation_replays_operation_key_id": {
+          "name": "ck_session_rotation_replays_operation_key_id",
+          "value": "octet_length(\"app\".\"session_rotation_replays\".\"operation_key_id\")<=80 AND octet_length(\"app\".\"session_rotation_replays\".\"operation_key_id\")=length(\"app\".\"session_rotation_replays\".\"operation_key_id\") AND length(btrim(\"app\".\"session_rotation_replays\".\"operation_key_id\"))>0"
+        },
+        "ck_session_rotation_replays_payload_key_id": {
+          "name": "ck_session_rotation_replays_payload_key_id",
+          "value": "\"app\".\"session_rotation_replays\".\"payload_key_id\" IS NULL OR (octet_length(\"app\".\"session_rotation_replays\".\"payload_key_id\")<=80 AND octet_length(\"app\".\"session_rotation_replays\".\"payload_key_id\")=length(\"app\".\"session_rotation_replays\".\"payload_key_id\"))"
+        },
+        "ck_session_rotation_replays_payload_nonce": {
+          "name": "ck_session_rotation_replays_payload_nonce",
+          "value": "\"app\".\"session_rotation_replays\".\"payload_nonce\" IS NULL OR (octet_length(\"app\".\"session_rotation_replays\".\"payload_nonce\")=12)"
+        },
+        "ck_session_rotation_replays_payload_ciphertext": {
+          "name": "ck_session_rotation_replays_payload_ciphertext",
+          "value": "\"app\".\"session_rotation_replays\".\"payload_ciphertext\" IS NULL OR (octet_length(\"app\".\"session_rotation_replays\".\"payload_ciphertext\") BETWEEN 1 AND 8192)"
+        },
+        "ck_session_rotation_replays_payload_tag": {
+          "name": "ck_session_rotation_replays_payload_tag",
+          "value": "\"app\".\"session_rotation_replays\".\"payload_tag\" IS NULL OR (octet_length(\"app\".\"session_rotation_replays\".\"payload_tag\")=16)"
+        },
+        "ck_session_rotation_replays_payload_envelope_revision": {
+          "name": "ck_session_rotation_replays_payload_envelope_revision",
+          "value": "\"app\".\"session_rotation_replays\".\"payload_envelope_revision\" IS NULL OR (\"app\".\"session_rotation_replays\".\"payload_envelope_revision\">=1)"
+        },
+        "ck_session_rotation_replays_row": {
+          "name": "ck_session_rotation_replays_row",
+          "value": "(\"app\".\"session_rotation_replays\".\"replay_expires_at\"-\"app\".\"session_rotation_replays\".\"committed_at\"=interval '60 seconds')"
+        },
+        "ck_session_rotation_replays_payload_complete": {
+          "name": "ck_session_rotation_replays_payload_complete",
+          "value": "(\"app\".\"session_rotation_replays\".\"payload_crypto_version\" IS NULL AND \"app\".\"session_rotation_replays\".\"payload_key_id\" IS NULL AND \"app\".\"session_rotation_replays\".\"payload_nonce\" IS NULL AND \"app\".\"session_rotation_replays\".\"payload_ciphertext\" IS NULL AND \"app\".\"session_rotation_replays\".\"payload_tag\" IS NULL AND \"app\".\"session_rotation_replays\".\"payload_envelope_revision\" IS NULL) OR (\"app\".\"session_rotation_replays\".\"payload_crypto_version\" IS NOT NULL AND \"app\".\"session_rotation_replays\".\"payload_crypto_version\"=1 AND \"app\".\"session_rotation_replays\".\"payload_key_id\" IS NOT NULL AND \"app\".\"session_rotation_replays\".\"payload_nonce\" IS NOT NULL AND \"app\".\"session_rotation_replays\".\"payload_ciphertext\" IS NOT NULL AND \"app\".\"session_rotation_replays\".\"payload_tag\" IS NOT NULL AND \"app\".\"session_rotation_replays\".\"payload_envelope_revision\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.session_tokens": {
+      "name": "session_tokens",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "transport": {
+          "name": "transport",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "digest_key_id": {
+          "name": "digest_key_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_digest": {
+          "name": "token_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rotation_version": {
+          "name": "rotation_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "issued_at": {
+          "name": "issued_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consumed_operation_digest": {
+          "name": "consumed_operation_digest",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "uq_session_tokens_current_kind": {
+          "name": "uq_session_tokens_current_kind",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"app\".\"session_tokens\".\"state\"='current'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_tokens_session_ref": {
+          "name": "ix_session_tokens_session_ref",
+          "columns": [
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_session_tokens_user_ref": {
+          "name": "ix_session_tokens_user_ref",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_session_tokens_session": {
+          "name": "fk_session_tokens_session",
+          "tableFrom": "session_tokens",
+          "tableTo": "sessions",
+          "schemaTo": "app",
+          "columnsFrom": ["session_id", "user_id"],
+          "columnsTo": ["id", "user_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_tokens_digest_key": {
+          "name": "fk_session_tokens_digest_key",
+          "tableFrom": "session_tokens",
+          "tableTo": "crypto_key_versions",
+          "schemaTo": "app",
+          "columnsFrom": ["digest_key_id"],
+          "columnsTo": ["key_id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_session_tokens_user": {
+          "name": "fk_session_tokens_user",
+          "tableFrom": "session_tokens",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_session_tokens": {
+          "name": "pk_session_tokens",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_session_tokens_digest": {
+          "name": "uq_session_tokens_digest",
+          "nullsNotDistinct": false,
+          "columns": ["digest_key_id", "token_digest"]
+        },
+        "uq_session_tokens_rotation_kind": {
+          "name": "uq_session_tokens_rotation_kind",
+          "nullsNotDistinct": false,
+          "columns": ["session_id", "rotation_version", "kind"]
+        },
+        "uq_session_tokens_family": {
+          "name": "uq_session_tokens_family",
+          "nullsNotDistinct": false,
+          "columns": ["id", "session_id", "user_id"]
+        },
+        "uq_session_tokens_owned": {
+          "name": "uq_session_tokens_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_session_tokens_kind": {
+          "name": "ck_session_tokens_kind",
+          "value": "\"app\".\"session_tokens\".\"kind\" IN ('access','renewal')"
+        },
+        "ck_session_tokens_transport": {
+          "name": "ck_session_tokens_transport",
+          "value": "\"app\".\"session_tokens\".\"transport\" IN ('web','native')"
+        },
+        "ck_session_tokens_digest_key_id": {
+          "name": "ck_session_tokens_digest_key_id",
+          "value": "octet_length(\"app\".\"session_tokens\".\"digest_key_id\")<=80 AND octet_length(\"app\".\"session_tokens\".\"digest_key_id\")=length(\"app\".\"session_tokens\".\"digest_key_id\") AND length(btrim(\"app\".\"session_tokens\".\"digest_key_id\"))>0"
+        },
+        "ck_session_tokens_token_digest": {
+          "name": "ck_session_tokens_token_digest",
+          "value": "octet_length(\"app\".\"session_tokens\".\"token_digest\")=32"
+        },
+        "ck_session_tokens_rotation_version": {
+          "name": "ck_session_tokens_rotation_version",
+          "value": "\"app\".\"session_tokens\".\"rotation_version\">=1"
+        },
+        "ck_session_tokens_state": {
+          "name": "ck_session_tokens_state",
+          "value": "\"app\".\"session_tokens\".\"state\" IN ('current','consumed','revoked','expired')"
+        },
+        "ck_session_tokens_consumed_operation_digest": {
+          "name": "ck_session_tokens_consumed_operation_digest",
+          "value": "\"app\".\"session_tokens\".\"consumed_operation_digest\" IS NULL OR (octet_length(\"app\".\"session_tokens\".\"consumed_operation_digest\")=32)"
+        },
+        "ck_session_tokens_row": {
+          "name": "ck_session_tokens_row",
+          "value": "(\"app\".\"session_tokens\".\"expires_at\">\"app\".\"session_tokens\".\"issued_at\" AND (\"app\".\"session_tokens\".\"kind\"<>'access' OR \"app\".\"session_tokens\".\"expires_at\"-\"app\".\"session_tokens\".\"issued_at\"<=interval '900 seconds') AND ((\"app\".\"session_tokens\".\"state\"='consumed' AND \"app\".\"session_tokens\".\"kind\"='renewal' AND \"app\".\"session_tokens\".\"consumed_at\" IS NOT NULL AND \"app\".\"session_tokens\".\"consumed_operation_digest\" IS NOT NULL) OR (\"app\".\"session_tokens\".\"state\"<>'consumed' AND \"app\".\"session_tokens\".\"consumed_at\" IS NULL AND \"app\".\"session_tokens\".\"consumed_operation_digest\" IS NULL)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.sessions": {
+      "name": "sessions",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "transport": {
+          "name": "transport",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "security_epoch": {
+          "name": "security_epoch",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "issued_at": {
+          "name": "issued_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "absolute_expires_at": {
+          "name": "absolute_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idle_expires_at": {
+          "name": "idle_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_used_at": {
+          "name": "last_used_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revocation_reason": {
+          "name": "revocation_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rotation_version": {
+          "name": "rotation_version",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "settling_until": {
+          "name": "settling_until",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "csrf_revision": {
+          "name": "csrf_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "client_label": {
+          "name": "client_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "browser_context_id": {
+          "name": "browser_context_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ix_sessions_owner_state": {
+          "name": "ix_sessions_owner_state",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_used_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_sessions_expiry": {
+          "name": "ix_sessions_expiry",
+          "columns": [
+            {
+              "expression": "state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "absolute_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_sessions_idle": {
+          "name": "ix_sessions_idle",
+          "columns": [
+            {
+              "expression": "state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "idle_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ix_sessions_browser_context_ref": {
+          "name": "ix_sessions_browser_context_ref",
+          "columns": [
+            {
+              "expression": "browser_context_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_sessions_browser_context": {
+          "name": "fk_sessions_browser_context",
+          "tableFrom": "sessions",
+          "tableTo": "browser_auth_contexts",
+          "schemaTo": "app",
+          "columnsFrom": ["browser_context_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        },
+        "fk_sessions_user": {
+          "name": "fk_sessions_user",
+          "tableFrom": "sessions",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_sessions": {
+          "name": "pk_sessions",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_sessions_owned": {
+          "name": "uq_sessions_owned",
+          "nullsNotDistinct": false,
+          "columns": ["id", "user_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_sessions_transport": {
+          "name": "ck_sessions_transport",
+          "value": "\"app\".\"sessions\".\"transport\" IN ('web','native')"
+        },
+        "ck_sessions_state": {
+          "name": "ck_sessions_state",
+          "value": "\"app\".\"sessions\".\"state\" IN ('active','revoked','expired')"
+        },
+        "ck_sessions_security_epoch": {
+          "name": "ck_sessions_security_epoch",
+          "value": "\"app\".\"sessions\".\"security_epoch\">=1"
+        },
+        "ck_sessions_revocation_reason": {
+          "name": "ck_sessions_revocation_reason",
+          "value": "\"app\".\"sessions\".\"revocation_reason\" IS NULL OR (octet_length(\"app\".\"sessions\".\"revocation_reason\")<=80 AND octet_length(\"app\".\"sessions\".\"revocation_reason\")=length(\"app\".\"sessions\".\"revocation_reason\"))"
+        },
+        "ck_sessions_rotation_version": {
+          "name": "ck_sessions_rotation_version",
+          "value": "\"app\".\"sessions\".\"rotation_version\">=1"
+        },
+        "ck_sessions_csrf_revision": {
+          "name": "ck_sessions_csrf_revision",
+          "value": "\"app\".\"sessions\".\"csrf_revision\">=1"
+        },
+        "ck_sessions_client_label": {
+          "name": "ck_sessions_client_label",
+          "value": "\"app\".\"sessions\".\"client_label\" IS NULL OR (length(\"app\".\"sessions\".\"client_label\")<=80 AND octet_length(\"app\".\"sessions\".\"client_label\")<=320)"
+        },
+        "ck_sessions_revision": {
+          "name": "ck_sessions_revision",
+          "value": "\"app\".\"sessions\".\"revision\">=1"
+        },
+        "ck_sessions_row": {
+          "name": "ck_sessions_row",
+          "value": "(\"app\".\"sessions\".\"absolute_expires_at\"-\"app\".\"sessions\".\"issued_at\"=interval '2592000 seconds' AND \"app\".\"sessions\".\"idle_expires_at\">\"app\".\"sessions\".\"issued_at\" AND \"app\".\"sessions\".\"last_used_at\">=\"app\".\"sessions\".\"issued_at\" AND (\"app\".\"sessions\".\"transport\"='web' OR \"app\".\"sessions\".\"browser_context_id\" IS NULL) AND ((\"app\".\"sessions\".\"state\"='revoked' AND \"app\".\"sessions\".\"revoked_at\" IS NOT NULL AND \"app\".\"sessions\".\"revocation_reason\" IS NOT NULL) OR (\"app\".\"sessions\".\"state\"<>'revoked' AND \"app\".\"sessions\".\"revoked_at\" IS NULL AND \"app\".\"sessions\".\"revocation_reason\" IS NULL)))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.user_preferences": {
+      "name": "user_preferences",
+      "schema": "app",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "timezone": {
+          "name": "timezone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Asia/Kolkata'"
+        },
+        "global_alerts_paused": {
+          "name": "global_alerts_paused",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "false"
+        },
+        "telegram_alerts_enabled": {
+          "name": "telegram_alerts_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "false"
+        },
+        "quiet_hours_enabled": {
+          "name": "quiet_hours_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "false"
+        },
+        "quiet_start_minute": {
+          "name": "quiet_start_minute",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quiet_end_minute": {
+          "name": "quiet_end_minute",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fk_user_preferences_user": {
+          "name": "fk_user_preferences_user",
+          "tableFrom": "user_preferences",
+          "tableTo": "users",
+          "schemaTo": "app",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_user_preferences": {
+          "name": "pk_user_preferences",
+          "columns": ["user_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_user_preferences_timezone": {
+          "name": "ck_user_preferences_timezone",
+          "value": "octet_length(\"app\".\"user_preferences\".\"timezone\")<=80 AND octet_length(\"app\".\"user_preferences\".\"timezone\")=length(\"app\".\"user_preferences\".\"timezone\") AND length(btrim(\"app\".\"user_preferences\".\"timezone\"))>0"
+        },
+        "ck_user_preferences_revision": {
+          "name": "ck_user_preferences_revision",
+          "value": "\"app\".\"user_preferences\".\"revision\">=1"
+        },
+        "ck_user_preferences_row": {
+          "name": "ck_user_preferences_row",
+          "value": "((\"app\".\"user_preferences\".\"quiet_start_minute\" IS NULL OR \"app\".\"user_preferences\".\"quiet_start_minute\" BETWEEN 0 AND 1439) AND (\"app\".\"user_preferences\".\"quiet_end_minute\" IS NULL OR \"app\".\"user_preferences\".\"quiet_end_minute\" BETWEEN 0 AND 1439) AND ((NOT \"app\".\"user_preferences\".\"quiet_hours_enabled\" AND \"app\".\"user_preferences\".\"quiet_start_minute\" IS NULL AND \"app\".\"user_preferences\".\"quiet_end_minute\" IS NULL) OR (\"app\".\"user_preferences\".\"quiet_hours_enabled\" AND \"app\".\"user_preferences\".\"quiet_start_minute\" IS NOT NULL AND \"app\".\"user_preferences\".\"quiet_end_minute\" IS NOT NULL AND \"app\".\"user_preferences\".\"quiet_start_minute\"<>\"app\".\"user_preferences\".\"quiet_end_minute\")))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.users": {
+      "name": "users",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_address": {
+          "name": "email_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "canonical_email": {
+          "name": "canonical_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email_normalization_version": {
+          "name": "email_normalization_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'email-ascii-v1'"
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending_verification'"
+        },
+        "email_verified_at": {
+          "name": "email_verified_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pending_expires_at": {
+          "name": "pending_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "security_epoch": {
+          "name": "security_epoch",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "control_revision": {
+          "name": "control_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "external_effects_enabled": {
+          "name": "external_effects_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "false"
+        },
+        "deletion_requested_at": {
+          "name": "deletion_requested_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {
+        "ix_users_pending_cleanup": {
+          "name": "ix_users_pending_cleanup",
+          "columns": [
+            {
+              "expression": "pending_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"app\".\"users\".\"status\"='pending_verification'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pk_users": {
+          "name": "pk_users",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_users_email": {
+          "name": "uq_users_email",
+          "nullsNotDistinct": false,
+          "columns": ["canonical_email"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_users_email_address": {
+          "name": "ck_users_email_address",
+          "value": "\"app\".\"users\".\"email_address\" IS NULL OR (octet_length(\"app\".\"users\".\"email_address\")<=254 AND octet_length(\"app\".\"users\".\"email_address\")=length(\"app\".\"users\".\"email_address\"))"
+        },
+        "ck_users_canonical_email": {
+          "name": "ck_users_canonical_email",
+          "value": "\"app\".\"users\".\"canonical_email\" IS NULL OR (octet_length(\"app\".\"users\".\"canonical_email\")<=254 AND octet_length(\"app\".\"users\".\"canonical_email\")=length(\"app\".\"users\".\"canonical_email\"))"
+        },
+        "ck_users_email_normalization_version": {
+          "name": "ck_users_email_normalization_version",
+          "value": "octet_length(\"app\".\"users\".\"email_normalization_version\")<=40 AND octet_length(\"app\".\"users\".\"email_normalization_version\")=length(\"app\".\"users\".\"email_normalization_version\") AND length(btrim(\"app\".\"users\".\"email_normalization_version\"))>0"
+        },
+        "ck_users_display_name": {
+          "name": "ck_users_display_name",
+          "value": "\"app\".\"users\".\"display_name\" IS NULL OR (length(\"app\".\"users\".\"display_name\")<=80 AND octet_length(\"app\".\"users\".\"display_name\")<=320)"
+        },
+        "ck_users_status": {
+          "name": "ck_users_status",
+          "value": "\"app\".\"users\".\"status\" IN ('pending_verification','active','suspended','deletion_requested','deleting','deleted')"
+        },
+        "ck_users_security_epoch": {
+          "name": "ck_users_security_epoch",
+          "value": "\"app\".\"users\".\"security_epoch\">=1"
+        },
+        "ck_users_control_revision": {
+          "name": "ck_users_control_revision",
+          "value": "\"app\".\"users\".\"control_revision\">=1"
+        },
+        "ck_users_revision": {
+          "name": "ck_users_revision",
+          "value": "\"app\".\"users\".\"revision\">=1"
+        },
+        "ck_users_row": {
+          "name": "ck_users_row",
+          "value": "(((\"app\".\"users\".\"status\"='deleted' AND \"app\".\"users\".\"email_address\" IS NULL AND \"app\".\"users\".\"canonical_email\" IS NULL AND \"app\".\"users\".\"display_name\" IS NULL) OR (\"app\".\"users\".\"status\"<>'deleted' AND \"app\".\"users\".\"email_address\" IS NOT NULL AND \"app\".\"users\".\"canonical_email\" IS NOT NULL)) AND (\"app\".\"users\".\"canonical_email\" IS NULL OR \"app\".\"users\".\"canonical_email\"=lower(\"app\".\"users\".\"email_address\")) AND (\"app\".\"users\".\"status\"<>'active' OR \"app\".\"users\".\"email_verified_at\" IS NOT NULL) AND (\"app\".\"users\".\"status\"='active' OR NOT \"app\".\"users\".\"external_effects_enabled\"))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.quota_reservations": {
+      "name": "quota_reservations",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resource_state_id": {
+          "name": "resource_state_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation_id": {
+          "name": "operation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_id": {
+          "name": "attempt_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_index": {
+          "name": "request_index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "units": {
+          "name": "units",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reserved_at": {
+          "name": "reserved_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "counts_until": {
+          "name": "counts_until",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "transmission_deadline": {
+          "name": "transmission_deadline",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'spent'"
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        }
+      },
+      "indexes": {
+        "ix_quota_reservations_window": {
+          "name": "ix_quota_reservations_window",
+          "columns": [
+            {
+              "expression": "resource_state_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "reserved_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_quota_reservations_resource": {
+          "name": "fk_quota_reservations_resource",
+          "tableFrom": "quota_reservations",
+          "tableTo": "resource_admission_state",
+          "schemaTo": "app",
+          "columnsFrom": ["resource_state_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_quota_reservations": {
+          "name": "pk_quota_reservations",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_quota_reservations_request": {
+          "name": "uq_quota_reservations_request",
+          "nullsNotDistinct": false,
+          "columns": ["resource_state_id", "operation_id", "attempt_id", "request_index"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_quota_reservations_row": {
+          "name": "ck_quota_reservations_row",
+          "value": "\"app\".\"quota_reservations\".\"units\">0 AND \"app\".\"quota_reservations\".\"counts_until\">\"app\".\"quota_reservations\".\"reserved_at\" AND \"app\".\"quota_reservations\".\"transmission_deadline\">=\"app\".\"quota_reservations\".\"reserved_at\" AND \"app\".\"quota_reservations\".\"state\" IN ('spent','proven_unused') AND ((\"app\".\"quota_reservations\".\"state\"='spent' AND \"app\".\"quota_reservations\".\"resolved_at\" IS NULL) OR (\"app\".\"quota_reservations\".\"state\"='proven_unused' AND \"app\".\"quota_reservations\".\"resolved_at\" IS NOT NULL))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.resource_admission_state": {
+      "name": "resource_admission_state",
+      "schema": "app",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resource_kind": {
+          "name": "resource_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resource_key": {
+          "name": "resource_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "policy_version": {
+          "name": "policy_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "window_kind": {
+          "name": "window_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "window_seconds": {
+          "name": "window_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_started_at": {
+          "name": "window_started_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "window_ends_at": {
+          "name": "window_ends_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "limit_units": {
+          "name": "limit_units",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "minimum_spacing_ms": {
+          "name": "minimum_spacing_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "next_not_before": {
+          "name": "next_not_before",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "control_revision": {
+          "name": "control_revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "clock_timestamp()"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "1"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "pk_resource_admission_state": {
+          "name": "pk_resource_admission_state",
+          "columns": ["id"]
+        }
+      },
+      "uniqueConstraints": {
+        "uq_resource_admission_state_resource": {
+          "name": "uq_resource_admission_state_resource",
+          "nullsNotDistinct": false,
+          "columns": ["resource_kind", "resource_key"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_resource_admission_state_kind": {
+          "name": "ck_resource_admission_state_kind",
+          "value": "\"app\".\"resource_admission_state\".\"resource_kind\" IN ('acquisition_global','store','provider_account','route','target','locator','renderer','telegram_bot','telegram_chat','smtp')"
+        },
+        "ck_resource_admission_state_key": {
+          "name": "ck_resource_admission_state_key",
+          "value": "octet_length(\"app\".\"resource_admission_state\".\"resource_key\") BETWEEN 1 AND 160 AND octet_length(\"app\".\"resource_admission_state\".\"resource_key\")=length(\"app\".\"resource_admission_state\".\"resource_key\")"
+        },
+        "ck_resource_admission_state_policy": {
+          "name": "ck_resource_admission_state_policy",
+          "value": "octet_length(\"app\".\"resource_admission_state\".\"policy_version\") BETWEEN 1 AND 80 AND octet_length(\"app\".\"resource_admission_state\".\"policy_version\")=length(\"app\".\"resource_admission_state\".\"policy_version\")"
+        },
+        "ck_resource_admission_state_revision": {
+          "name": "ck_resource_admission_state_revision",
+          "value": "\"app\".\"resource_admission_state\".\"revision\">=1 AND \"app\".\"resource_admission_state\".\"control_revision\">=1"
+        },
+        "ck_resource_admission_state_window": {
+          "name": "ck_resource_admission_state_window",
+          "value": "(\"app\".\"resource_admission_state\".\"window_kind\"='fixed' AND \"app\".\"resource_admission_state\".\"window_started_at\" IS NOT NULL AND \"app\".\"resource_admission_state\".\"window_ends_at\" IS NOT NULL AND \"app\".\"resource_admission_state\".\"window_ends_at\">\"app\".\"resource_admission_state\".\"window_started_at\" AND \"app\".\"resource_admission_state\".\"limit_units\" IS NOT NULL AND \"app\".\"resource_admission_state\".\"limit_units\">0) OR (\"app\".\"resource_admission_state\".\"window_kind\"='rolling' AND \"app\".\"resource_admission_state\".\"window_seconds\" IS NOT NULL AND \"app\".\"resource_admission_state\".\"window_seconds\">0 AND \"app\".\"resource_admission_state\".\"limit_units\" IS NOT NULL AND \"app\".\"resource_admission_state\".\"limit_units\">0) OR (\"app\".\"resource_admission_state\".\"window_kind\"='spacing' AND \"app\".\"resource_admission_state\".\"minimum_spacing_ms\">0 AND \"app\".\"resource_admission_state\".\"window_seconds\" IS NULL AND \"app\".\"resource_admission_state\".\"window_started_at\" IS NULL AND \"app\".\"resource_admission_state\".\"window_ends_at\" IS NULL AND \"app\".\"resource_admission_state\".\"limit_units\" IS NULL)"
+        },
+        "ck_resource_admission_state_spacing": {
+          "name": "ck_resource_admission_state_spacing",
+          "value": "\"app\".\"resource_admission_state\".\"minimum_spacing_ms\">=0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "app.resource_permits": {
+      "name": "resource_permits",
+      "schema": "app",
+      "columns": {
+        "resource_state_id": {
+          "name": "resource_state_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slot_number": {
+          "name": "slot_number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation_id": {
+          "name": "operation_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "claim_generation": {
+          "name": "claim_generation",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "0"
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "operation_deadline": {
+          "name": "operation_deadline",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recovery_not_before": {
+          "name": "recovery_not_before",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "fk_resource_permits_resource": {
+          "name": "fk_resource_permits_resource",
+          "tableFrom": "resource_permits",
+          "tableTo": "resource_admission_state",
+          "schemaTo": "app",
+          "columnsFrom": ["resource_state_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "restrict"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_resource_permits": {
+          "name": "pk_resource_permits",
+          "columns": ["resource_state_id", "slot_number"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_resource_permits_row": {
+          "name": "ck_resource_permits_row",
+          "value": "\"app\".\"resource_permits\".\"slot_number\">0 AND \"app\".\"resource_permits\".\"claim_generation\">=0 AND ((\"app\".\"resource_permits\".\"operation_id\" IS NULL AND \"app\".\"resource_permits\".\"lease_expires_at\" IS NULL AND \"app\".\"resource_permits\".\"operation_deadline\" IS NULL AND \"app\".\"resource_permits\".\"recovery_not_before\" IS NULL) OR (\"app\".\"resource_permits\".\"operation_id\" IS NOT NULL AND \"app\".\"resource_permits\".\"lease_expires_at\" IS NOT NULL AND \"app\".\"resource_permits\".\"operation_deadline\" IS NOT NULL AND \"app\".\"resource_permits\".\"recovery_not_before\" IS NOT NULL AND \"app\".\"resource_permits\".\"recovery_not_before\">=\"app\".\"resource_permits\".\"operation_deadline\"))"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

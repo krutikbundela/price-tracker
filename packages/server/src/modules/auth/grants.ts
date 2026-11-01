@@ -134,7 +134,7 @@ export class GrantService {
             context_expires_at: Date | null;
           }>(
             `SELECT s.browser_context_id,c.expires_at AS context_expires_at FROM app.sessions s
-             LEFT JOIN app.browser_auth_contexts c ON c.id=s.browser_context_id WHERE s.id=$1 AND s.user_id=$2`,
+             LEFT JOIN app.browser_auth_contexts c ON c.id=s.browser_context_id AND c.proof_erased_at IS NULL WHERE s.id=$1 AND s.user_id=$2`,
             [principal.sessionId, principal.accountId],
           )
         ).rows[0],
@@ -180,8 +180,13 @@ export class GrantService {
           state: string;
           idle_expires_at: Date;
           absolute_expires_at: Date;
+          transport: string;
+          context_expires_at: Date | null;
         }>(
-          'SELECT revision::text,state,idle_expires_at,absolute_expires_at FROM app.sessions WHERE id=$1 AND user_id=$2',
+          `SELECT revision::text,state,idle_expires_at,absolute_expires_at,transport,
+            (SELECT c.expires_at FROM app.browser_auth_contexts c WHERE c.id=sessions.browser_context_id
+              AND c.proof_erased_at IS NULL AND c.current_session_id=sessions.id AND c.current_user_id=sessions.user_id) AS context_expires_at
+            FROM app.sessions WHERE id=$1 AND user_id=$2`,
           [value.record, authority.principal.accountId],
         )
       ).rows[0];
@@ -191,7 +196,8 @@ export class GrantService {
         target.sessionId === authority.principal.sessionId ||
         row.state !== 'active' ||
         row.idle_expires_at <= at ||
-        row.absolute_expires_at <= at
+        row.absolute_expires_at <= at ||
+        (row.transport === 'web' && (!row.context_expires_at || row.context_expires_at <= at))
       )
         fail(409, 'RESOURCE_STATE_CONFLICT');
     } else if (value.revision !== accountRevision) fail(409, 'REVISION_CONFLICT');

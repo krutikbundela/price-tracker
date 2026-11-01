@@ -5,8 +5,8 @@
 > Date: 2026-10-05
 > Intended location: `Documents/Implementation/Phase_03_Authentication_and_App_Shell.md`  
 > Phase: P03  
-> Status: BLOCKED
-> Plan: four sprints, 30 atomic tasks; accepted tasks 21/30.
+> Status: IN PROGRESS
+> Plan: four sprints, 30 atomic tasks; accepted tasks 22/30.
 > Auth persistence/crypto primitives: locally verified; authentication flows, live-mail and device acceptance remain open.
 
 ## 1. Goal and authority
@@ -477,9 +477,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S03-T006 — Implement resumable auth cleanup and future-module contracts
 
-- [ ] **P03-S03-T006** — Implement resumable auth cleanup and future-module contracts.
+- [x] **P03-S03-T006** — Implement resumable auth cleanup and future-module contracts.
 
-**State:** BLOCKED; owner Codex.
+**State:** DONE; owner Codex.
 **Depends on:** P03-S03-T005; P01-S02-T008.  
 **Read:** D19 §§4/18–19; D25 §§22–23; D30 purge/reconciliation.  
 **Expected files:** worker auth/pending-account cleanup; deletion orchestration; lifecycle hooks and maintenance.
@@ -490,11 +490,13 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 **Verification/evidence:** Real-PG interrupted cleanup/resume and pending-lifetime tests; verify terminal row/receipt/key cleanup; isolated restore-guard fixture check, with full backup restore evidence deferred P12/P13. Record evidence and execution updates under section 3.
 
-**Execution state (2026-11-01):** BLOCKED; owner Codex.
+**Execution state (2026-11-01):** DONE; owner Codex.
 
 [Evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md)
 
-Q-008 requires the user’s browser-context proof-retention choice. Current auth cleanup/expiry/quarantine is a tested partial checkpoint; original acceptance remains open. Resume with synchronized D25/D30 and forward-only context expiry, then affected verification before T007.
+The user resolved Q-008's context representation with explicit erased-context tombstones (DEC-049). Committed partial checkpoint0008 remains preserved; forward0009 adds proof erasure, original family-reference retention and unreferenced-row cleanup. D19/D25/D30 are synchronized. Final owning checks pass; acceptance is provisional until the task commit succeeds.
+
+User choice received2026-11-01: use erased-context tombstones. Resume forward-only implementation and D25/D30 synchronization under DEC-049; owning actual checks now pass, with wider release gates unchanged.
 
 ### P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery
 
@@ -746,3 +748,5 @@ Current acceptance (2026-11-01): P03-S03-T003 DONE — Implement authenticated p
 Current acceptance (2026-11-01): P03-S03-T004 DONE — Implement owned session controls and online/offline logout. [Primary evidence](Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) owns exact checks and limits. Commit before P03-S03-T005; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-11-01): P03-S03-T005 DONE — Implement deletion admission, effect gate and narrow status receipt. [Primary evidence](Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md) owns exact checks and limits. Commit before P03-S03-T006; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-11-01): P03-S03-T006 DONE — Implement resumable auth cleanup and future-module contracts. [Primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) owns exact checks and limits. Commit before P03-S03-T007; no additional native/live/manual/operational qualification is implied.

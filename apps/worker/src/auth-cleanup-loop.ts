@@ -6,6 +6,7 @@ import {
   maintainAuthMetadata,
   pruneExpiredAuthProofs,
   pruneExpiredAuthFamilies,
+  pruneExpiredBrowserContexts,
   pruneDeletionTombstones,
   claimOutbox,
   publishClaim,
@@ -23,6 +24,8 @@ export function authCleanupLoop(): WorkerLoop {
     name: 'auth-cleanup',
     queues: ['delete_account'],
     async tick({ db, queue, signal }) {
+      if (closing || signal.aborted) return;
+      await pruneExpiredBrowserContexts(db, 20);
       if (closing || signal.aborted) return;
       await expirePendingAccounts(db, 20);
       if (closing || signal.aborted) return;
@@ -51,6 +54,7 @@ export function authCleanupLoop(): WorkerLoop {
       await maintainAuthMetadata(db, 100);
       if (!closing && !signal.aborted) await pruneExpiredAuthProofs(db, 20);
       if (!closing && !signal.aborted) await pruneExpiredAuthFamilies(db, 20);
+      if (!closing && !signal.aborted) await pruneExpiredBrowserContexts(db, 20);
       if (!closing && !signal.aborted) await pruneDeletionTombstones(db, 20);
     },
     async drain() {

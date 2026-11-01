@@ -35,16 +35,21 @@ interface Row {
   idle_expires_at: Date;
   absolute_expires_at: Date;
   revoked_at: Date | null;
+  context_expires_at: Date | null;
 }
-const columns =
-  'id,revision::text,transport,state,client_label,issued_at,last_used_at,idle_expires_at,absolute_expires_at,revoked_at';
+const columns = `id,revision::text,transport,state,client_label,issued_at,last_used_at,idle_expires_at,absolute_expires_at,revoked_at,
+  (SELECT c.expires_at FROM app.browser_auth_contexts c WHERE c.id=sessions.browser_context_id
+    AND c.proof_erased_at IS NULL AND c.current_session_id=sessions.id AND c.current_user_id=sessions.user_id) AS context_expires_at`;
 function summary(row: Row, current: string, at: Date): SessionSummary {
   return SessionSummary.parse({
     id: row.id,
     revision: row.revision,
     transport: row.transport,
     state:
-      row.state === 'active' && (row.idle_expires_at <= at || row.absolute_expires_at <= at)
+      row.state === 'active' &&
+      (row.idle_expires_at <= at ||
+        row.absolute_expires_at <= at ||
+        (row.transport === 'web' && (!row.context_expires_at || row.context_expires_at <= at)))
         ? 'expired'
         : row.state,
     clientLabel: row.client_label,

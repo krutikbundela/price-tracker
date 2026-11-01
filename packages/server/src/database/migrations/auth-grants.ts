@@ -77,4 +77,11 @@ export async function grantAuthRuntime(client: Client, prefix: string): Promise<
       `GRANT EXECUTE ON FUNCTION app.auth_cleanup_schema_supported(),app.auth_expire_pending_accounts(integer),app.auth_claim_deletions(uuid,integer),app.auth_cleanup_step(uuid,uuid,bigint,integer),app.auth_prune_expired_metadata(integer),app.auth_prune_deletion_tombstones(integer),app.auth_prune_expired_proofs(integer),app.auth_prune_expired_families(integer) TO ${worker}`,
     );
   }
+  const contexts = await client.query<{ present: boolean }>(
+    "SELECT to_regprocedure('app.auth_prune_browser_contexts(integer)') IS NOT NULL AS present",
+  );
+  if (contexts.rows[0]?.present)
+    await client.query(
+      `GRANT EXECUTE ON FUNCTION app.auth_prune_browser_contexts(integer) TO ${worker}`,
+    );
 }

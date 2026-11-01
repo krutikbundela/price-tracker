@@ -64,6 +64,13 @@
       "when": 1793540303514,
       "tag": "0008_auth_cleanup_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793545023000,
+      "tag": "0009_erased_browser_contexts",
+      "breakpoints": true
     }
   ]
 }

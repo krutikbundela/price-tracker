@@ -93,6 +93,7 @@ export {
   pruneDeletionTombstones,
   pruneExpiredAuthProofs,
   pruneExpiredAuthFamilies,
+  pruneExpiredBrowserContexts,
   type AuthCleanupClaim,
   type AccountCleanupModuleContract,
 } from './modules/auth/cleanup.js';
