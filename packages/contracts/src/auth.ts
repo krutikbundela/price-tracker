@@ -135,3 +135,32 @@ export const NativeRenewInput = RenewInput.extend({
 });
 export type RenewInput = z.infer<typeof RenewInput>;
 export type NativeRenewInput = z.infer<typeof NativeRenewInput>;
+export const GrantTarget = z.discriminatedUnion('action', [
+  z.strictObject({
+    action: z.enum(['password_change', 'account_delete', 'logout_all']),
+    accountRevision: Revision,
+  }),
+  z.strictObject({ action: z.literal('session_revoke'), sessionId: Id, sessionRevision: Revision }),
+  z.strictObject({
+    action: z.literal('telegram_confirm'),
+    challengeId: Id,
+    challengeRevision: Revision,
+  }),
+  z.strictObject({
+    action: z.enum(['telegram_replace', 'destination_release']),
+    destinationId: Id,
+    destinationRevision: Revision,
+  }),
+]);
+export const ReauthInput = z.strictObject({
+  password: z.string().min(1).max(2048).meta({ writeOnly: true }),
+  target: GrantTarget,
+});
+export const ActionGrant = z.strictObject({
+  grant: Secret,
+  expiresAt: Instant,
+  target: GrantTarget,
+});
+export type GrantTarget = z.infer<typeof GrantTarget>;
+export type ReauthInput = z.infer<typeof ReauthInput>;
+export type ActionGrant = z.infer<typeof ActionGrant>;

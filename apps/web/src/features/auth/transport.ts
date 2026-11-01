@@ -9,6 +9,7 @@ import {
 } from '@price-tracker/contracts';
 import {
   createAuthFlowClient,
+  createReauthClient,
   type FetchTransport,
   type Result,
   type Request,
@@ -28,11 +29,13 @@ export interface WebAuthPort {
 /** All auth context is per call and memory-only. Construction performs no request. */
 export function createWebAuthTransport(fetch: FetchTransport): WebAuthPort & {
   flows: ReturnType<typeof createAuthFlowClient>;
+  reauth: ReturnType<typeof createReauthClient>;
 } {
   const client = (headers: Readonly<Record<string, string>>) =>
     createWebTransport(fetch, async () => headers);
   return {
     flows: createAuthFlowClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
+    reauth: createReauthClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
     bootstrap(signal) {
       return client({ 'X-PT-Web-Request': '1' }).request({
         method: 'GET',

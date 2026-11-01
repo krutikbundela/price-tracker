@@ -1,12 +1,12 @@
 # Implementation Handoff
 
-> Snapshot date: 2026-10-29 (Asia/Calcutta)
+> Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S02-T008 passed, task commit pending; P03-S03-T001 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 16/30; overall 56/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent fc98de2988fd645d4e308875ab9da278aa5c3d39; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S03-T001 passed, task commit pending; P03-S03-T002 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 17/30; overall 57/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 5c1d75014c4ebba6caf53bf393dd17702e7ed071; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 16/30 accepted; overall56/423. P03-S02-T008 — Verify session, renewal and owner-isolation gate passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
+Current: P03 17/30 accepted; overall57/423. P03-S03-T001 — Implement action-bound reauthentication grants passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -94,8 +94,8 @@ Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
 
-## Current website-first execution — 2026-10-29
+## Current website-first execution — 2026-11-01
 
-P03-S02-T008 DONE; reviewed parentfc98de2988fd645d4e308875ab9da278aa5c3d39, task commit pending. P03 16/30, overall56/423. [Primary evidence](Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S03-T001 DONE; reviewed parent5c1d75014c4ebba6caf53bf393dd17702e7ed071, task commit pending. P03 17/30, overall57/423. [Primary evidence](Evidence/P03/P03-S03-T001_Action_Bound_Grants.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Next after commit: P03-S03-T001 — Implement action-bound reauthentication grants. Read D19 §15; D25 §6.8; D26 §§3.3/4–5. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Next after commit: P03-S03-T002 — Implement recovery issuance and atomic password reset. Read D19 §§7/14/17; D25 §§6–8/17; D26 §§4/5.2. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

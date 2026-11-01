@@ -15,6 +15,7 @@ import {
   RegistrationPolicy,
   EmailProofService,
   RenewalService,
+  GrantService,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
@@ -22,7 +23,13 @@ import { buildApp } from '../../apps/api/src/build-app.js';
 import { registerOwnedPrincipalProbe } from './auth-principal-probe.js';
 
 export async function browserAuthFixture(
-  options: { native?: boolean; renewal?: boolean; flows?: boolean; gate?: boolean } = {},
+  options: {
+    native?: boolean;
+    renewal?: boolean;
+    flows?: boolean;
+    gate?: boolean;
+    grants?: boolean;
+  } = {},
 ) {
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
@@ -51,6 +58,7 @@ export async function browserAuthFixture(
         'browser_context',
         'preauth_context',
         'csrf',
+        ...(options.grants ? (['reauth_grant'] as const) : []),
         ...(options.renewal || options.flows
           ? (['renewal_replay', 'renewal_operation'] as const)
           : []),
@@ -74,6 +82,13 @@ export async function browserAuthFixture(
     );
     const service = passwords;
     let afterVerification: (() => Promise<void>) | null = null;
+    async function verifyWithHook(...args: Parameters<PasswordService['verifyCurrent']>) {
+      const result = await service.verifyCurrent(...args),
+        hook = afterVerification;
+      afterVerification = null;
+      if (hook) await hook();
+      return result;
+    }
     const sessions = await SessionService.create({
         db: base.db,
         crypto: base.crypto,
@@ -81,17 +96,21 @@ export async function browserAuthFixture(
         passwords: {
           hashNew: (...args) => service.hashNew(...args),
           rehashCurrent: (input) => service.rehashCurrent(input),
-          async verifyCurrent(...args) {
-            const result = await service.verifyCurrent(...args),
-              hook = afterVerification;
-            afterVerification = null;
-            if (hook) await hook();
-            return result;
-          },
+          verifyCurrent: verifyWithHook,
         },
       }),
       browser = new BrowserAuthService(base.db, base.crypto, base.gate, sessions),
       native = new NativeAuthService(base.db, base.crypto, base.gate, sessions);
+    const grants = options.grants
+      ? new GrantService({
+          db: base.db,
+          crypto: base.crypto,
+          admission: base.gate,
+          sessions,
+          browser,
+          passwords: { verifyCurrent: verifyWithHook },
+        })
+      : null;
     const policy = options.flows
       ? new RegistrationPolicy({
           schemaVersion: 1,
@@ -130,7 +149,7 @@ export async function browserAuthFixture(
       clock: () => new Date(),
       ready: async () => false,
       webAuth: { browser, admission: base.gate, proxies: new TrustedProxyPolicy([]) },
-      ...(options.native || options.flows
+      ...(options.native || options.flows || options.grants
         ? { nativeAuth: { native, admission: base.gate, proxies: new TrustedProxyPolicy([]) } }
         : {}),
       ...(flows
@@ -143,6 +162,9 @@ export async function browserAuthFixture(
               proxies: new TrustedProxyPolicy([]),
             },
           }
+        : {}),
+      ...(grants
+        ? { reauth: { grants, admission: base.gate, proxies: new TrustedProxyPolicy([]) } }
         : {}),
     });
     if (options.gate) {
@@ -250,6 +272,8 @@ export async function browserAuthFixture(
       browser,
       native,
       flows,
+      grants,
+      passwords: service,
       holdNextLoginResponse(barrier: (body: string, cookies: readonly string[]) => Promise<void>) {
         if (!options.gate || responseBarrier) throw Error('Owned response barrier unavailable');
         responseBarrier = barrier;

@@ -7,6 +7,7 @@ import {
 } from '@price-tracker/contracts';
 import { createClient, type FetchTransport, type Result } from './transport.js';
 import { createAuthFlowClient } from './auth-flows.js';
+import { createReauthClient } from './reauth.js';
 export function createNativeAuthClient(options: {
   fetch: FetchTransport;
   base: string;
@@ -19,6 +20,7 @@ export function createNativeAuthClient(options: {
   client({ 'X-PT-Client': 'native' });
   return {
     flows: createAuthFlowClient({ ...options, transport: 'native' }),
+    reauth: createReauthClient({ ...options, transport: 'native' }),
     async renew(input: NativeRenewInput, signal?: AbortSignal): Promise<Result<NativeSession>> {
       const parsed = NativeRenewInput.safeParse(input);
       if (!parsed.success) return { kind: 'protocol', uncertain: false };

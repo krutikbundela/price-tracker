@@ -70,6 +70,11 @@ export {
 } from './modules/auth/credential-check.js';
 export { Database, type Transaction } from './database/connection.js';
 export { AuthServiceError } from './modules/auth/auth-error.js';
+export {
+  GrantService,
+  type GrantUsePermit,
+  type IssuedActionGrant,
+} from './modules/auth/grants.js';
 export { IdentityInputError } from './modules/auth/identity.js';
 export { maintainRenewalReplays } from './modules/auth/renewal-maintenance.js';
 export { RenewalService, type RenewalCredentials } from './modules/auth/renewal.js';

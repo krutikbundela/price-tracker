@@ -382,9 +382,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S03-T001 — Implement action-bound reauthentication grants
 
-- [ ] **P03-S03-T001** — Implement action-bound reauthentication grants.
+- [x] **P03-S03-T001** — Implement action-bound reauthentication grants.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S02-T008.  
 **Read:** D19 §15; D25 §6.8; D26 §§3.3/4–5.  
 **Expected files:** server grant service, typed reauth operations and sensitive-action guards.
@@ -394,6 +394,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** Wrong action/family/record/revision/epoch, expiry or reuse cannot authorize; no generic reauthenticated flag or reusable grant cache.
 
 **Verification/evidence:** Concurrent consumption/expiry/revision tests, no-store secret response and N-class no-auto-replay; one successful effect at most. Record evidence and execution updates under section 3.
+
+**Execution state (2026-11-01):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S03-T001_Action_Bound_Grants.md)
 
 ### P03-S03-T002 — Implement recovery issuance and atomic password reset
 
@@ -710,3 +714,5 @@ Current acceptance (2026-10-29): P03-S02-T006 DONE — Implement serialized nati
 Current acceptance (2026-10-29): P03-S02-T007 DONE — Expose typed auth routes and validate the operation inventory. [Primary evidence](Evidence/P03/P03-S02-T007_Typed_Auth_Operation_Inventory.md) owns exact checks and limits. Commit before P03-S02-T008; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-10-29): P03-S02-T008 DONE — Verify session, renewal and owner-isolation gate. [Primary evidence](Evidence/P03/P03-S02-T008_Session_And_Isolation_Gate.md) owns exact checks and limits. Commit before P03-S03-T001; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-11-01): P03-S03-T001 DONE — Implement action-bound reauthentication grants. [Primary evidence](Evidence/P03/P03-S03-T001_Action_Bound_Grants.md) owns exact checks and limits. Commit before P03-S03-T002; no additional native/live/manual/operational qualification is implied.

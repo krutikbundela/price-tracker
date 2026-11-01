@@ -54,3 +54,16 @@ P03-S02-T005 provides the explicitly constructed browser auth runtime, internal 
 Run the task's separate synthetic browser harness with `./scripts/pnpm.ps1 run test:auth:web`; select an installed engine/channel with FOUNDATION_WEB_BROWSER. It builds only dist-auth-harness and starts an owned loopback server with fixed synthetic identities and test-only controls. This is neither the interactive website preview nor the real API and proves no password/mail/cookie/provider capability. It tests the actual browser locking, message fallback, React boundary and navigation behavior. Production/gallery graph checks reject its transitive entry, HTML and control literals. Missing browsers fail; none is downloaded automatically. The known Firefox blocker, complete real-browser/manual matrix and user-deferred Narrator remain separate.
 
 Use the guarded current-owner API and per-call expected account header for every private feature. Do not cache auth DTOs, CSRF or operation IDs; use dedicated controller calls for passwords/proofs. TanStack defaults are deliberately overridden and no offline mutation queue is enabled. Pending renewal can recover only under its original operation/window; advisory hints do not reset that cutoff. Both the cutoff timer and access-expiry timer gate/erase only, with no keep-alive request. Source specifications and primary evidence own exact budgets, clock treatment, tested coverage and limitations.
+
+## Action-bound reauthentication
+
+P03-S03-T001 exposes optional GrantService composition through the exact web/native reauth routes. The constructor opens no resource; ordinary roots remain unactivated/not-ready. Browser calls require current private family CSRF, exact origin and expected account; native requires its current access verifier, expected account and marker without browser credentials. `createReauthClient` is injected, sends once and holds no grant/password state. The UI may retain a fresh grant only in the active private generation's memory for its exact deliberate action.
+
+Issue after verifying the captured current password outside locks; recheck current credential, authority, owned target and revisions before persisting the protected verifier. The generic consumer accepts an opaque single-use permit and a short SQL callback. Consumption and effect must use that same transaction: no network, hashing, nested transaction or automatic mutation retry. Account/session targets are implemented. Future Telegram targets refuse capability until their owning modules exist. Sensitive effect routes/receipts are separate S03 tasks and are not activated by this service.
+
+```powershell
+./scripts/pnpm.ps1 exec vitest run --config vitest.integration.config.ts tests/grants.integration.test.ts
+./scripts/pnpm.ps1 exec vitest run --config vitest.config.ts tests/reauth.test.ts
+```
+
+The integration harness uses an independently marked PG18 run and a harness-only SQL effect table; the application model gains no fake work kind or target. It exercises actual API admission, Argon2 current-password verification, HMAC metadata, guarded transactions and loopback TLS. These checks establish no live-mail, Telegram, physical native, manual accessibility or complete website journey qualification.

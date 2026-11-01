@@ -247,6 +247,8 @@ Additional columns: `session_id uuid R`, `security_epoch V R`, `action text R` (
 
 Composite session FK, unique `digest(digest_key_id,grant_digest)`, index `expiry(expires_at,id)`. Lifetime five minutes; action and relevant resource/revision are server-bound. Consumption and sensitive mutation commit together. No generic reusable reauthenticated flag.
 
+P03-S03-T001 verifier binding (2026-10-31): use the existing versioned protected HMAC framing with purpose `reauth_grant`, ownerId=actual account, recordId=issuing session family, securityEpoch=current account epoch, revision=target revision, transport=current family transport, context=`reauth_grant_v1:<action>:<target-record-id>`, input=the fresh 32-byte opaque grant. Account actions use the actual owner ID and account revision for bound_record_id/bound_revision; session_revoke uses the owned target family and its revision. Rotation version is deliberately excluded so same-family renewal need not invalidate an otherwise fresh grant. Store only digest/key metadata, never raw secret or current password. Grant expiry is exactly issued_at+300 seconds; future issue time, expiry, invalidation and prior consumption deny. Target ownership/revision/lifecycle and ordinary session authority are rechecked under ordered locks; conditional consumption and caller SQL effect commit together. This uses the existing schema without rewriting applied migration history. Telegram bindings retain their documented shape but require the future owning resource resolver; no grant is issued for absent tables.
+
 ## 7. Durable abuse admission and identity rotation
 
 ### 7.1 `auth_attempt_buckets`

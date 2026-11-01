@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { Failure, parseJson } from '@price-tracker/contracts';
 import type { Clock } from '@price-tracker/server';
 import { ProtocolError } from './protocol-error.js';
+import { registerReauthentication, type ReauthDependencies } from './plugins/reauth.js';
 import { registerWebAuth, type WebAuthDependencies } from './plugins/web-auth.js';
 import { registerNativeAuth, type NativeAuthDependencies } from './plugins/native-auth.js';
 import {
@@ -51,6 +52,7 @@ export function buildApp(dependencies: {
   webAuth?: Omit<WebAuthDependencies, 'clock'>;
   nativeAuth?: Omit<NativeAuthDependencies, 'clock'>;
   authOperations?: Omit<AuthOperationDependencies, 'clock'>;
+  reauth?: Omit<ReauthDependencies, 'clock'>;
 }) {
   let draining = false;
   const app = Fastify({
@@ -78,6 +80,8 @@ export function buildApp(dependencies: {
     registerNativeAuth(app, { ...dependencies.nativeAuth, clock: dependencies.clock });
   if (dependencies.authOperations)
     registerAuthOperations(app, { ...dependencies.authOperations, clock: dependencies.clock });
+  if (dependencies.reauth)
+    registerReauthentication(app, { ...dependencies.reauth, clock: dependencies.clock });
   app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_request, body, done) => {
     try {

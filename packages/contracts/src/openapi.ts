@@ -18,6 +18,9 @@ import {
   WebSession,
   NativeSession,
   NativeSessionDiscovery,
+  GrantTarget,
+  ReauthInput,
+  ActionGrant,
 } from './auth.js';
 
 const ref = (name: string) => ({ $ref: '#/components/schemas/' + name });
@@ -114,6 +117,36 @@ export const openapi = {
   info: { title: 'Price Tracker — foundation schemas', version: '0.1.0' },
   servers: [{ url: '/api/v1' }],
   paths: {
+    ...Object.fromEntries(
+      ['web', 'native'].map((transport) => [
+        `/auth/${transport}/reauth`,
+        {
+          post: {
+            operationId: transport === 'web' ? 'issueActionGrantWeb' : 'issueActionGrantNative',
+            requestBody: body('ReauthInput'),
+            security: [transport === 'web' ? { webAccess: [] } : { nativeAccess: [] }],
+            parameters: [
+              header('X-PT-Account-ID', ref('Id')),
+              transport === 'web'
+                ? header('X-CSRF-Token', ref('Secret'))
+                : header('X-PT-Client', { type: 'string', const: 'native' }),
+            ],
+            description:
+              'Scoped current access and fresh password; N-class secret issuance, no automatic retry or ordinary replay cache. One five-minute action/target/revision-bound grant, memory only. Web requires same-origin family CSRF; native rejects browser metadata/cookies. Unimplemented target modules fail capability-unavailable.',
+            responses: {
+              '200': json('ActionGrant'),
+              '400': failure,
+              '401': failure,
+              '403': failure,
+              '404': failure,
+              '409': failure,
+              '429': failure,
+              '503': failure,
+            },
+          },
+        },
+      ]),
+    ),
     ...additionalAuthPaths(),
     '/auth/native/login': {
       post: {
@@ -199,7 +232,10 @@ export const openapi = {
     },
   },
   components: {
-    securitySchemes: { nativeAccess: { type: 'http', scheme: 'bearer', bearerFormat: 'opaque' } },
+    securitySchemes: {
+      nativeAccess: { type: 'http', scheme: 'bearer', bearerFormat: 'opaque' },
+      webAccess: { type: 'apiKey', in: 'cookie', name: '__Host-pt-access' },
+    },
     schemas: Object.fromEntries(
       Object.entries({
         Id,
@@ -227,6 +263,9 @@ export const openapi = {
         WebSession,
         NativeSession,
         NativeSessionDiscovery,
+        GrantTarget,
+        ReauthInput,
+        ActionGrant,
         Acknowledgement,
         MutationReceipt,
       }).map(([name, schema]) => [
