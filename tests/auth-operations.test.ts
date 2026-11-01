@@ -182,16 +182,16 @@ test('incorrect success status or extra secret/owner response fields is protocol
   expect(fetch).toHaveBeenCalledTimes(2);
 });
 
-test('twenty-five concrete implemented OpenAPI operations have distinct IDs and no future endpoint claims', async () => {
+test('twenty-eight concrete implemented OpenAPI operations have distinct IDs and no future endpoint claims', async () => {
   const entries = Object.entries(openapi.paths),
     ids: string[] = [];
-  expect(entries).toHaveLength(24);
+  expect(entries).toHaveLength(27);
   for (const [path, definition] of entries) {
     if (path.includes('{')) expect(path).toBe('/me/sessions/{sessionId}/revoke');
     for (const operation of Object.values(definition) as { operationId: string }[])
       ids.push(operation.operationId);
   }
-  expect(new Set(ids).size).toBe(25);
+  expect(new Set(ids).size).toBe(28);
   expect(ids).toContain('readProofOutcomeWeb');
   expect(ids).toContain('renewSessionNative');
   for (const definition of Object.values(openapi.paths))
@@ -204,7 +204,7 @@ test('twenty-five concrete implemented OpenAPI operations have distinct IDs and 
     }
   for (const id of ['getMe', 'updateMe', 'changePassword', 'getOperationStatus'])
     expect(ids).toContain(id);
-  expect(entries.some(([path]) => /recovery|reset-password|deletion/.test(path))).toBe(false);
+  expect(entries.some(([path]) => /recovery|reset-password/.test(path))).toBe(false);
   expect(openapi.components.schemas['SignupInput']).toMatchObject({
     properties: { password: { writeOnly: true } },
   });

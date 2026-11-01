@@ -80,6 +80,7 @@ export { RecoveryService, type RecoveryResult } from './modules/auth/recovery.js
 export { PasswordResetService } from './modules/auth/password-reset.js';
 export { AccountService } from './modules/auth/account.js';
 export { SessionControlService } from './modules/auth/session-controls.js';
+export { DeletionService } from './modules/auth/deletion.js';
 export { maintainRenewalReplays } from './modules/auth/renewal-maintenance.js';
 export { RenewalService, type RenewalCredentials } from './modules/auth/renewal.js';
 export { NativeAuthService, nativePresentation } from './modules/auth/native-auth.js';

@@ -94,6 +94,9 @@ describe('D25/D26 portable foundation', () => {
         '/me/sessions',
         '/me/sessions/{sessionId}/revoke',
         '/me/logout-all',
+        '/me/deletion-requests',
+        '/auth/web/deletion-status',
+        '/auth/native/deletion-status',
         '/auth/native/logout',
       ].sort(),
     );

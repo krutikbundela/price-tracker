@@ -101,6 +101,46 @@ export const SessionControlInput = z.strictObject({
   grant: Secret.meta({ writeOnly: true }),
 });
 export type SessionControlInput = z.infer<typeof SessionControlInput>;
+const DeletionOperationId = Id.regex(
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+);
+export const AccountDeleteInput = z.strictObject({
+  operationId: DeletionOperationId,
+  expectedRevision: Revision,
+  grant: Secret.meta({ writeOnly: true }),
+  confirm: z.literal('delete_my_account'),
+});
+export const DeletionStatusInput = z.strictObject({
+  operationId: DeletionOperationId,
+  receiptKey: Secret.meta({ writeOnly: true }),
+});
+export const DeletionAccepted = z.strictObject({
+  requestId: Id,
+  operationId: DeletionOperationId,
+  state: z.enum(['requested', 'processing', 'blocked', 'completed']),
+  requestedAt: Instant,
+  effectsClosedAt: Instant,
+  receiptExpiresAt: Instant,
+});
+export const DeletionStatus = z
+  .strictObject({
+    state: z.enum(['requested', 'processing', 'blocked', 'completed', 'unavailable']),
+    requestedAt: Instant.nullable(),
+    effectsClosedAt: Instant.nullable(),
+    completedAt: Instant.nullable(),
+    receiptExpiresAt: Instant.nullable(),
+  })
+  .refine(
+    (value) =>
+      value.state !== 'unavailable' ||
+      [value.requestedAt, value.effectsClosedAt, value.completedAt, value.receiptExpiresAt].every(
+        (v) => v === null,
+      ),
+  );
+export type AccountDeleteInput = z.infer<typeof AccountDeleteInput>;
+export type DeletionStatusInput = z.infer<typeof DeletionStatusInput>;
+export type DeletionAccepted = z.infer<typeof DeletionAccepted>;
+export type DeletionStatus = z.infer<typeof DeletionStatus>;
 export type WebBootstrap = z.infer<typeof WebBootstrap>;
 export type WebSession = z.infer<typeof WebSession>;
 export const NativeSessionDiscovery = z

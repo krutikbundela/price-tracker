@@ -27,6 +27,10 @@ import {
   PasswordChangeInput,
   OperationStatusInput,
   SessionControlInput,
+  AccountDeleteInput,
+  DeletionAccepted,
+  DeletionStatusInput,
+  DeletionStatus,
 } from './auth.js';
 
 const ref = (name: string) => ({ $ref: '#/components/schemas/' + name });
@@ -142,6 +146,49 @@ export const openapi = {
   info: { title: 'Price Tracker — foundation schemas', version: '0.1.0' },
   servers: [{ url: '/api/v1' }],
   paths: {
+    '/me/deletion-requests': {
+      post: {
+        operationId: 'requestAccountDeletion',
+        security: [{ webAccess: [] }, { nativeAccess: [] }],
+        parameters: accountHeaders(true, true),
+        requestBody: body('AccountDeleteInput'),
+        description:
+          'S-class explicit current-owner/revision/delete-grant shutdown and durable cleanup admission. Server generates requestId; client pre-generates UUIDv4 operationId/key. Accepted is not physical purge. Lost response uses narrow receipt, never password/grant retry.',
+        responses: {
+          '202': json('DeletionAccepted'),
+          '400': failure,
+          '401': failure,
+          '403': failure,
+          '409': failure,
+          '429': failure,
+          '503': failure,
+        },
+      },
+    },
+    ...Object.fromEntries(
+      (['web', 'native'] as const).map((transport) => [
+        '/auth/' + transport + '/deletion-status',
+        {
+          post: {
+            operationId: 'readDeletionReceipt' + (transport === 'web' ? 'Web' : 'Native'),
+            parameters:
+              transport === 'web'
+                ? [header('X-CSRF-Token', ref('Secret'))]
+                : [header('X-PT-Client', { type: 'string', const: 'native' })],
+            requestBody: body('DeletionStatusInput'),
+            description:
+              'Narrow locator/key only, no ordinary session authority or Idempotency-Key header. Same-origin web CSRF or native public marker without bearer/browser metadata. Original24-hour receipt; unknown/wrong/expired pair is unavailable with null times and no identity.',
+            responses: {
+              '200': json('DeletionStatus'),
+              '400': failure,
+              '403': failure,
+              '429': failure,
+              '503': failure,
+            },
+          },
+        },
+      ]),
+    ),
     '/auth/native/logout': {
       post: {
         operationId: 'logoutNative',
@@ -460,6 +507,10 @@ export const openapi = {
         SessionControlInput,
         SessionPage: page(SessionSummary),
         EmptyInput: z.strictObject({}),
+        AccountDeleteInput,
+        DeletionAccepted,
+        DeletionStatusInput,
+        DeletionStatus,
       }).map(([name, schema]) => [
         name,
         z.toJSONSchema(schema, { target: 'draft-2020-12', unrepresentable: 'throw' }),

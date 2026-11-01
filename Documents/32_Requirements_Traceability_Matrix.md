@@ -652,7 +652,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S03-T002 | DONE | [P03-S03-T002](Implementation/Evidence/P03/P03-S03-T002_Recovery_And_Atomic_Reset.md) |
 | P03-S03-T003 | DONE | [P03-S03-T003](Implementation/Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md) |
 | P03-S03-T004 | DONE | [P03-S03-T004](Implementation/Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) |
-| P03-S03-T005 | NOT STARTED | NOT RUN |
+| P03-S03-T005 | DONE | [P03-S03-T005](Implementation/Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md) |
 | P03-S03-T006 | NOT STARTED | NOT RUN |
 | P03-S03-T007 | NOT STARTED | NOT RUN |
 | P03-S03-T008 | NOT STARTED | NOT RUN |
@@ -702,6 +702,8 @@ P03-S03-T002 contributes implement recovery issuance and atomic password reset t
 P03-S03-T003 contributes implement authenticated password change and safe profile editing through [primary evidence](Implementation/Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 P03-S03-T004 contributes implement owned session controls and online/offline logout through [primary evidence](Implementation/Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
+
+P03-S03-T005 contributes implement deletion admission, effect gate and narrow status receipt through [primary evidence](Implementation/Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md). Complete account journeys, actual provider/host and native/full-browser/manual/operations qualification retain their owning checks.
 
 ## Website-first scoped evidence
 

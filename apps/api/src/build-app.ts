@@ -9,6 +9,7 @@ import {
   registerSessionControls,
   type SessionControlDependencies,
 } from './plugins/session-controls.js';
+import { registerDeletion, type DeletionDependencies } from './plugins/deletion.js';
 import { registerWebAuth, type WebAuthDependencies } from './plugins/web-auth.js';
 import { registerNativeAuth, type NativeAuthDependencies } from './plugins/native-auth.js';
 import {
@@ -60,6 +61,7 @@ export function buildApp(dependencies: {
   reauth?: Omit<ReauthDependencies, 'clock'>;
   account?: Omit<AccountDependencies, 'clock'>;
   sessionControls?: Omit<SessionControlDependencies, 'clock'>;
+  deletion?: Omit<DeletionDependencies, 'clock'>;
 }) {
   let draining = false;
   const app = Fastify({
@@ -93,6 +95,8 @@ export function buildApp(dependencies: {
     registerAccountRoutes(app, { ...dependencies.account, clock: dependencies.clock });
   if (dependencies.sessionControls)
     registerSessionControls(app, { ...dependencies.sessionControls, clock: dependencies.clock });
+  if (dependencies.deletion)
+    registerDeletion(app, { ...dependencies.deletion, clock: dependencies.clock });
   app.removeContentTypeParser('application/json');
   app.addContentTypeParser('application/json', { parseAs: 'buffer' }, (_request, body, done) => {
     try {

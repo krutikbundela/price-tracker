@@ -2,11 +2,11 @@
 
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S03-T004 passed, task commit pending; P03-S03-T005 next
-> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 20/30; overall 60/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent edb1bfb5fb35b2c5af244411f16675d477da1a94; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Active task: None; P03-S03-T005 passed, task commit pending; P03-S03-T006 next
+> Accepted: P00 15/22; P01 21/21; P02 4/22; P03 21/30; overall 61/423
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent 4bf525bb3dffa266cfc88fcbac2a471033309cde; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
-Current: P03 20/30 accepted; overall60/423. P03-S03-T004 — Implement owned session controls and online/offline logout passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
+Current: P03 21/30 accepted; overall61/423. P03-S03-T005 — Implement deletion admission, effect gate and narrow status receipt passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
 ## Historical foundation acceptance — 2026-10-10
 
@@ -96,6 +96,6 @@ Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; tw
 
 ## Current website-first execution — 2026-11-01
 
-P03-S03-T004 DONE; reviewed parentedb1bfb5fb35b2c5af244411f16675d477da1a94, task commit pending. P03 20/30, overall60/423. [Primary evidence](Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S03-T005 DONE; reviewed parent4bf525bb3dffa266cfc88fcbac2a471033309cde, task commit pending. P03 21/30, overall61/423. [Primary evidence](Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md) records attributable checks, fixes and limits; no additional capability is inferred.
 
-Next after commit: P03-S03-T005 — Implement deletion admission, effect gate and narrow status receipt. Read D19 §18; D20 deletion; D25 §§17.5/20/22; D26 §5.2; D30. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Next after commit: P03-S03-T006 — Implement resumable auth cleanup and future-module contracts. Read D19 §§4/18–19; D25 §§22–23; D30 purge/reconciliation. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.

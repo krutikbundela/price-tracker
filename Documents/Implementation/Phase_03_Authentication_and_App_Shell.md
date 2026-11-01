@@ -458,9 +458,9 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 
 ### P03-S03-T005 — Implement deletion admission, effect gate and narrow status receipt
 
-- [ ] **P03-S03-T005** — Implement deletion admission, effect gate and narrow status receipt.
+- [x] **P03-S03-T005** — Implement deletion admission, effect gate and narrow status receipt.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** DONE; owner Codex.
 **Depends on:** P03-S03-T002, P03-S03-T003, P03-S03-T004.  
 **Read:** D19 §18; D20 deletion; D25 §§17.5/20/22; D26 §5.2; D30.  
 **Expected files:** server deletion admission and receipt services; typed deletion endpoints.
@@ -470,6 +470,10 @@ Execution note: started2026-10-27, resumed2026-10-28. Preserve the task-owned ru
 **Acceptance:** Lost 202 can be reconciled without revoked session; wrong/expired receipt exposes nothing; accepted/processing is not physical purge; prior authorized external message cannot be recalled.
 
 **Verification/evidence:** PG deletion vs login/renewal/mail authorization races; outbox atomicity; 24-hour narrow receipt boundary and wrong pair; ordinary access fails immediately at commit. Record evidence and execution updates under section 3.
+
+**Execution state (2026-11-01):** DONE; owner Codex.
+
+[Evidence](Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md)
 
 ### P03-S03-T006 — Implement resumable auth cleanup and future-module contracts
 
@@ -734,3 +738,5 @@ Current acceptance (2026-11-01): P03-S03-T002 DONE — Implement recovery issuan
 Current acceptance (2026-11-01): P03-S03-T003 DONE — Implement authenticated password change and safe profile editing. [Primary evidence](Evidence/P03/P03-S03-T003_Password_Change_And_Profile.md) owns exact checks and limits. Commit before P03-S03-T004; no additional native/live/manual/operational qualification is implied.
 
 Current acceptance (2026-11-01): P03-S03-T004 DONE — Implement owned session controls and online/offline logout. [Primary evidence](Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) owns exact checks and limits. Commit before P03-S03-T005; no additional native/live/manual/operational qualification is implied.
+
+Current acceptance (2026-11-01): P03-S03-T005 DONE — Implement deletion admission, effect gate and narrow status receipt. [Primary evidence](Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md) owns exact checks and limits. Commit before P03-S03-T006; no additional native/live/manual/operational qualification is implied.

@@ -22,4 +22,8 @@ export {
   PasswordChangeInput,
   OperationStatusInput,
   SessionControlInput,
+  AccountDeleteInput,
+  DeletionStatusInput,
+  DeletionAccepted,
+  DeletionStatus,
 } from './auth.js';

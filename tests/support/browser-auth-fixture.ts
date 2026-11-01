@@ -18,6 +18,7 @@ import {
   GrantService,
   AccountService,
   SessionControlService,
+  DeletionService,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
@@ -33,8 +34,11 @@ export async function browserAuthFixture(
     grants?: boolean;
     account?: boolean;
     controls?: boolean;
+    deletion?: boolean;
   } = {},
 ) {
+  if (options.deletion && (!options.grants || !options.flows))
+    throw Error('Owned deletion fixture requires grants and receipt controls');
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
   const server: Server = createServer((req, res) =>
@@ -167,6 +171,23 @@ export async function browserAuthFixture(
       clock: () => new Date(),
       ready: async () => false,
       webAuth: { browser, admission: base.gate, proxies: new TrustedProxyPolicy([]) },
+      ...(options.deletion && grants
+        ? {
+            deletion: {
+              deletion: new DeletionService({
+                db: base.db,
+                crypto: base.crypto,
+                sessions,
+                browser,
+                grants,
+                admission: base.gate,
+              }),
+              browser,
+              admission: base.gate,
+              proxies: new TrustedProxyPolicy([]),
+            },
+          }
+        : {}),
       ...(options.controls && grants
         ? {
             sessionControls: {
