@@ -8,6 +8,7 @@ import {
 import { createClient, type FetchTransport, type Result } from './transport.js';
 import { createAuthFlowClient } from './auth-flows.js';
 import { createReauthClient } from './reauth.js';
+import { createAccountClient } from './account.js';
 export function createNativeAuthClient(options: {
   fetch: FetchTransport;
   base: string;
@@ -21,6 +22,7 @@ export function createNativeAuthClient(options: {
   return {
     flows: createAuthFlowClient({ ...options, transport: 'native' }),
     reauth: createReauthClient({ ...options, transport: 'native' }),
+    account: createAccountClient({ ...options, transport: 'native' }),
     async logout(accessSecret: string, signal?: AbortSignal): Promise<Result<never>> {
       const value = Secret.safeParse(accessSecret);
       if (!value.success) return { kind: 'protocol', uncertain: false };

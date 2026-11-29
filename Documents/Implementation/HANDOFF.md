@@ -2,9 +2,9 @@
 
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Session owner: Codex
-> Active task: None; P03-S03-T006 passed, task commit pending; P03-S03-T007 next
+> Active task: P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery
 > Accepted: P00 15/22; P01 21/21; P02 4/22; P03 22/30; overall 62/423
-> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent bb867edc537f2fa1e453c2ecc40acda084e9d91f; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
+> Checkout: D:/price-traker, phase/03-authentication-and-app-shell; reviewed parent ea928e69995033856e4d3537bebd4284548c2b5a; fixed entry1f7690c75e3f0cc1d66ac447a366872758a40d08
 
 Current: P03 22/30 accepted; overall62/423. P03-S03-T006 — Implement resumable auth cleanup and future-module contracts passes its owning checks. Complete account journeys and route/live qualification remain open. P02 web implementation is locally integrated; native/full-browser/manual/operational obligations remain.
 
@@ -94,8 +94,9 @@ Next: verify/commit/local-merge this policy, reconcile existing phase/02-design-
 
 Policy integration verified: source 472ccd81ba6de31e614963a6788d55a5deb08316; two-parent local merge e7eeca502dcf77a7793fb866861ac3024f9d8abb. Merge tree equals reviewed source tree. No task acceptance changed. Resume P02 and reconcile scoped context before T006.
 
+
 ## Current website-first execution — 2026-11-01
 
-P03-S03-T006 DONE; reviewed parentbb867edc537f2fa1e453c2ecc40acda084e9d91f, task commit pending. P03 22/30, overall62/423. [Primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records attributable checks, fixes and limits; no additional capability is inferred.
+P03-S03-T007 IN PROGRESS — Wire sensitive-action contracts and uncertain-result recovery. Previous P03-S03-T006 committed asea928e69995033856e4d3537bebd4284548c2b5a. P03 22/30; overall62/423. Its linked primary evidence owns exact checks and limits; no production account/session/mail route or additional qualification is inferred.
 
-Next after commit: P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery. Read D26 §§4–5/10/12; D23 §23; D24 mutation policy. Reinspect Git, resource state, required contracts and implementations before editing. Do not start it until this task commit succeeds. Narrator/manual and Android runtime remain deferred; no live provider effect, push or deployment is authorized.
+Next: read D26 §§4–5/10/12; D23 §23; D24 mutation policy. inspect current implementation and tests, then execute the owning task and its verification. Keep one active task and commit it before another scope. Do not log secrets or make external provider calls; manual accessibility and Android runtime remain explicitly deferred. Reinspect resource/owned-cluster state before database work.

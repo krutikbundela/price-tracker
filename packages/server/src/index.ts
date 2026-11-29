@@ -139,4 +139,5 @@ export {
   type Publisher,
 } from './jobs/outbox.js';
 export { coreReadiness } from './readiness.js';
+export { resendAuthFlow } from './modules/auth/flow-dispatch.js';
 export { probeWorker, ProbeRecord } from './lifecycle/probe.js';

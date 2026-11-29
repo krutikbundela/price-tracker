@@ -502,7 +502,7 @@ User choice received2026-11-01: use erased-context tombstones. Resume forward-on
 
 - [ ] **P03-S03-T007** — Wire sensitive-action contracts and uncertain-result recovery.
 
-**State:** NOT STARTED; owner unassigned.  
+**State:** IN PROGRESS; owner Codex.
 **Depends on:** P03-S03-T002, P03-S03-T003, P03-S03-T004, P03-S03-T006.  
 **Read:** D26 §§4–5/10/12; D23 §23; D24 mutation policy.  
 **Expected files:** contracts/api-client grant/profile/session/deletion/proof-status operations; API routes.
@@ -512,6 +512,8 @@ User choice received2026-11-01: use erased-context tombstones. Resume forward-on
 **Acceptance:** Receipt unavailable means unknown outcome; foreign receipt is generic; post-revocation status requires correct new authority or exact narrow exception; sensitive response holds no stale private DTO.
 
 **Verification/evidence:** Contract/raw-wire and real-PG lost-response tests, owner-key isolation and expiry; validate account-free receipt limits and no secret telemetry. Record evidence and execution updates under section 3.
+
+**Execution state (2026-11-01):** IN PROGRESS; owner Codex.
 
 ### P03-S03-T008 — Verify recovery, revocation and auth-deletion gate
 

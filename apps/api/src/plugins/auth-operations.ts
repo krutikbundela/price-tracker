@@ -11,6 +11,8 @@ import {
   WebSession,
   NativeSession,
   Secret,
+  RecoveryInput,
+  ResetPasswordInput,
 } from '@price-tracker/contracts';
 import {
   AuthServiceError,
@@ -20,6 +22,9 @@ import {
   type RegistrationService,
   type EmailProofService,
   type RenewalService,
+  type RecoveryService,
+  type PasswordResetService,
+  type resendAuthFlow,
 } from '@price-tracker/server';
 import { authRoutes, type AuthRouteDependencies } from './auth-routes.js';
 
@@ -29,8 +34,16 @@ export interface AuthOperationDependencies extends AuthRouteDependencies {
   registration: Pick<RegistrationService, 'request' | 'resend'>;
   proof: Pick<EmailProofService, 'verify' | 'status'>;
   renewal: Pick<RenewalService, 'renew'>;
+  recovery?: {
+    request: RecoveryService['request'];
+    resend: (
+      ticket: Parameters<typeof resendAuthFlow>[1],
+      raw: unknown,
+    ) => ReturnType<typeof resendAuthFlow>;
+    reset: PasswordResetService['verify'];
+  };
 }
-const operations = ['signup', 'resend', 'verify-email', 'proof-status', 'renew'] as const;
+const baseOperations = ['signup', 'resend', 'verify-email', 'proof-status', 'renew'] as const;
 function fail(result: { status: string; retryAfterSeconds?: number }): never {
   switch (result.status) {
     case 'invalid':
@@ -61,13 +74,22 @@ export function registerAuthOperations(
   app: FastifyInstance,
   dependencies: AuthOperationDependencies,
 ) {
+  const operations = dependencies.recovery
+    ? ([...baseOperations, 'recover', 'reset-password'] as const)
+    : baseOperations;
   const paths = ['web', 'native'].flatMap((t) => operations.map((op) => `/api/v1/auth/${t}/${op}`));
   const { ticket, meta, guarded } = authRoutes(
     app,
     dependencies,
     paths,
     ['/api/v1/auth/web/renew', '/api/v1/auth/native/renew'],
-    ['POST /api/v1/auth/web/verify-email', 'POST /api/v1/auth/native/verify-email'],
+    [
+      'POST /api/v1/auth/web/verify-email',
+      'POST /api/v1/auth/native/verify-email',
+      ...(dependencies.recovery
+        ? ['POST /api/v1/auth/web/reset-password', 'POST /api/v1/auth/native/reset-password']
+        : []),
+    ],
   );
   for (const transport of ['web', 'native'] as const) {
     for (const operation of operations) {
@@ -99,6 +121,30 @@ export function registerAuthOperations(
           if (transport === 'web') await dependencies.browser.authorizePublic(request.headers);
           else nativePresentation(request.headers, 'public');
           const admitted = ticket(request);
+          if (operation === 'recover') {
+            if (!dependencies.recovery) throw new AuthServiceError(503, 'CAPABILITY_UNAVAILABLE');
+            const result = await dependencies.recovery.request(
+              admitted,
+              parsed(RecoveryInput, request.body),
+            );
+            if (result.status !== 'accepted') fail(result);
+            return reply
+              .code(202)
+              .send(success(Flow).parse({ data: result.flow, meta: meta(request) }));
+          }
+          if (operation === 'reset-password') {
+            if (!dependencies.recovery) throw new AuthServiceError(503, 'CAPABILITY_UNAVAILABLE');
+            const result = await dependencies.recovery.reset(
+              admitted,
+              parsed(ResetPasswordInput, request.body),
+              { transport, receiptKey: parsed(Secret, request.headers['idempotency-key']) },
+            );
+            if (result.status !== 'verified') fail(result);
+            return success(Acknowledgement).parse({
+              data: result.acknowledgement,
+              meta: meta(request),
+            });
+          }
           if (operation === 'signup' || operation === 'resend') {
             const result =
               operation === 'signup'
@@ -106,7 +152,7 @@ export function registerAuthOperations(
                     admitted,
                     parsed(SignupInput, request.body),
                   )
-                : await dependencies.registration.resend(
+                : await (dependencies.recovery ?? dependencies.registration).resend(
                     admitted,
                     parsed(ResendInput, request.body),
                   );

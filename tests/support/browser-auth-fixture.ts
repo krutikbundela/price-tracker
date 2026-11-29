@@ -19,6 +19,9 @@ import {
   AccountService,
   SessionControlService,
   DeletionService,
+  RecoveryService,
+  PasswordResetService,
+  resendAuthFlow,
 } from '@price-tracker/server';
 import { allowOwnedPort } from '@price-tracker/test-support/node';
 import { abuseFixture } from './abuse-fixture.js';
@@ -35,10 +38,12 @@ export async function browserAuthFixture(
     account?: boolean;
     controls?: boolean;
     deletion?: boolean;
+    recovery?: boolean;
   } = {},
 ) {
   if (options.deletion && (!options.grants || !options.flows))
     throw Error('Owned deletion fixture requires grants and receipt controls');
+  if (options.recovery && !options.flows) throw Error('Recovery fixture requires flow composition');
   let instance: ReturnType<typeof buildApp> | undefined,
     owned: Awaited<ReturnType<typeof abuseFixture>> | undefined;
   const server: Server = createServer((req, res) =>
@@ -147,6 +152,17 @@ export async function browserAuthFixture(
           ],
         })
       : null;
+    const recovery = options.recovery
+      ? new RecoveryService({ db: base.db, crypto: base.crypto, admission: base.gate })
+      : null;
+    const reset = options.recovery
+      ? new PasswordResetService({
+          db: base.db,
+          crypto: base.crypto,
+          admission: base.gate,
+          passwords: service,
+        })
+      : null;
     const flows = policy
       ? {
           registration: new RegistrationService({
@@ -163,6 +179,31 @@ export async function browserAuthFixture(
             policy,
           }),
           renewal: new RenewalService(base.db, base.crypto, base.gate),
+          ...(recovery && reset
+            ? {
+                recovery: {
+                  request: recovery.request.bind(recovery),
+                  reset: reset.verify.bind(reset),
+                  resend: (ticket: Parameters<typeof resendAuthFlow>[1], raw: unknown) =>
+                    resendAuthFlow(
+                      {
+                        db: base.db,
+                        crypto: base.crypto,
+                        registration: new RegistrationService({
+                          db: base.db,
+                          crypto: base.crypto,
+                          admission: base.gate,
+                          passwords: service,
+                          policy,
+                        }),
+                        recovery,
+                      },
+                      ticket,
+                      raw,
+                    ),
+                },
+              }
+            : {}),
         }
       : null;
     let responseBarrier: ((body: string, cookies: readonly string[]) => Promise<void>) | null =

@@ -11,6 +11,7 @@ import {
 import {
   createAuthFlowClient,
   createReauthClient,
+  createAccountClient,
   type FetchTransport,
   type Result,
   type Request,
@@ -36,12 +37,14 @@ export function createWebAuthTransport(fetch: FetchTransport): WebAuthPort &
   WebLogoutPort & {
     flows: ReturnType<typeof createAuthFlowClient>;
     reauth: ReturnType<typeof createReauthClient>;
+    account: ReturnType<typeof createAccountClient>;
   } {
   const client = (headers: Readonly<Record<string, string>>) =>
     createWebTransport(fetch, async () => headers);
   return {
     flows: createAuthFlowClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
     reauth: createReauthClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
+    account: createAccountClient({ fetch, base: '/api/v1', transport: 'web', timeoutMs: 20000 }),
     logout(revision, csrf, signal) {
       const value = WebLogoutInput.safeParse({ expectedContextRevision: revision });
       if (!value.success || !Secret.safeParse(csrf).success)

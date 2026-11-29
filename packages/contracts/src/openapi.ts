@@ -84,6 +84,22 @@ function additionalAuthPaths(): Record<string, object> {
       ['signup', 'requestSignup', 'SignupInput', 'Flow', '202', 'N: deliberate new action only'],
       ['resend', 'resendProof', 'ResendInput', 'Flow', '202', 'N: no automatic resend'],
       [
+        'recover',
+        'requestRecovery',
+        'RecoveryInput',
+        'Flow',
+        '202',
+        'N: uniform request acknowledgement, no automatic resend or delivery claim',
+      ],
+      [
+        'reset-password',
+        'resetPassword',
+        'ResetPasswordInput',
+        'Acknowledgement',
+        '200',
+        'S: single recovery proof; use proof-status, then normal login',
+      ],
+      [
         'verify-email',
         'verifyEmail',
         'VerifyEmailInput',
@@ -118,7 +134,9 @@ function additionalAuthPaths(): Record<string, object> {
             transport === 'web'
               ? header('X-CSRF-Token', ref('Secret'))
               : header('X-PT-Client', { type: 'string', const: 'native' }),
-            ...(path === 'verify-email' ? [header('Idempotency-Key', ref('Secret'))] : []),
+            ...(['verify-email', 'reset-password'].includes(path)
+              ? [header('Idempotency-Key', ref('Secret'))]
+              : []),
           ],
           description: `${recovery}. Explicit ${transport} transport only; no-store including failures. ${
             transport === 'web'

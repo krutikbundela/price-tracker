@@ -654,7 +654,7 @@ Implementation is active; no account/mail/session capability has been accepted. 
 | P03-S03-T004 | DONE | [P03-S03-T004](Implementation/Evidence/P03/P03-S03-T004_Session_Controls_And_Logout.md) |
 | P03-S03-T005 | DONE | [P03-S03-T005](Implementation/Evidence/P03/P03-S03-T005_Deletion_Admission_And_Receipt.md) |
 | P03-S03-T006 | DONE | [P03-S03-T006](Implementation/Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) |
-| P03-S03-T007 | NOT STARTED | NOT RUN |
+| P03-S03-T007 | IN PROGRESS | NOT RUN |
 | P03-S03-T008 | NOT STARTED | NOT RUN |
 | P03-S04-T001 | NOT STARTED | NOT RUN |
 | P03-S04-T002 | NOT STARTED | NOT RUN |

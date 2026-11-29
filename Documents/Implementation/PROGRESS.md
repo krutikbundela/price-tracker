@@ -3,17 +3,17 @@
 > Snapshot date: 2026-11-01 (Asia/Calcutta)
 > Overall execution: IN PROGRESS; P00 BLOCKED; P01 DONE; P02 BLOCKED; P03 IN PROGRESS
 > Accepted tasks: 62/423 (14.7% rounded), across 14 phases and 48 sprints
-> Active task: None; P03-S03-T006 passed, task commit pending
+> Active task: P03-S03-T007; owner Codex
 
 ## 1. Current scope
 
-Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 15/22, P01 21/21, P02 4/22 with16 integrated web scopes, P03 22/30; overall62/423. P03-S03-T006 passes its owning implementation checks; [primary evidence](Evidence/P03/P03-S03-T006_Resumable_Auth_Cleanup.md) records exact behavior and limits. Commit before P03-S03-T007. Native/manual/full-browser/live/operations obligations remain open; no emulator or external effects.
+Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 15/22, P01 21/21, P02 4/22 with16 integrated web scopes, P03 22/30 accepted; overall62/423. Previous P03-S03-T006 committed asea928e69995033856e4d3537bebd4284548c2b5a. Active P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery. Preserve all native/full-browser/manual/live/operations obligations; no emulator or external effects.
 
 ## 2. Aggregate counts
 
 | Unit | Defined | NOT STARTED | IN PROGRESS | BLOCKED | DONE |
 |---|---:|---:|---:|---:|---:|
-| Atomic tasks | 423 | 337 | 0 | 24 | 62 |
+| Atomic tasks | 423 | 336 | 1 | 24 | 62 |
 | Sprints | 48 | 35 | 1 | 5 | 7 |
 | Phases | 14 | 10 | 1 | 2 | 1 |
 
@@ -93,12 +93,13 @@ Website-first P02–P10 and applicable P12/P13 preparation remain assigned. P00 
 
 ## 5. Next action and limitations
 
-Commit P03-S03-T006, then P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery. Read D26 §§4–5/10/12; D23 §23; D24 mutation policy. Preserve task acceptance, per-task commits and the website-first scoped dependency rules. Deferred native/manual resources do not block ready web/backend work; no synthetic result closes a live, device, browser or recovery gate.
+Active P03-S03-T007 — Wire sensitive-action contracts and uncertain-result recovery. Read D26 §§4–5/10/12; D23 §23; D24 mutation policy. Preserve original task acceptance and commit this task before another scope. No emulator or external effects; unavailable manual/native/live/operations qualification stays open.
 
 ## Website-first assignment — 2026-10-10
 
 The user explicitly assigned [website-first execution](WEB_FIRST_EXECUTION_PLAN.md) on 2026-10-10. Execute ready web/backend scopes across P02–P10 and applicable P12/P13 preparation, with interactive synthetic preview, no emulator and no external effects. Preserve all 423 original tasks and complete acceptance. Approved scoped predecessor evidence can unblock only its consuming scope; native/live/operations/browser obligations remain open. Verified implementation milestones may merge locally with --no-ff while the full phase stays open. Full D23 real-browser/manual qualification remains required. This later direction supersedes earlier instructions that unrelated native checks block all web implementation. The policy originally preserved the P02 branch without changing counts. Its16 verified web scopes have since integrated locally as milestone8b328da77105acfe2c3c26994c64eb01017912d0; the full P02 phase remains4/22 with its native/manual/browser obligations open.
 
+
 ## Current website-first scope
 
-P03-S03-T006 DONE, task commit pending. P03 22/30, overall62/423. Next P03-S03-T007 after commit. Verification and remaining integrations are explicit in the primary evidence.
+P03-S03-T007 IN PROGRESS. Read owning requirements and preserve one active task. Previous task committed; next scope begins only after this task passes and commits. Overall62/423 accepted; P03 22/30.
